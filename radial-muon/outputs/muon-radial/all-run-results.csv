@@ -12,6 +12,8 @@ s0-lr0.03536-adaptive,0,0.03536,adaptive,3250,3.27635
 s0-lr0.05-adaptive,0,0.05,adaptive,3250,3.27965
 s1-lr0.025-adaptive,1,0.025,adaptive,3250,3.27687
 s1-lr0.0275-adaptive,1,0.0275,adaptive,3250,3.27667
+s1-lr0.0275-hyperradius-runpod,1,0.0275,hyperradius-runpod,3250,3.27648
+s1-lr0.0275-postnorm-runpod,1,0.0275,postnorm-runpod,3250,3.27664
 s2-lr0.025-adaptive,2,0.025,adaptive,3250,3.27636
 s2-lr0.0275-adaptive,2,0.0275,adaptive,3250,3.27714
 s3-lr0.025-adaptive,3,0.025,adaptive,3250,3.27879

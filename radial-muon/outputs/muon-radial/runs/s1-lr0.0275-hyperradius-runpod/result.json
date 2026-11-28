@@ -1,0 +1,21 @@
+{
+  "seed": 1,
+  "mode": "hyperradius",
+  "resume_step": 975,
+  "switch_update": 976,
+  "first_learned_radius_update": 977,
+  "peak_lr": 0.0275,
+  "radius_lr": 1.0,
+  "steps": 3250,
+  "provider": "RunPod",
+  "device": "8 \u00d7 H100 SXM 80 GB",
+  "val_loss": 3.27648,
+  "initial_val_loss": 3.66639,
+  "logged_steps": 93,
+  "validation_evaluations": 31,
+  "matrix_count": 72,
+  "checkpoint": "step-3250",
+  "checkpoint_integrity": "Verified against the SHA-256 manifest. Model, Adam state, per-rank Muon and RNG states loaded locally.",
+  "trainer_sha256": "ea11a81c7ca21af05bc9f12b4255957b6db4686fcd938d1d81ed2504856e51ce",
+  "input_checkpoint_common_sha256": "f66e4f8d2814095d956ea681ec287d1752e49877cda2d8c8d6b39341d333b7a7"
+}

@@ -35,3 +35,17 @@ python work/test_hyperradius.py
 ```
 
 The trainers derive from Keller Jordan's modded-nanogpt. The upstream license is in `LICENSE.modded-nanogpt`.
+
+## Seed-1 replication
+
+Both radius variants used [the seed-1 trainer](outputs/muon-radial/train-radius-seed1.py). Use the same dataset and eight-GPU configuration above. Create the seed-1 prefix using the first command above with seed 1 and fresh output and checkpoint paths. Resume its step-975 checkpoint for each branch.
+
+```bash
+for mode in postnorm hyperradius; do
+    out="$runs/s1-lr0.0275-$mode-runpod"
+    mkdir -p "$out"
+    torchrun --standalone --nproc-per-node=8 "$trainers/train-radius-seed1.py" --mode "$mode" --radius-lr 1 --data "$DATA" --seed 1 --peak-lr 0.0275 --resume "$CKPT/s1-adaptive/step-975" --output "$out" --checkpoints "$CKPT/s1-$mode" > "$out/console.log" 2>&1 || exit 1
+done
+```
+
+The seed-1 prefix checkpoint root in this example is `$CKPT/s1-adaptive`. Both branches logged 72 matrices at updates 976, 977, and every 25 updates through 3,250. Each sampled training loss is measured on the batch before that update. Validation losses are measured after the indicated update. To rebuild the replication figures and tables from the published logs, run `python work/replicate-s1/report.py` from this directory.

@@ -1,5 +1,14 @@
 # Figures and tables
 
+## Seed-1 replication
+
+Both MuonH runs used peak LR 0.0275. Final validation loss was 3.27664 with fixed radii and 3.27648 with learned radii. The archived seed-1 MuonC run reached 3.27667.
+
+- [Seed-1 training and validation loss, weight and update norms, relative update, and median rotation](radius-replication-seed1.png)
+- [Final radius change by transformer block on seeds 0 and 1](radius-replication-blocks.png)
+- [Metrics by seed, method and update](radius-replication-metrics.csv) and [per-block trajectories](radius-replication-blocks.csv)
+- Original per-matrix measurements for the [fixed-radius run](runs/s1-lr0.0275-postnorm-runpod/norms.jsonl) and [learned-radius run](runs/s1-lr0.0275-hyperradius-runpod/norms.jsonl)
+
 ## Figures
 
 - [Median one-step rotation for the three optimizers](angular-change-seed0.png)
