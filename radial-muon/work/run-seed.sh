@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd /workspace
+export OMP_NUM_THREADS=2 WANDB_MODE=offline
+mode=$1
+peak=$2
+seed=$3
+name="s${seed}-lr${peak}-${mode}"
+checkpoints="/scratch/checkpoints/jackzheng/muon-radial-20261126/$name"
+python -m torch.distributed.run --standalone --nproc_per_node=8 train.py --data /tmp/radial-data --mode "$mode" --seed "$seed" --peak-lr "$peak" --output "$ARTIFACT_DIR/$name" --checkpoints "$checkpoints"
+test -f "$checkpoints/step-3250/READY"
+for file in common rank{0..7}; do test -s "$checkpoints/step-3250/$file.pt"; done
+sync /scratch
+sync /persist
+echo "COMPLETE $name"

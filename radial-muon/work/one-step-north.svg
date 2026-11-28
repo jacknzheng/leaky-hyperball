@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="575" viewBox="0 0 1300 575">
+<defs>
+<marker id="black" markerWidth="8" markerHeight="8" refX="6.7" refY="3.6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,3.6 L0,7.2 z" fill="#203846"/></marker>
+<marker id="gray" markerWidth="9" markerHeight="9" refX="7.7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L9,4 L0,8 z" fill="#687880"/></marker>
+</defs>
+<rect width="1300" height="575" fill="#fff"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#203846">
+<text x="46" y="52" font-size="32" font-weight="bold">One Muon step, seen from the tip of the old weight</text>
+<text x="47" y="84" font-size="20" fill="#50646b">Seed 0  ·  update 976  ·  first block’s MLP input matrix  ·  starting radius = 1</text>
+<path d="M650 128V530" stroke="#dae1e4"/>
+<text x="47" y="146" font-size="23" font-weight="bold">The proposal moves mostly east</text>
+<text x="47" y="176" font-size="18">North points away from the center. East is tangential.</text>
+<!-- Actual measured coordinates, uniform scaling of 41000 px per unit radius on the left. W=(94,398), V=(551.396,338.285). -->
+<path d="M49 398.02 Q327 397.7 601 401.14" fill="none" stroke="#879b9c" stroke-width="2" stroke-dasharray="6 5"/>
+<path d="M94 465V403" stroke="#203846" stroke-width="3" marker-end="url(#black)"/>
+<text x="108" y="450" font-size="18" font-weight="bold">Old W points north</text>
+<text x="108" y="475" font-size="16" fill="#62767c">Origin is far below this view.</text>
+<path d="M94 398H551.4V338.3" fill="none" stroke="#99a7ad" stroke-width="1.6" stroke-dasharray="5 4"/>
+<path d="M94 398 L551.4 338.3" stroke="#203846" stroke-width="3.3" marker-end="url(#black)"/>
+<circle cx="94" cy="398" r="5" fill="#203846"/>
+<text x="73" y="380" font-size="19" font-weight="bold">W</text>
+<text x="548" y="326" font-size="19" font-weight="bold">V</text>
+<text x="235" y="424" font-size="18">1.1156% east</text>
+<text x="421" y="285" font-size="17">0.1456% north</text>
+<path d="M530 291 L564 312 V363 H555" stroke="#84959a" stroke-width="1.3" fill="none"/>
+<text x="380" y="471" font-size="16" fill="#677e7c">Original radius</text>
+<path d="M471 456 L507 402" stroke="#879b9c" fill="none" stroke-width="1.2"/>
+<text x="47" y="530" font-size="16" fill="#50646b">Both distances are percentages of the old weight norm.</text>
+
+<text x="681" y="146" font-size="23" font-weight="bold">How far does each rule pull V back?</text>
+<text x="681" y="176" font-size="18">Same starting point, drawn in three columns for clarity.</text>
+<text x="773" y="230" text-anchor="middle" font-size="18" font-weight="bold" fill="#007a76">Modified MuonH</text>
+<text x="972" y="230" text-anchor="middle" font-size="18" font-weight="bold" fill="#853d93">MuonC</text>
+<text x="1168" y="230" text-anchor="middle" font-size="18" font-weight="bold" fill="#a84c13">Zero-dot rule</text>
+<path d="M702 260H1230" stroke="#b8c5c5" stroke-dasharray="4 5" fill="none"/>
+<!-- At 116000px/radius, arrows depict the actual directions and lengths. -->
+<g stroke-linecap="round">
+<path d="M773 260L771.04 436.15" stroke="#007a76" stroke-width="4" fill="none"/>
+<path d="M972 260V436.29" stroke="#853d93" stroke-width="4"/>
+<path d="M1168 260V267.34" stroke="#a84c13" stroke-width="3"/>
+</g>
+<path d="M765.5 426.1 L771.04 436.15 L777.2 426.1" stroke="#007a76" stroke-width="3" fill="none"/>
+<path d="M966.2 426.1 L972 436.29 L977.8 426.1" stroke="#853d93" stroke-width="3" fill="none"/>
+<path d="M1164.5 263.4 L1168 267.34 L1171.5 263.4" stroke="#a84c13" stroke-width="2.2" fill="none"/>
+<g fill="#203846"><circle cx="773" cy="260" r="3.6"/><circle cx="972" cy="260" r="3.6"/><circle cx="1168" cy="260" r="3.6"/></g>
+<text x="1168" y="301" text-anchor="middle" font-size="20" font-weight="bold" fill="#a84c13">0.0063%</text>
+<text x="1168" y="326" text-anchor="middle" font-size="16" fill="#6e6358">due south</text>
+<text x="773" y="468" text-anchor="middle" font-size="20" font-weight="bold" fill="#007a76">0.1519%</text>
+<text x="972" y="468" text-anchor="middle" font-size="20" font-weight="bold" fill="#853d93">0.1520%</text>
+<text x="773" y="493" text-anchor="middle" font-size="16">0.64° west of south</text>
+<text x="972" y="493" text-anchor="middle" font-size="16">due south</text>
+<text x="681" y="530" font-size="16" fill="#50646b">Correction lengths share one scale. The zero-dot rule is hypothetical.</text>
+</g></svg>

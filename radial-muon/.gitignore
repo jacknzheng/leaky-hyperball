@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.pt
+*.bin
+*.log
+*.jsonl
+*.png
+*.csv
+wandb/
+outputs/muon-radial/runs/
+outputs/muon-radial/reference-prefix/
+work/runpod-input/
+work/runpod-ssh-endpoint.json
+work/runpod-known-hosts*
+work/mpl-cache/
