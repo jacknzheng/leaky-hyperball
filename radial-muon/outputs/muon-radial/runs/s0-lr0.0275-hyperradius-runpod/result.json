@@ -1,0 +1,17 @@
+{
+  "ok": true,
+  "provider": "RunPod",
+  "pod_terminated": true,
+  "verified_checkpoint_sha256": true,
+  "seed": 0,
+  "peak_lr": 0.0275,
+  "radius_lr": 1.0,
+  "mode": "hyperradius",
+  "resume_step": 975,
+  "first_learned_radius_update": 977,
+  "steps": 3250,
+  "val_loss": 3.27475,
+  "fixed_radius_val_loss": 3.27473,
+  "checkpoint": "s0-lr0.0275-hyperradius-runpod/step-3250",
+  "trainer_sha256": "c0df051a8f60e9ff8a1d9621380f7b9b1a0cf6071ec31e5d3990c2b79dc18394"
+}

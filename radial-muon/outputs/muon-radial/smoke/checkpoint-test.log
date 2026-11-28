@@ -1,0 +1,12 @@
+config={'seed': 0, 'peak_lr': 0.025, 'switch': 3, 'batch': 65536, 'world': 8, 'files': [('fineweb_train_000001.bin', 200001024), ('fineweb_train_000002.bin', 200001024), ('fineweb_train_000003.bin', 200001024), ('fineweb_train_000004.bin', 200001024), ('fineweb_train_000005.bin', 200001024), ('fineweb_train_000006.bin', 200001024), ('fineweb_train_000007.bin', 200001024), ('fineweb_train_000008.bin', 200001024), ('fineweb_train_000009.bin', 200001024), ('fineweb_train_000010.bin', 200001024), ('fineweb_train_000011.bin', 200001024), ('fineweb_train_000012.bin', 200001024), ('fineweb_train_000013.bin', 200001024), ('fineweb_train_000014.bin', 200001024), ('fineweb_train_000015.bin', 200001024), ('fineweb_train_000016.bin', 200001024), ('fineweb_train_000017.bin', 200001024), ('fineweb_train_000018.bin', 200001024), ('fineweb_train_000019.bin', 200001024)], 'trainer_sha256': 'a6715cd56fbdd8619f8f5f68d4a402f4ff85ce2d42214fc917adc7e9fa81febd'} start=0 mode=exact stop=4
+step:0/3250 val_loss:10.82584 train_time:0.000s step_avg:nanms
+step:1/3250 train_time:29.141s step_avg:29140.80ms
+step:2/3250 train_time:29.219s step_avg:14609.34ms
+step:3/3250 train_time:29.294s step_avg:9764.83ms
+step:4/3250 train_time:30.205s step_avg:7551.17ms
+step:4/3250 val_loss:7.81452 train_time:30.205s step_avg:7551.22ms
+config={'seed': 0, 'peak_lr': 0.025, 'switch': 3, 'batch': 65536, 'world': 8, 'files': [('fineweb_train_000001.bin', 200001024), ('fineweb_train_000002.bin', 200001024), ('fineweb_train_000003.bin', 200001024), ('fineweb_train_000004.bin', 200001024), ('fineweb_train_000005.bin', 200001024), ('fineweb_train_000006.bin', 200001024), ('fineweb_train_000007.bin', 200001024), ('fineweb_train_000008.bin', 200001024), ('fineweb_train_000009.bin', 200001024), ('fineweb_train_000010.bin', 200001024), ('fineweb_train_000011.bin', 200001024), ('fineweb_train_000012.bin', 200001024), ('fineweb_train_000013.bin', 200001024), ('fineweb_train_000014.bin', 200001024), ('fineweb_train_000015.bin', 200001024), ('fineweb_train_000016.bin', 200001024), ('fineweb_train_000017.bin', 200001024), ('fineweb_train_000018.bin', 200001024), ('fineweb_train_000019.bin', 200001024)], 'trainer_sha256': 'a6715cd56fbdd8619f8f5f68d4a402f4ff85ce2d42214fc917adc7e9fa81febd'} start=3 mode=exact stop=4
+step:3/3250 val_loss:8.22855 train_time:0.000s step_avg:nanms
+step:4/3250 train_time:6.322s step_avg:1580.48ms
+step:4/3250 val_loss:7.81452 train_time:6.323s step_avg:6322.25ms
+SMOKE_RESUME_BITWISE_EQUAL

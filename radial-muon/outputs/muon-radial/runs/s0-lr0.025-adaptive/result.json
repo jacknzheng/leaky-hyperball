@@ -1,0 +1,17 @@
+{
+  "run": "s0-lr0.025-adaptive",
+  "step": 3250,
+  "val_loss": 3.27589,
+  "checkpoint": "s0-lr0.025-adaptive/step-3250",
+  "files": {
+    "common.pt": 1037127297,
+    "rank0.pt": 42476320,
+    "rank1.pt": 42476320,
+    "rank2.pt": 42476320,
+    "rank3.pt": 42476320,
+    "rank4.pt": 42476320,
+    "rank5.pt": 42476320,
+    "rank6.pt": 42476320,
+    "rank7.pt": 42476320
+  }
+}

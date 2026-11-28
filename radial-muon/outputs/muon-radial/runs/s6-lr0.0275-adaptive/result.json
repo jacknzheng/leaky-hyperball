@@ -1,0 +1,6 @@
+{
+  "name": "s6-lr0.0275-adaptive",
+  "checkpoint": "s6-lr0.0275-adaptive/step-3250",
+  "val_loss": 3.27421,
+  "ok": true
+}

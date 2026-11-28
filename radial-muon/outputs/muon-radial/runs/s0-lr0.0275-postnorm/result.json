@@ -1,0 +1,6 @@
+{
+  "name": "s0-lr0.0275-postnorm",
+  "checkpoint": "s0-lr0.0275-postnorm/step-3250",
+  "val_loss": 3.27473,
+  "ok": true
+}
