@@ -14,6 +14,18 @@ Final validation loss at update **3,250**, with peak matrix learning rate **0.02
 
 Learning the radius raised loss by 0.00002 on seed 0 and lowered it by 0.00016 on seed 1. The [22-run radial index](../radial-muon/outputs/muon-radial/all-run-results.csv) includes the full MuonC learning-rate sweep and all seven MuonC seeds at 0.0275. The separate [adaptive Hyperball study](adaptive-hyperball/GPU_RESULTS.md#results) reports the 3,325-update runs that learned the radius, learning rate, or both.
 
+## Step-zero MuonH settings and PR sources
+
+Both seed-0 runs trained for 3,125 updates from the same initial weights. They estimated covariance from the same random ⅛ of each batch every 25 updates, retained 95% of the previous estimate per refresh, and used 1% relative damping. The weighted run divided each token’s contribution by its squared output norm, with a numerical floor. Final validation loss was **3.288687 weighted** and **3.289172 unweighted**.
+
+| Setting | What the two runs used | Source |
+|---|---|---|
+| Hidden-matrix learning rate | Warm up to 0.030, hold through update 200, decay to 0.006 at schedule index 1,750, then decay linearly toward zero at 3,125. | [Fast–slow MuonH schedule, PR #351](https://github.com/KellerJordan/modded-nanogpt/pull/351) |
+| Hyperball radius | Fix each hidden matrix’s radius at its initial norm and project back to that radius after each update. | [Original MuonH, PR #267](https://github.com/KellerJordan/modded-nanogpt/pull/267) |
+| Auxiliary AdamW | Base learning rates of 0.7 for embeddings, 0.004 for the head and 0.015 for one-dimensional parameters. Weight decay was 0.001. | [Tuned Muon recipe, PR #323](https://github.com/KellerJordan/modded-nanogpt/pull/323) |
+
+Track 3 result #37 is the separate **3,250-update tuned MuonH benchmark**. It used a matrix peak learning rate of 0.018 and retuned auxiliary AdamW. [Benchmark PR #324](https://github.com/KellerJordan/modded-nanogpt/pull/324) · [Full settings, covariance rules, and run records](weighted-step0-refresh25/RUN_SETTINGS.md)
+
 ## Step-zero runs and matched-step trials
 
 | Series | Arm | Status | Last validation update | Validation loss |
