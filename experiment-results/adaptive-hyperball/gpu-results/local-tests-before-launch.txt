@@ -1,0 +1,19 @@
+test_corrupt_shard_is_rejected (test_data.DataTests.test_corrupt_shard_is_rejected) ... ok
+test_shard_boundaries_and_rank_slices_match_source (test_data.DataTests.test_shard_boundaries_and_rank_slices_match_source) ... ok
+test_complete_lag_one_loss_derivative (test_optimizer.OptimizerTests.test_complete_lag_one_loss_derivative) ... ok
+test_exact_jacobian_autograd_and_finite_difference (test_optimizer.OptimizerTests.test_exact_jacobian_autograd_and_finite_difference) ... ok
+test_first_step_and_unmodified_gradient (test_optimizer.OptimizerTests.test_first_step_and_unmodified_gradient) ... ok
+test_fixed_radius_and_scheduled_lr_arms (test_optimizer.OptimizerTests.test_fixed_radius_and_scheduled_lr_arms) ... ok
+test_lr_sign_uses_previous_jacobian (test_optimizer.OptimizerTests.test_lr_sign_uses_previous_jacobian) ... ok
+test_nonfinite_rejected_without_weight_change (test_optimizer.OptimizerTests.test_nonfinite_rejected_without_weight_change) ... ok
+test_normalization_reference_and_true_angle (test_optimizer.OptimizerTests.test_normalization_reference_and_true_angle) ... ok
+test_parallel_direction_has_zero_lr_derivative (test_optimizer.OptimizerTests.test_parallel_direction_has_zero_lr_derivative) ... ok
+test_radius_derivative (test_optimizer.OptimizerTests.test_radius_derivative) ... ok
+test_radius_lr_independence_and_limits (test_optimizer.OptimizerTests.test_radius_lr_independence_and_limits) ... ok
+test_state_roundtrip_preserves_next_update (test_optimizer.OptimizerTests.test_state_roundtrip_preserves_next_update) ... ok
+test_zero_gradient_no_spurious_motion (test_optimizer.OptimizerTests.test_zero_gradient_no_spurious_motion) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.508s
+
+OK

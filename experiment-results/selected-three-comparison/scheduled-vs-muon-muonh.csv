@@ -1,0 +1,104 @@
+method,runs,step,mean_validation_loss
+Muon benchmark mean,10,0,10.82584
+Muon benchmark mean,10,125,4.585412
+Muon benchmark mean,10,250,4.097841
+Muon benchmark mean,10,375,3.926648
+Muon benchmark mean,10,500,3.828215
+Muon benchmark mean,10,625,3.765688
+Muon benchmark mean,10,750,3.722921
+Muon benchmark mean,10,875,3.684103
+Muon benchmark mean,10,1000,3.653072
+Muon benchmark mean,10,1125,3.624928
+Muon benchmark mean,10,1250,3.593496
+Muon benchmark mean,10,1375,3.567819
+Muon benchmark mean,10,1500,3.539837
+Muon benchmark mean,10,1625,3.519393
+Muon benchmark mean,10,1750,3.497696
+Muon benchmark mean,10,1875,3.476149
+Muon benchmark mean,10,2000,3.455555
+Muon benchmark mean,10,2125,3.437178
+Muon benchmark mean,10,2250,3.417807
+Muon benchmark mean,10,2375,3.399903
+Muon benchmark mean,10,2500,3.381166
+Muon benchmark mean,10,2625,3.361243
+Muon benchmark mean,10,2750,3.342518
+Muon benchmark mean,10,2875,3.323443
+Muon benchmark mean,10,2925,3.315463
+Muon benchmark mean,10,2950,3.312007
+Muon benchmark mean,10,2975,3.308371
+Muon benchmark mean,10,3000,3.304987
+Muon benchmark mean,10,3025,3.300729
+Muon benchmark mean,10,3050,3.297332
+Muon benchmark mean,10,3075,3.294138
+Muon benchmark mean,10,3100,3.291015
+Muon benchmark mean,10,3125,3.2881780000000003
+Muon benchmark mean,10,3150,3.285281
+Muon benchmark mean,10,3175,3.2829129999999997
+Muon benchmark mean,10,3200,3.280871
+Muon benchmark mean,10,3225,3.279315
+Muon benchmark mean,10,3250,3.2786589999999998
+MuonH benchmark mean,10,0,10.989837999999999
+MuonH benchmark mean,10,125,4.8115749999999995
+MuonH benchmark mean,10,250,4.1856480000000005
+MuonH benchmark mean,10,375,3.992515
+MuonH benchmark mean,10,500,3.888326
+MuonH benchmark mean,10,625,3.816328
+MuonH benchmark mean,10,750,3.767902
+MuonH benchmark mean,10,875,3.719042
+MuonH benchmark mean,10,1000,3.679087
+MuonH benchmark mean,10,1125,3.651909
+MuonH benchmark mean,10,1250,3.620509
+MuonH benchmark mean,10,1375,3.592988
+MuonH benchmark mean,10,1500,3.563803
+MuonH benchmark mean,10,1625,3.541557
+MuonH benchmark mean,10,1750,3.515792
+MuonH benchmark mean,10,1875,3.491941
+MuonH benchmark mean,10,2000,3.468133
+MuonH benchmark mean,10,2125,3.447047
+MuonH benchmark mean,10,2250,3.424462
+MuonH benchmark mean,10,2375,3.404129
+MuonH benchmark mean,10,2500,3.383173
+MuonH benchmark mean,10,2625,3.361765
+MuonH benchmark mean,10,2750,3.341764
+MuonH benchmark mean,10,2875,3.322265
+MuonH benchmark mean,10,3000,3.303881
+MuonH benchmark mean,10,3125,3.287624
+MuonH benchmark mean,10,3250,3.278635
+Muon + LR-proportional weight decay · LR 0.0275,2,0,10.825837135314941
+Muon + LR-proportional weight decay · LR 0.0275,2,125,4.59106183052063
+Muon + LR-proportional weight decay · LR 0.0275,2,250,4.103096008300781
+Muon + LR-proportional weight decay · LR 0.0275,2,375,3.9319064617156982
+Muon + LR-proportional weight decay · LR 0.0275,2,500,3.8334823846817017
+Muon + LR-proportional weight decay · LR 0.0275,2,625,3.7690374851226807
+Muon + LR-proportional weight decay · LR 0.0275,2,750,3.727810263633728
+Muon + LR-proportional weight decay · LR 0.0275,2,875,3.6896729469299316
+Muon + LR-proportional weight decay · LR 0.0275,2,1000,3.6583800315856934
+Muon + LR-proportional weight decay · LR 0.0275,2,1125,3.6305102109909058
+Muon + LR-proportional weight decay · LR 0.0275,2,1250,3.5974245071411133
+Muon + LR-proportional weight decay · LR 0.0275,2,1375,3.570430040359497
+Muon + LR-proportional weight decay · LR 0.0275,2,1500,3.539662480354309
+Muon + LR-proportional weight decay · LR 0.0275,2,1625,3.517764091491699
+Muon + LR-proportional weight decay · LR 0.0275,2,1750,3.4920263290405273
+Muon + LR-proportional weight decay · LR 0.0275,2,1875,3.469037652015686
+Muon + LR-proportional weight decay · LR 0.0275,2,2000,3.4470341205596924
+Muon + LR-proportional weight decay · LR 0.0275,2,2125,3.4264713525772095
+Muon + LR-proportional weight decay · LR 0.0275,2,2250,3.405806541442871
+Muon + LR-proportional weight decay · LR 0.0275,2,2375,3.3868378400802612
+Muon + LR-proportional weight decay · LR 0.0275,2,2500,3.367729663848877
+Muon + LR-proportional weight decay · LR 0.0275,2,2625,3.348298668861389
+Muon + LR-proportional weight decay · LR 0.0275,2,2750,3.3303200006484985
+Muon + LR-proportional weight decay · LR 0.0275,2,2875,3.312897562980652
+Muon + LR-proportional weight decay · LR 0.0275,2,2925,3.305857539176941
+Muon + LR-proportional weight decay · LR 0.0275,2,2950,3.3028229475021362
+Muon + LR-proportional weight decay · LR 0.0275,2,2975,3.2995975017547607
+Muon + LR-proportional weight decay · LR 0.0275,2,3000,3.2967389822006226
+Muon + LR-proportional weight decay · LR 0.0275,2,3025,3.293166399002075
+Muon + LR-proportional weight decay · LR 0.0275,2,3050,3.2902554273605347
+Muon + LR-proportional weight decay · LR 0.0275,2,3075,3.287519693374634
+Muon + LR-proportional weight decay · LR 0.0275,2,3100,3.2850013971328735
+Muon + LR-proportional weight decay · LR 0.0275,2,3125,3.2827253341674805
+Muon + LR-proportional weight decay · LR 0.0275,2,3150,3.280370354652405
+Muon + LR-proportional weight decay · LR 0.0275,2,3175,3.2784498929977417
+Muon + LR-proportional weight decay · LR 0.0275,2,3200,3.2768311500549316
+Muon + LR-proportional weight decay · LR 0.0275,2,3225,3.275598645210266
+Muon + LR-proportional weight decay · LR 0.0275,2,3250,3.2750974893569946

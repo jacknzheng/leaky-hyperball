@@ -1,0 +1,120 @@
+{
+  "source": "LOCAL_HOME/ML/nanogpt-speedrun/leaky-hyperball/results/baseline_lam0/pilot/808e6bf3-049f-472f-a4b2-bdf4a7b6bb0f.txt",
+  "sha256": "a31d64725fb26b249f98dfcce5dfb5183916acb5d723fbcb670760b2a9b3cd49",
+  "validation": [
+    {
+      "step": 0,
+      "loss": 10.98535
+    },
+    {
+      "step": 125,
+      "loss": 4.84752
+    },
+    {
+      "step": 250,
+      "loss": 4.20419
+    },
+    {
+      "step": 375,
+      "loss": 3.99966
+    },
+    {
+      "step": 500,
+      "loss": 3.88628
+    },
+    {
+      "step": 625,
+      "loss": 3.82052
+    },
+    {
+      "step": 750,
+      "loss": 3.77157
+    },
+    {
+      "step": 875,
+      "loss": 3.72472
+    },
+    {
+      "step": 1000,
+      "loss": 3.69462
+    },
+    {
+      "step": 1125,
+      "loss": 3.66177
+    },
+    {
+      "step": 1250,
+      "loss": 3.63113
+    },
+    {
+      "step": 1375,
+      "loss": 3.60816
+    },
+    {
+      "step": 1500,
+      "loss": 3.57833
+    },
+    {
+      "step": 1625,
+      "loss": 3.55753
+    },
+    {
+      "step": 1750,
+      "loss": 3.53648
+    },
+    {
+      "step": 1875,
+      "loss": 3.51413
+    },
+    {
+      "step": 2000,
+      "loss": 3.49159
+    },
+    {
+      "step": 2125,
+      "loss": 3.46908
+    },
+    {
+      "step": 2250,
+      "loss": 3.44496
+    },
+    {
+      "step": 2375,
+      "loss": 3.42303
+    },
+    {
+      "step": 2500,
+      "loss": 3.40134
+    },
+    {
+      "step": 2625,
+      "loss": 3.37802
+    },
+    {
+      "step": 2750,
+      "loss": 3.35733
+    },
+    {
+      "step": 2875,
+      "loss": 3.3367
+    },
+    {
+      "step": 3000,
+      "loss": 3.31677
+    },
+    {
+      "step": 3125,
+      "loss": 3.2983
+    },
+    {
+      "step": 3250,
+      "loss": 3.28392
+    },
+    {
+      "step": 3325,
+      "loss": 3.27975
+    }
+  ],
+  "rerun": false,
+  "comparison": "Historical only: different initialization scales; original baseline seed/config must be matched before causal comparison."
+}

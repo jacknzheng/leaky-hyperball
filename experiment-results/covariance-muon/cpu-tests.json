@@ -1,0 +1,19 @@
+{
+  "passed": 11,
+  "checks": [
+    "covariance and feature identity 3x5",
+    "covariance and feature identity 5x3",
+    "covariance and feature identity 3x3",
+    "zero outputs produce finite floored covariance",
+    "damped inverse square root n=3",
+    "damped inverse square root n=7",
+    "identity metric reproduces baseline direction 4x4",
+    "identity metric reproduces baseline direction 8x4",
+    "identity metric reproduces baseline direction 4x8",
+    "two-sided inverse-root ordering matches independent polar formula",
+    "outer scale is retained rather than normalized away"
+  ],
+  "torch": "2.14.1",
+  "device": "cpu",
+  "limitations": "CPU algebra only; not GPU equivalence or training evidence"
+}

@@ -1,0 +1,14 @@
+{
+  "step": 3250,
+  "start": 0,
+  "val_loss": 3.578259229660034,
+  "baseline": 3.27748,
+  "gap": 0.300779229660034,
+  "stop_reason": "complete",
+  "training_seconds": 801.4861965357559,
+  "wall_seconds": 897.0804670669604,
+  "checkpoint": "/workspace/covariance-from-start/checkpoints/step-3250",
+  "checkpoint_complete": true,
+  "ok": true,
+  "source_hash": "33406e46c3a52d6a2ea5ce9f4edf6400731eb995f59d3a86ac23845778c782d0"
+}

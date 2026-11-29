@@ -1,0 +1,13 @@
+{
+  "source_hash": "33406e46c3a52d6a2ea5ce9f4edf6400731eb995f59d3a86ac23845778c782d0",
+  "parent": "outputs/covariance-muon-normalized/continuation/train.py",
+  "unchanged": "All model, optimizer and covariance function definitions",
+  "changes": [
+    "Seed-zero baseline initialization",
+    "Empty optimizer states at start",
+    "Covariance refresh starts at update 1",
+    "No loss-gap or wall-time stop",
+    "Complete at update 3250; checkpoints every 500 updates"
+  ],
+  "startup_check_fix": "Compare GPU validation with historical GPU baseline 10.825837135314941 rather than exact log(vocab); initial weights identical and failed attempt performed zero updates."
+}

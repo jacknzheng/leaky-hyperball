@@ -1,0 +1,9 @@
+W1126 18:53:02.746000 69635 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+
+*****************************************
+Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. 
+*****************************************
+{"step": 0, "validation_loss": 4.287502765655518, "elapsed_seconds": 0.0014460000093095005}
+{"step": 8, "validation_loss": 4.359614372253418, "elapsed_seconds": 0.7075972919701599}
+{"step": 16, "validation_loss": 4.306723594665527, "elapsed_seconds": 1.3722267500124872}
+{"step": 24, "validation_loss": 4.297263145446777, "elapsed_seconds": 2.03562229196541}

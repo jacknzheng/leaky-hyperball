@@ -1,0 +1,8 @@
+{
+  "status": "completed",
+  "arm": "lr",
+  "steps": 32,
+  "final_validation_loss": 5.9353346824646,
+  "elapsed_seconds": 80.44423196100001,
+  "evidence": "FineWeb training"
+}

@@ -1,0 +1,15 @@
+{
+  "sha256_all_match": true,
+  "files": [
+    "calibration.json",
+    "config.json",
+    "console.log",
+    "geometry.jsonl",
+    "gpu.csv",
+    "metrics.jsonl",
+    "source.py"
+  ],
+  "last_step": 2225,
+  "last_geometry": 2201,
+  "matrix_records": 3600
+}

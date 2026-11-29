@@ -1,0 +1,14 @@
+{
+  "result": {
+    "reason": "completed",
+    "step": 3125,
+    "refresh_count": 125
+  },
+  "last_common_update": 3125,
+  "weighted_loss": 3.288686513900757,
+  "unweighted_loss": 3.2891716957092285,
+  "loss_difference": -0.0004851818084716797,
+  "max_relative_weight_norm_error": 2.384185791015625e-07,
+  "matrices": 72,
+  "matching_refresh_samples_per_rank": 125
+}

@@ -1,0 +1,239 @@
+{
+  "radius": {
+    "archive_verified": true,
+    "sha256": "a4875751c169c9c0fdb194b36dba99bd3f039f5c509402317797972c5dad76b3",
+    "checkpoint_files": 10,
+    "analysis": {
+      "arm": "radius",
+      "steps": 3325,
+      "seed": 0,
+      "training_tokens": 1743257600,
+      "matrix_rows": 239400,
+      "all_finite": true,
+      "initial_validation_loss": 10.992459297180176,
+      "final_validation_loss": 3.2799737453460693,
+      "best_validation_loss": 3.2799737453460693,
+      "final_100_mean_training_loss": 3.3002347230911253,
+      "maximum_positive_training_loss_jump": 0.4126591682434082,
+      "maximum_absolute_training_loss_jump": 1.7348098754882812,
+      "maximum_radius_relative_error": 2.384185791015625e-07,
+      "minimum_normalization_denominator": 0.9986627697944641,
+      "maximum_angle_radians": 0.018000969663262367,
+      "controller_counts": {
+        "radius_active_rows": 239400,
+        "radius_clipped_rows": 1,
+        "radius_bound_rows": 0
+      },
+      "final_matrix_statistics": {
+        "step": 3325,
+        "radius": {
+          "mean": 33.11281151241727,
+          "min": 23.212806701660156,
+          "max": 64.46253967285156
+        },
+        "radius_ratio": {
+          "mean": 1.0266870218846533,
+          "min": 0.8374062180519104,
+          "max": 1.434453010559082
+        },
+        "lr": {
+          "mean": 5.413533926912351e-06,
+          "min": 5.413533926912351e-06,
+          "max": 5.413533926912351e-06
+        },
+        "angle_radians": {
+          "mean": 5.413619659419864e-06,
+          "min": 5.4126489885675255e-06,
+          "max": 5.414108727563871e-06
+        },
+        "weight_update_cos": {
+          "mean": -0.007217300898951685,
+          "min": -0.02266129106283188,
+          "max": 0.008187632076442242
+        },
+        "weight_gradient_cos": {
+          "mean": -0.0003291090250614717,
+          "min": -0.0047376519069075584,
+          "max": 0.005914356559514999
+        },
+        "lag_one_alignment": {
+          "mean": 0.011884428048183003,
+          "min": 0.001296495902352035,
+          "max": 0.019710855558514595
+        },
+        "hypergrad_log_lr": {
+          "mean": -6.454446598179607e-08,
+          "min": -2.7038791472477897e-07,
+          "max": -2.6696445054597007e-09
+        },
+        "hypergrad_log_radius": {
+          "mean": -0.00036796596684022614,
+          "min": -0.0031662476249039173,
+          "max": 0.0013201702386140823
+        }
+      },
+      "pilot_elapsed_seconds": 70.46836458399999,
+      "full_elapsed_seconds": 931.576011353,
+      "initial_weights_sha256": "07cdfce23e39a70789da6964bf4a471f08a0144cd1ed6015243b88eb9ccdeed3"
+    }
+  },
+  "lr": {
+    "archive_verified": true,
+    "sha256": "56458fa30274779f8f270b698f740d1cdc626cc0e5abfebec3ba0f095b193276",
+    "checkpoint_files": 10,
+    "analysis": {
+      "arm": "lr",
+      "steps": 3325,
+      "seed": 0,
+      "training_tokens": 1743257600,
+      "matrix_rows": 239400,
+      "all_finite": true,
+      "initial_validation_loss": 10.992459297180176,
+      "final_validation_loss": 3.3785903453826904,
+      "best_validation_loss": 3.3785903453826904,
+      "final_100_mean_training_loss": 3.3974590945243834,
+      "maximum_positive_training_loss_jump": 0.4186415672302246,
+      "maximum_absolute_training_loss_jump": 1.7354917526245117,
+      "maximum_radius_relative_error": 1.1920928955078125e-07,
+      "minimum_normalization_denominator": 0.9986075758934021,
+      "maximum_angle_radians": 0.018128477036952972,
+      "controller_counts": {
+        "lr_active_rows": 239400,
+        "lr_clipped_rows": 1,
+        "lr_bound_rows": 0
+      },
+      "final_matrix_statistics": {
+        "step": 3325,
+        "radius": {
+          "mean": 32.33601421780057,
+          "min": 27.660442352294922,
+          "max": 55.471248626708984
+        },
+        "radius_ratio": {
+          "mean": 1.000000051326222,
+          "min": 0.9999998807907104,
+          "max": 1.0000001192092896
+        },
+        "lr": {
+          "mean": 0.007477432301837123,
+          "min": 0.0017179035348817706,
+          "max": 0.015550642274320126
+        },
+        "angle_radians": {
+          "mean": 0.0074257259790708,
+          "min": 0.0017169540515169501,
+          "max": 0.015356813557446003
+        },
+        "weight_update_cos": {
+          "mean": -0.08615947644122773,
+          "min": -0.14245593547821045,
+          "max": -0.030055835843086243
+        },
+        "weight_gradient_cos": {
+          "mean": -0.0001782957662928513,
+          "min": -0.01435330044478178,
+          "max": 0.009978694841265678
+        },
+        "lag_one_alignment": {
+          "mean": -0.027953886310569942,
+          "min": -0.04455428943037987,
+          "max": -0.011047023348510265
+        },
+        "hypergrad_log_lr": {
+          "mean": 9.515923670733173e-05,
+          "min": 1.7999671399593353e-05,
+          "max": 0.0002602392341941595
+        },
+        "hypergrad_log_radius": {
+          "mean": -0.0007880365851128267,
+          "min": -0.00893319770693779,
+          "max": 0.011037522926926613
+        }
+      },
+      "pilot_elapsed_seconds": 65.78295266700002,
+      "full_elapsed_seconds": 915.3846082169999,
+      "initial_weights_sha256": "07cdfce23e39a70789da6964bf4a471f08a0144cd1ed6015243b88eb9ccdeed3"
+    }
+  },
+  "both": {
+    "archive_verified": true,
+    "sha256": "60712181e90d12cdf9e25264ef6ce2813b86d1d4d3868e08e2c78054f17e1b71",
+    "checkpoint_files": 10,
+    "analysis": {
+      "arm": "both",
+      "steps": 3325,
+      "seed": 0,
+      "training_tokens": 1743257600,
+      "matrix_rows": 239400,
+      "all_finite": true,
+      "initial_validation_loss": 10.992459297180176,
+      "final_validation_loss": 3.376075029373169,
+      "best_validation_loss": 3.376075029373169,
+      "final_100_mean_training_loss": 3.3957992243766784,
+      "maximum_positive_training_loss_jump": 0.41942548751831055,
+      "maximum_absolute_training_loss_jump": 1.7348098754882812,
+      "maximum_radius_relative_error": 1.7881393432617188e-07,
+      "minimum_normalization_denominator": 0.9986708164215088,
+      "maximum_angle_radians": 0.018129553645849228,
+      "controller_counts": {
+        "lr_active_rows": 239400,
+        "lr_clipped_rows": 1,
+        "lr_bound_rows": 0,
+        "radius_active_rows": 239400,
+        "radius_clipped_rows": 1,
+        "radius_bound_rows": 0
+      },
+      "final_matrix_statistics": {
+        "step": 3325,
+        "radius": {
+          "mean": 33.11285670598348,
+          "min": 22.96900177001953,
+          "max": 63.70514678955078
+        },
+        "radius_ratio": {
+          "mean": 1.0251931846141815,
+          "min": 0.8282384276390076,
+          "max": 1.3304917812347412
+        },
+        "lr": {
+          "mean": 0.007400335402861755,
+          "min": 0.0017677040304988623,
+          "max": 0.015233330428600311
+        },
+        "angle_radians": {
+          "mean": 0.007350578638983684,
+          "min": 0.0017666863277554512,
+          "max": 0.01505128014832735
+        },
+        "weight_update_cos": {
+          "mean": -0.08489909879345861,
+          "min": -0.1408941149711609,
+          "max": -0.02534078247845173
+        },
+        "weight_gradient_cos": {
+          "mean": -0.0007260519433253244,
+          "min": -0.011099708266556263,
+          "max": 0.006857933476567268
+        },
+        "lag_one_alignment": {
+          "mean": -0.026301486702221964,
+          "min": -0.039078786969184875,
+          "max": -0.004970757756382227
+        },
+        "hypergrad_log_lr": {
+          "mean": 8.893449373519818e-05,
+          "min": 1.1006650311173871e-05,
+          "max": 0.0002909880713559687
+        },
+        "hypergrad_log_radius": {
+          "mean": -0.0002511808577562786,
+          "min": -0.004262829665094614,
+          "max": 0.014546852558851242
+        }
+      },
+      "pilot_elapsed_seconds": 63.22507393000001,
+      "full_elapsed_seconds": 880.0720188120001,
+      "initial_weights_sha256": "07cdfce23e39a70789da6964bf4a471f08a0144cd1ed6015243b88eb9ccdeed3"
+    }
+  }
+}

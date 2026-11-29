@@ -1,0 +1,10 @@
+{
+  "mode": "constrained",
+  "seed": 0,
+  "peak_lr": 0.0275,
+  "step": 3250,
+  "val_loss": 3.2970292568206787,
+  "training_seconds": 1138.217737254,
+  "segment_wall_seconds": 1183.074304771,
+  "checkpoint": "/scratch/checkpoints/jackzheng/tangential-muon-20261127/constrained/step-3250"
+}

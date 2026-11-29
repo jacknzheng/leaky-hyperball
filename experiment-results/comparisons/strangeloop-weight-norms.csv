@@ -1,0 +1,1561 @@
+strangeloop_run_id,run,seed,updates_completed,tokens_seen,optimizer_in_window,matrix_kind,mean_frobenius_norm_over_layers_and_last_25_steps
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,25,13107200,MuonW,attn.k,1.594e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,25,13107200,MuonW,attn.proj,3.249e+00
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,25,13107200,MuonW,attn.q,1.628e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,25,13107200,MuonW,attn.v,1.604e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,25,13107200,MuonW,mlp.fc,3.342e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,25,13107200,MuonW,mlp.proj,5.951e+00
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,50,26214400,MuonW,attn.k,1.734e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,50,26214400,MuonW,attn.proj,1.132e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,50,26214400,MuonW,attn.q,1.773e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,50,26214400,MuonW,attn.v,1.817e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,50,26214400,MuonW,mlp.fc,3.969e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,50,26214400,MuonW,mlp.proj,1.740e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,75,39321600,MuonW,attn.k,2.040e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,75,39321600,MuonW,attn.proj,1.919e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,75,39321600,MuonW,attn.q,2.048e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,75,39321600,MuonW,attn.v,2.263e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,75,39321600,MuonW,mlp.fc,4.833e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,75,39321600,MuonW,mlp.proj,2.593e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,100,52428800,MuonW,attn.k,2.406e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,100,52428800,MuonW,attn.proj,2.573e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,100,52428800,MuonW,attn.q,2.392e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,100,52428800,MuonW,attn.v,2.758e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,100,52428800,MuonW,mlp.fc,5.675e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,100,52428800,MuonW,mlp.proj,3.203e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,125,65536000,MuonW,attn.k,2.737e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,125,65536000,MuonW,attn.proj,3.100e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,125,65536000,MuonW,attn.q,2.716e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,125,65536000,MuonW,attn.v,3.221e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,125,65536000,MuonW,mlp.fc,6.442e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,125,65536000,MuonW,mlp.proj,3.659e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,150,78643200,MuonW,attn.k,3.021e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,150,78643200,MuonW,attn.proj,3.519e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,150,78643200,MuonW,attn.q,3.008e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,150,78643200,MuonW,attn.v,3.622e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,150,78643200,MuonW,mlp.fc,7.110e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,150,78643200,MuonW,mlp.proj,4.016e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,175,91750400,MuonW,attn.k,3.279e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,175,91750400,MuonW,attn.proj,3.859e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,175,91750400,MuonW,attn.q,3.278e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,175,91750400,MuonW,attn.v,3.968e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,175,91750400,MuonW,mlp.fc,7.704e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,175,91750400,MuonW,mlp.proj,4.314e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,200,104857600,MuonW,attn.k,3.512e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,200,104857600,MuonW,attn.proj,4.147e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,200,104857600,MuonW,attn.q,3.520e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,200,104857600,MuonW,attn.v,4.269e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,200,104857600,MuonW,mlp.fc,8.236e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,200,104857600,MuonW,mlp.proj,4.572e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,225,117964800,MuonW,attn.k,3.717e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,225,117964800,MuonW,attn.proj,4.389e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,225,117964800,MuonW,attn.q,3.733e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,225,117964800,MuonW,attn.v,4.529e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,225,117964800,MuonW,mlp.fc,8.711e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,225,117964800,MuonW,mlp.proj,4.797e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,250,131072000,MuonW,attn.k,3.899e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,250,131072000,MuonW,attn.proj,4.597e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,250,131072000,MuonW,attn.q,3.920e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,250,131072000,MuonW,attn.v,4.755e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,250,131072000,MuonW,mlp.fc,9.135e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,250,131072000,MuonW,mlp.proj,4.994e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,275,144179200,MuonW,attn.k,4.061e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,275,144179200,MuonW,attn.proj,4.774e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,275,144179200,MuonW,attn.q,4.087e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,275,144179200,MuonW,attn.v,4.948e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,275,144179200,MuonW,mlp.fc,9.511e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,275,144179200,MuonW,mlp.proj,5.170e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,300,157286400,MuonW,attn.k,4.208e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,300,157286400,MuonW,attn.proj,4.932e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,300,157286400,MuonW,attn.q,4.237e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,300,157286400,MuonW,attn.v,5.122e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,300,157286400,MuonW,mlp.fc,9.855e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,300,157286400,MuonW,mlp.proj,5.329e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,325,170393600,MuonW,attn.k,4.345e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,325,170393600,MuonW,attn.proj,5.074e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,325,170393600,MuonW,attn.q,4.376e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,325,170393600,MuonW,attn.v,5.278e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,325,170393600,MuonW,mlp.fc,1.017e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,325,170393600,MuonW,mlp.proj,5.477e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,350,183500800,MuonW,attn.k,4.469e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,350,183500800,MuonW,attn.proj,5.198e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,350,183500800,MuonW,attn.q,4.501e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,350,183500800,MuonW,attn.v,5.416e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,350,183500800,MuonW,mlp.fc,1.046e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,350,183500800,MuonW,mlp.proj,5.609e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,375,196608000,MuonW,attn.k,4.582e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,375,196608000,MuonW,attn.proj,5.310e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,375,196608000,MuonW,attn.q,4.615e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,375,196608000,MuonW,attn.v,5.540e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,375,196608000,MuonW,mlp.fc,1.072e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,375,196608000,MuonW,mlp.proj,5.729e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,400,209715200,MuonW,attn.k,4.689e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,400,209715200,MuonW,attn.proj,5.415e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,400,209715200,MuonW,attn.q,4.722e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,400,209715200,MuonW,attn.v,5.657e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,400,209715200,MuonW,mlp.fc,1.097e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,400,209715200,MuonW,mlp.proj,5.843e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,425,222822400,MuonW,attn.k,4.788e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,425,222822400,MuonW,attn.proj,5.510e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,425,222822400,MuonW,attn.q,4.821e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,425,222822400,MuonW,attn.v,5.764e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,425,222822400,MuonW,mlp.fc,1.121e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,425,222822400,MuonW,mlp.proj,5.949e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,450,235929600,MuonW,attn.k,4.881e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,450,235929600,MuonW,attn.proj,5.598e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,450,235929600,MuonW,attn.q,4.912e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,450,235929600,MuonW,attn.v,5.864e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,450,235929600,MuonW,mlp.fc,1.142e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,450,235929600,MuonW,mlp.proj,6.047e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,475,249036800,MuonW,attn.k,4.963e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,475,249036800,MuonW,attn.proj,5.676e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,475,249036800,MuonW,attn.q,4.994e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,475,249036800,MuonW,attn.v,5.952e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,475,249036800,MuonW,mlp.fc,1.162e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,475,249036800,MuonW,mlp.proj,6.135e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,500,262144000,MuonW,attn.k,5.040e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,500,262144000,MuonW,attn.proj,5.747e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,500,262144000,MuonW,attn.q,5.070e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,500,262144000,MuonW,attn.v,6.033e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,500,262144000,MuonW,mlp.fc,1.180e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,500,262144000,MuonW,mlp.proj,6.217e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,525,275251200,MuonW,attn.k,5.111e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,525,275251200,MuonW,attn.proj,5.811e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,525,275251200,MuonW,attn.q,5.141e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,525,275251200,MuonW,attn.v,6.107e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,525,275251200,MuonW,mlp.fc,1.196e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,525,275251200,MuonW,mlp.proj,6.294e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,550,288358400,MuonW,attn.k,5.177e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,550,288358400,MuonW,attn.proj,5.870e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,550,288358400,MuonW,attn.q,5.206e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,550,288358400,MuonW,attn.v,6.175e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,550,288358400,MuonW,mlp.fc,1.212e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,550,288358400,MuonW,mlp.proj,6.364e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,575,301465600,MuonW,attn.k,5.240e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,575,301465600,MuonW,attn.proj,5.924e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,575,301465600,MuonW,attn.q,5.267e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,575,301465600,MuonW,attn.v,6.237e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,575,301465600,MuonW,mlp.fc,1.227e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,575,301465600,MuonW,mlp.proj,6.430e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,600,314572800,MuonW,attn.k,5.300e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,600,314572800,MuonW,attn.proj,5.976e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,600,314572800,MuonW,attn.q,5.326e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,600,314572800,MuonW,attn.v,6.297e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,600,314572800,MuonW,mlp.fc,1.241e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,600,314572800,MuonW,mlp.proj,6.493e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,625,327680000,MuonW,attn.k,5.355e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,625,327680000,MuonW,attn.proj,6.023e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,625,327680000,MuonW,attn.q,5.380e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,625,327680000,MuonW,attn.v,6.352e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,625,327680000,MuonW,mlp.fc,1.254e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,625,327680000,MuonW,mlp.proj,6.551e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,650,340787200,MuonW,attn.k,5.404e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,650,340787200,MuonW,attn.proj,6.066e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,650,340787200,MuonW,attn.q,5.429e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,650,340787200,MuonW,attn.v,6.402e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,650,340787200,MuonW,mlp.fc,1.265e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,650,340787200,MuonW,mlp.proj,6.604e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,675,353894400,MuonW,attn.k,5.451e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,675,353894400,MuonW,attn.proj,6.105e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,675,353894400,MuonW,attn.q,5.475e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,675,353894400,MuonW,attn.v,6.447e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,675,353894400,MuonW,mlp.fc,1.276e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,675,353894400,MuonW,mlp.proj,6.653e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,700,367001600,MuonW,attn.k,5.495e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,700,367001600,MuonW,attn.proj,6.142e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,700,367001600,MuonW,attn.q,5.517e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,700,367001600,MuonW,attn.v,6.491e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,700,367001600,MuonW,mlp.fc,1.287e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,700,367001600,MuonW,mlp.proj,6.700e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,725,380108800,MuonW,attn.k,5.536e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,725,380108800,MuonW,attn.proj,6.174e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,725,380108800,MuonW,attn.q,5.556e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,725,380108800,MuonW,attn.v,6.529e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,725,380108800,MuonW,mlp.fc,1.297e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,725,380108800,MuonW,mlp.proj,6.743e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,750,393216000,MuonW,attn.k,5.575e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,750,393216000,MuonW,attn.proj,6.205e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,750,393216000,MuonW,attn.q,5.594e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,750,393216000,MuonW,attn.v,6.566e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,750,393216000,MuonW,mlp.fc,1.306e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,750,393216000,MuonW,mlp.proj,6.784e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,775,406323200,MuonW,attn.k,5.613e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,775,406323200,MuonW,attn.proj,6.234e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,775,406323200,MuonW,attn.q,5.631e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,775,406323200,MuonW,attn.v,6.601e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,775,406323200,MuonW,mlp.fc,1.315e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,775,406323200,MuonW,mlp.proj,6.824e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,800,419430400,MuonW,attn.k,5.649e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,800,419430400,MuonW,attn.proj,6.261e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,800,419430400,MuonW,attn.q,5.664e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,800,419430400,MuonW,attn.v,6.634e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,800,419430400,MuonW,mlp.fc,1.323e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,800,419430400,MuonW,mlp.proj,6.861e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,825,432537600,inner delta,attn.k,5.788e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,825,432537600,inner delta,attn.proj,6.390e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,825,432537600,inner delta,attn.q,5.799e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,825,432537600,inner delta,attn.v,6.767e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,825,432537600,inner delta,mlp.fc,1.351e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,825,432537600,inner delta,mlp.proj,6.993e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,850,445644800,inner delta,attn.k,6.189e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,850,445644800,inner delta,attn.proj,6.776e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,850,445644800,inner delta,attn.q,6.194e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,850,445644800,inner delta,attn.v,7.156e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,850,445644800,inner delta,mlp.fc,1.427e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,850,445644800,inner delta,mlp.proj,7.357e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,875,458752000,inner delta,attn.k,6.492e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,875,458752000,inner delta,attn.proj,7.065e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,875,458752000,inner delta,attn.q,6.490e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,875,458752000,inner delta,attn.v,7.454e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,875,458752000,inner delta,mlp.fc,1.481e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,875,458752000,inner delta,mlp.proj,7.610e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,900,471859200,inner delta,attn.k,6.625e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,900,471859200,inner delta,attn.proj,7.194e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,900,471859200,inner delta,attn.q,6.616e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,900,471859200,inner delta,attn.v,7.592e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,900,471859200,inner delta,mlp.fc,1.503e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,900,471859200,inner delta,mlp.proj,7.707e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,925,484966400,inner delta,attn.k,6.692e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,925,484966400,inner delta,attn.proj,7.264e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,925,484966400,inner delta,attn.q,6.679e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,925,484966400,inner delta,attn.v,7.669e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,925,484966400,inner delta,mlp.fc,1.514e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,925,484966400,inner delta,mlp.proj,7.749e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,950,498073600,inner delta,attn.k,6.740e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,950,498073600,inner delta,attn.proj,7.316e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,950,498073600,inner delta,attn.q,6.721e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,950,498073600,inner delta,attn.v,7.725e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,950,498073600,inner delta,mlp.fc,1.522e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,950,498073600,inner delta,mlp.proj,7.775e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,975,511180800,inner delta,attn.k,6.778e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,975,511180800,inner delta,attn.proj,7.362e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,975,511180800,inner delta,attn.q,6.757e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,975,511180800,inner delta,attn.v,7.776e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,975,511180800,inner delta,mlp.fc,1.529e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,975,511180800,inner delta,mlp.proj,7.796e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1000,524288000,inner delta,attn.k,6.812e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1000,524288000,inner delta,attn.proj,7.404e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1000,524288000,inner delta,attn.q,6.788e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1000,524288000,inner delta,attn.v,7.823e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1000,524288000,inner delta,mlp.fc,1.535e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1000,524288000,inner delta,mlp.proj,7.817e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1025,537395200,inner delta,attn.k,6.842e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1025,537395200,inner delta,attn.proj,7.445e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1025,537395200,inner delta,attn.q,6.815e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1025,537395200,inner delta,attn.v,7.869e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1025,537395200,inner delta,mlp.fc,1.542e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1025,537395200,inner delta,mlp.proj,7.837e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1050,550502400,inner delta,attn.k,6.868e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1050,550502400,inner delta,attn.proj,7.480e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1050,550502400,inner delta,attn.q,6.837e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1050,550502400,inner delta,attn.v,7.908e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1050,550502400,inner delta,mlp.fc,1.547e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1050,550502400,inner delta,mlp.proj,7.853e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1075,563609600,inner delta,attn.k,6.888e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1075,563609600,inner delta,attn.proj,7.509e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1075,563609600,inner delta,attn.q,6.855e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1075,563609600,inner delta,attn.v,7.943e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1075,563609600,inner delta,mlp.fc,1.551e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1075,563609600,inner delta,mlp.proj,7.866e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1100,576716800,inner delta,attn.k,6.903e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1100,576716800,inner delta,attn.proj,7.535e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1100,576716800,inner delta,attn.q,6.867e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1100,576716800,inner delta,attn.v,7.975e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1100,576716800,inner delta,mlp.fc,1.555e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1100,576716800,inner delta,mlp.proj,7.877e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1125,589824000,inner delta,attn.k,6.914e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1125,589824000,inner delta,attn.proj,7.556e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1125,589824000,inner delta,attn.q,6.874e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1125,589824000,inner delta,attn.v,8.002e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1125,589824000,inner delta,mlp.fc,1.559e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1125,589824000,inner delta,mlp.proj,7.885e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1150,602931200,inner delta,attn.k,6.922e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1150,602931200,inner delta,attn.proj,7.574e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1150,602931200,inner delta,attn.q,6.880e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1150,602931200,inner delta,attn.v,8.024e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1150,602931200,inner delta,mlp.fc,1.561e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1150,602931200,inner delta,mlp.proj,7.889e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1175,616038400,inner delta,attn.k,6.926e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1175,616038400,inner delta,attn.proj,7.588e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1175,616038400,inner delta,attn.q,6.883e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1175,616038400,inner delta,attn.v,8.044e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1175,616038400,inner delta,mlp.fc,1.563e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1175,616038400,inner delta,mlp.proj,7.892e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1200,629145600,inner delta,attn.k,6.928e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1200,629145600,inner delta,attn.proj,7.598e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1200,629145600,inner delta,attn.q,6.883e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1200,629145600,inner delta,attn.v,8.059e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1200,629145600,inner delta,mlp.fc,1.565e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1200,629145600,inner delta,mlp.proj,7.892e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1225,642252800,inner delta,attn.k,6.926e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1225,642252800,inner delta,attn.proj,7.608e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1225,642252800,inner delta,attn.q,6.881e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1225,642252800,inner delta,attn.v,8.075e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1225,642252800,inner delta,mlp.fc,1.566e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1225,642252800,inner delta,mlp.proj,7.892e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1250,655360000,inner delta,attn.k,6.922e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1250,655360000,inner delta,attn.proj,7.616e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1250,655360000,inner delta,attn.q,6.876e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1250,655360000,inner delta,attn.v,8.089e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1250,655360000,inner delta,mlp.fc,1.567e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1250,655360000,inner delta,mlp.proj,7.890e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1275,668467200,inner delta,attn.k,6.917e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1275,668467200,inner delta,attn.proj,7.622e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1275,668467200,inner delta,attn.q,6.869e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1275,668467200,inner delta,attn.v,8.101e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1275,668467200,inner delta,mlp.fc,1.568e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1275,668467200,inner delta,mlp.proj,7.887e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1300,681574400,inner delta,attn.k,6.910e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1300,681574400,inner delta,attn.proj,7.626e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1300,681574400,inner delta,attn.q,6.860e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1300,681574400,inner delta,attn.v,8.110e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1300,681574400,inner delta,mlp.fc,1.568e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1300,681574400,inner delta,mlp.proj,7.882e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1325,694681600,inner delta,attn.k,6.900e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1325,694681600,inner delta,attn.proj,7.628e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1325,694681600,inner delta,attn.q,6.849e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1325,694681600,inner delta,attn.v,8.116e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1325,694681600,inner delta,mlp.fc,1.567e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1325,694681600,inner delta,mlp.proj,7.876e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1350,707788800,inner delta,attn.k,6.889e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1350,707788800,inner delta,attn.proj,7.626e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1350,707788800,inner delta,attn.q,6.837e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1350,707788800,inner delta,attn.v,8.119e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1350,707788800,inner delta,mlp.fc,1.567e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1350,707788800,inner delta,mlp.proj,7.866e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1375,720896000,inner delta,attn.k,6.877e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1375,720896000,inner delta,attn.proj,7.622e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1375,720896000,inner delta,attn.q,6.823e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1375,720896000,inner delta,attn.v,8.119e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1375,720896000,inner delta,mlp.fc,1.565e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1375,720896000,inner delta,mlp.proj,7.856e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1400,734003200,inner delta,attn.k,6.863e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1400,734003200,inner delta,attn.proj,7.616e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1400,734003200,inner delta,attn.q,6.808e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1400,734003200,inner delta,attn.v,8.117e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1400,734003200,inner delta,mlp.fc,1.564e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1400,734003200,inner delta,mlp.proj,7.845e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1425,747110400,inner delta,attn.k,6.848e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1425,747110400,inner delta,attn.proj,7.609e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1425,747110400,inner delta,attn.q,6.790e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1425,747110400,inner delta,attn.v,8.115e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1425,747110400,inner delta,mlp.fc,1.563e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1425,747110400,inner delta,mlp.proj,7.832e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1450,760217600,inner delta,attn.k,6.831e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1450,760217600,inner delta,attn.proj,7.601e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1450,760217600,inner delta,attn.q,6.773e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1450,760217600,inner delta,attn.v,8.112e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1450,760217600,inner delta,mlp.fc,1.561e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1450,760217600,inner delta,mlp.proj,7.819e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1475,773324800,inner delta,attn.k,6.814e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1475,773324800,inner delta,attn.proj,7.589e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1475,773324800,inner delta,attn.q,6.756e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1475,773324800,inner delta,attn.v,8.104e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1475,773324800,inner delta,mlp.fc,1.558e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1475,773324800,inner delta,mlp.proj,7.801e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1500,786432000,inner delta,attn.k,6.797e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1500,786432000,inner delta,attn.proj,7.573e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1500,786432000,inner delta,attn.q,6.738e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1500,786432000,inner delta,attn.v,8.091e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1500,786432000,inner delta,mlp.fc,1.554e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1500,786432000,inner delta,mlp.proj,7.781e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1525,799539200,inner delta,attn.k,6.778e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1525,799539200,inner delta,attn.proj,7.555e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1525,799539200,inner delta,attn.q,6.720e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1525,799539200,inner delta,attn.v,8.076e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1525,799539200,inner delta,mlp.fc,1.551e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1525,799539200,inner delta,mlp.proj,7.760e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1550,812646400,inner delta,attn.k,6.760e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1550,812646400,inner delta,attn.proj,7.535e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1550,812646400,inner delta,attn.q,6.700e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1550,812646400,inner delta,attn.v,8.059e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1550,812646400,inner delta,mlp.fc,1.547e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1550,812646400,inner delta,mlp.proj,7.739e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1575,825753600,inner delta,attn.k,6.740e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1575,825753600,inner delta,attn.proj,7.512e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1575,825753600,inner delta,attn.q,6.680e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1575,825753600,inner delta,attn.v,8.039e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1575,825753600,inner delta,mlp.fc,1.542e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1575,825753600,inner delta,mlp.proj,7.715e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1600,838860800,inner delta,attn.k,6.720e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1600,838860800,inner delta,attn.proj,7.489e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1600,838860800,inner delta,attn.q,6.659e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1600,838860800,inner delta,attn.v,8.019e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1600,838860800,inner delta,mlp.fc,1.538e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1600,838860800,inner delta,mlp.proj,7.692e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1625,851968000,inner delta,attn.k,6.698e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1625,851968000,inner delta,attn.proj,7.463e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1625,851968000,inner delta,attn.q,6.638e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1625,851968000,inner delta,attn.v,7.996e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1625,851968000,inner delta,mlp.fc,1.533e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1625,851968000,inner delta,mlp.proj,7.665e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1650,865075200,inner delta,attn.k,6.676e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1650,865075200,inner delta,attn.proj,7.436e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1650,865075200,inner delta,attn.q,6.615e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1650,865075200,inner delta,attn.v,7.972e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1650,865075200,inner delta,mlp.fc,1.528e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1650,865075200,inner delta,mlp.proj,7.638e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1675,878182400,inner delta,attn.k,6.654e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1675,878182400,inner delta,attn.proj,7.410e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1675,878182400,inner delta,attn.q,6.592e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1675,878182400,inner delta,attn.v,7.949e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1675,878182400,inner delta,mlp.fc,1.523e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1675,878182400,inner delta,mlp.proj,7.611e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1700,891289600,inner delta,attn.k,6.631e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1700,891289600,inner delta,attn.proj,7.385e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1700,891289600,inner delta,attn.q,6.568e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1700,891289600,inner delta,attn.v,7.927e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1700,891289600,inner delta,mlp.fc,1.518e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1700,891289600,inner delta,mlp.proj,7.585e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1725,904396800,inner delta,attn.k,6.608e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1725,904396800,inner delta,attn.proj,7.361e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1725,904396800,inner delta,attn.q,6.543e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1725,904396800,inner delta,attn.v,7.906e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1725,904396800,inner delta,mlp.fc,1.513e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1725,904396800,inner delta,mlp.proj,7.561e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1750,917504000,inner delta,attn.k,6.584e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1750,917504000,inner delta,attn.proj,7.338e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1750,917504000,inner delta,attn.q,6.519e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1750,917504000,inner delta,attn.v,7.884e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1750,917504000,inner delta,mlp.fc,1.509e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1750,917504000,inner delta,mlp.proj,7.536e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1775,930611200,inner delta,attn.k,6.559e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1775,930611200,inner delta,attn.proj,7.313e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1775,930611200,inner delta,attn.q,6.494e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1775,930611200,inner delta,attn.v,7.862e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1775,930611200,inner delta,mlp.fc,1.504e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1775,930611200,inner delta,mlp.proj,7.510e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1800,943718400,inner delta,attn.k,6.535e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1800,943718400,inner delta,attn.proj,7.288e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1800,943718400,inner delta,attn.q,6.468e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1800,943718400,inner delta,attn.v,7.840e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1800,943718400,inner delta,mlp.fc,1.499e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1800,943718400,inner delta,mlp.proj,7.483e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1825,956825600,inner delta,attn.k,6.510e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1825,956825600,inner delta,attn.proj,7.262e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1825,956825600,inner delta,attn.q,6.443e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1825,956825600,inner delta,attn.v,7.816e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1825,956825600,inner delta,mlp.fc,1.494e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1825,956825600,inner delta,mlp.proj,7.456e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1850,969932800,inner delta,attn.k,6.485e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1850,969932800,inner delta,attn.proj,7.234e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1850,969932800,inner delta,attn.q,6.417e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1850,969932800,inner delta,attn.v,7.789e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1850,969932800,inner delta,mlp.fc,1.489e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1850,969932800,inner delta,mlp.proj,7.428e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1875,983040000,inner delta,attn.k,6.460e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1875,983040000,inner delta,attn.proj,7.205e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1875,983040000,inner delta,attn.q,6.391e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1875,983040000,inner delta,attn.v,7.762e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1875,983040000,inner delta,mlp.fc,1.483e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1875,983040000,inner delta,mlp.proj,7.400e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1900,996147200,inner delta,attn.k,6.435e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1900,996147200,inner delta,attn.proj,7.177e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1900,996147200,inner delta,attn.q,6.365e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1900,996147200,inner delta,attn.v,7.735e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1900,996147200,inner delta,mlp.fc,1.478e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1900,996147200,inner delta,mlp.proj,7.371e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1925,1009254400,inner delta,attn.k,6.409e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1925,1009254400,inner delta,attn.proj,7.148e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1925,1009254400,inner delta,attn.q,6.339e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1925,1009254400,inner delta,attn.v,7.708e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1925,1009254400,inner delta,mlp.fc,1.472e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1925,1009254400,inner delta,mlp.proj,7.342e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1950,1022361600,inner delta,attn.k,6.382e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1950,1022361600,inner delta,attn.proj,7.119e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1950,1022361600,inner delta,attn.q,6.313e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1950,1022361600,inner delta,attn.v,7.680e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1950,1022361600,inner delta,mlp.fc,1.466e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1950,1022361600,inner delta,mlp.proj,7.312e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1975,1035468800,inner delta,attn.k,6.356e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1975,1035468800,inner delta,attn.proj,7.089e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1975,1035468800,inner delta,attn.q,6.285e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1975,1035468800,inner delta,attn.v,7.651e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1975,1035468800,inner delta,mlp.fc,1.461e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,1975,1035468800,inner delta,mlp.proj,7.282e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2000,1048576000,inner delta,attn.k,6.328e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2000,1048576000,inner delta,attn.proj,7.060e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2000,1048576000,inner delta,attn.q,6.257e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2000,1048576000,inner delta,attn.v,7.623e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2000,1048576000,inner delta,mlp.fc,1.455e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2000,1048576000,inner delta,mlp.proj,7.252e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2025,1061683200,inner delta,attn.k,6.302e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2025,1061683200,inner delta,attn.proj,7.030e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2025,1061683200,inner delta,attn.q,6.229e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2025,1061683200,inner delta,attn.v,7.594e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2025,1061683200,inner delta,mlp.fc,1.449e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2025,1061683200,inner delta,mlp.proj,7.222e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2050,1074790400,inner delta,attn.k,6.276e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2050,1074790400,inner delta,attn.proj,7.000e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2050,1074790400,inner delta,attn.q,6.202e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2050,1074790400,inner delta,attn.v,7.565e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2050,1074790400,inner delta,mlp.fc,1.443e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2050,1074790400,inner delta,mlp.proj,7.192e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2075,1087897600,inner delta,attn.k,6.250e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2075,1087897600,inner delta,attn.proj,6.969e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2075,1087897600,inner delta,attn.q,6.174e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2075,1087897600,inner delta,attn.v,7.534e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2075,1087897600,inner delta,mlp.fc,1.438e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2075,1087897600,inner delta,mlp.proj,7.161e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2100,1101004800,inner delta,attn.k,6.223e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2100,1101004800,inner delta,attn.proj,6.937e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2100,1101004800,inner delta,attn.q,6.147e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2100,1101004800,inner delta,attn.v,7.503e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2100,1101004800,inner delta,mlp.fc,1.432e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2100,1101004800,inner delta,mlp.proj,7.130e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2125,1114112000,inner delta,attn.k,6.196e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2125,1114112000,inner delta,attn.proj,6.905e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2125,1114112000,inner delta,attn.q,6.120e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2125,1114112000,inner delta,attn.v,7.472e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2125,1114112000,inner delta,mlp.fc,1.426e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2125,1114112000,inner delta,mlp.proj,7.099e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2150,1127219200,inner delta,attn.k,6.169e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2150,1127219200,inner delta,attn.proj,6.874e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2150,1127219200,inner delta,attn.q,6.092e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2150,1127219200,inner delta,attn.v,7.441e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2150,1127219200,inner delta,mlp.fc,1.420e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2150,1127219200,inner delta,mlp.proj,7.068e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2175,1140326400,inner delta,attn.k,6.142e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2175,1140326400,inner delta,attn.proj,6.842e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2175,1140326400,inner delta,attn.q,6.065e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2175,1140326400,inner delta,attn.v,7.410e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2175,1140326400,inner delta,mlp.fc,1.414e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2175,1140326400,inner delta,mlp.proj,7.036e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2200,1153433600,inner delta,attn.k,6.115e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2200,1153433600,inner delta,attn.proj,6.810e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2200,1153433600,inner delta,attn.q,6.038e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2200,1153433600,inner delta,attn.v,7.378e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2200,1153433600,inner delta,mlp.fc,1.408e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2200,1153433600,inner delta,mlp.proj,7.006e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2225,1166540800,inner delta,attn.k,6.088e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2225,1166540800,inner delta,attn.proj,6.778e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2225,1166540800,inner delta,attn.q,6.010e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2225,1166540800,inner delta,attn.v,7.347e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2225,1166540800,inner delta,mlp.fc,1.401e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2225,1166540800,inner delta,mlp.proj,6.974e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2250,1179648000,inner delta,attn.k,6.061e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2250,1179648000,inner delta,attn.proj,6.745e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2250,1179648000,inner delta,attn.q,5.983e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2250,1179648000,inner delta,attn.v,7.314e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2250,1179648000,inner delta,mlp.fc,1.395e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2250,1179648000,inner delta,mlp.proj,6.942e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2275,1192755200,inner delta,attn.k,6.034e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2275,1192755200,inner delta,attn.proj,6.712e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2275,1192755200,inner delta,attn.q,5.956e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2275,1192755200,inner delta,attn.v,7.282e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2275,1192755200,inner delta,mlp.fc,1.389e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2275,1192755200,inner delta,mlp.proj,6.910e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2300,1205862400,inner delta,attn.k,6.007e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2300,1205862400,inner delta,attn.proj,6.680e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2300,1205862400,inner delta,attn.q,5.929e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2300,1205862400,inner delta,attn.v,7.250e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2300,1205862400,inner delta,mlp.fc,1.383e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2300,1205862400,inner delta,mlp.proj,6.879e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2325,1218969600,inner delta,attn.k,5.980e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2325,1218969600,inner delta,attn.proj,6.648e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2325,1218969600,inner delta,attn.q,5.902e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2325,1218969600,inner delta,attn.v,7.218e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2325,1218969600,inner delta,mlp.fc,1.377e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2325,1218969600,inner delta,mlp.proj,6.847e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2350,1232076800,inner delta,attn.k,5.954e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2350,1232076800,inner delta,attn.proj,6.615e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2350,1232076800,inner delta,attn.q,5.875e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2350,1232076800,inner delta,attn.v,7.186e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2350,1232076800,inner delta,mlp.fc,1.370e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2350,1232076800,inner delta,mlp.proj,6.815e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2375,1245184000,inner delta,attn.k,5.927e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2375,1245184000,inner delta,attn.proj,6.582e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2375,1245184000,inner delta,attn.q,5.848e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2375,1245184000,inner delta,attn.v,7.153e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2375,1245184000,inner delta,mlp.fc,1.364e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2375,1245184000,inner delta,mlp.proj,6.783e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2400,1258291200,inner delta,attn.k,5.900e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2400,1258291200,inner delta,attn.proj,6.550e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2400,1258291200,inner delta,attn.q,5.821e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2400,1258291200,inner delta,attn.v,7.121e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2400,1258291200,inner delta,mlp.fc,1.358e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2400,1258291200,inner delta,mlp.proj,6.752e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2425,1271398400,inner delta,attn.k,5.874e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2425,1271398400,inner delta,attn.proj,6.519e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2425,1271398400,inner delta,attn.q,5.794e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2425,1271398400,inner delta,attn.v,7.090e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2425,1271398400,inner delta,mlp.fc,1.352e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2425,1271398400,inner delta,mlp.proj,6.722e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2450,1284505600,inner delta,attn.k,5.848e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2450,1284505600,inner delta,attn.proj,6.487e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2450,1284505600,inner delta,attn.q,5.767e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2450,1284505600,inner delta,attn.v,7.059e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2450,1284505600,inner delta,mlp.fc,1.346e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2450,1284505600,inner delta,mlp.proj,6.691e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2475,1297612800,inner delta,attn.k,5.822e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2475,1297612800,inner delta,attn.proj,6.456e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2475,1297612800,inner delta,attn.q,5.741e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2475,1297612800,inner delta,attn.v,7.028e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2475,1297612800,inner delta,mlp.fc,1.340e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2475,1297612800,inner delta,mlp.proj,6.661e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2500,1310720000,inner delta,attn.k,5.796e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2500,1310720000,inner delta,attn.proj,6.424e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2500,1310720000,inner delta,attn.q,5.715e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2500,1310720000,inner delta,attn.v,6.996e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2500,1310720000,inner delta,mlp.fc,1.334e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2500,1310720000,inner delta,mlp.proj,6.630e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2525,1323827200,inner delta,attn.k,5.770e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2525,1323827200,inner delta,attn.proj,6.393e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2525,1323827200,inner delta,attn.q,5.689e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2525,1323827200,inner delta,attn.v,6.965e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2525,1323827200,inner delta,mlp.fc,1.328e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2525,1323827200,inner delta,mlp.proj,6.600e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2550,1336934400,inner delta,attn.k,5.745e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2550,1336934400,inner delta,attn.proj,6.361e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2550,1336934400,inner delta,attn.q,5.663e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2550,1336934400,inner delta,attn.v,6.934e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2550,1336934400,inner delta,mlp.fc,1.322e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2550,1336934400,inner delta,mlp.proj,6.569e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2575,1350041600,inner delta,attn.k,5.720e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2575,1350041600,inner delta,attn.proj,6.331e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2575,1350041600,inner delta,attn.q,5.638e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2575,1350041600,inner delta,attn.v,6.903e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2575,1350041600,inner delta,mlp.fc,1.317e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2575,1350041600,inner delta,mlp.proj,6.540e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2600,1363148800,inner delta,attn.k,5.695e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2600,1363148800,inner delta,attn.proj,6.301e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2600,1363148800,inner delta,attn.q,5.613e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2600,1363148800,inner delta,attn.v,6.874e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2600,1363148800,inner delta,mlp.fc,1.311e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2600,1363148800,inner delta,mlp.proj,6.511e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2625,1376256000,inner delta,attn.k,5.670e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2625,1376256000,inner delta,attn.proj,6.271e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2625,1376256000,inner delta,attn.q,5.588e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2625,1376256000,inner delta,attn.v,6.844e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2625,1376256000,inner delta,mlp.fc,1.305e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2625,1376256000,inner delta,mlp.proj,6.482e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2650,1389363200,inner delta,attn.k,5.647e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2650,1389363200,inner delta,attn.proj,6.242e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2650,1389363200,inner delta,attn.q,5.564e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2650,1389363200,inner delta,attn.v,6.815e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2650,1389363200,inner delta,mlp.fc,1.300e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2650,1389363200,inner delta,mlp.proj,6.454e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2675,1402470400,inner delta,attn.k,5.623e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2675,1402470400,inner delta,attn.proj,6.213e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2675,1402470400,inner delta,attn.q,5.541e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2675,1402470400,inner delta,attn.v,6.786e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2675,1402470400,inner delta,mlp.fc,1.294e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2675,1402470400,inner delta,mlp.proj,6.426e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2700,1415577600,inner delta,attn.k,5.600e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2700,1415577600,inner delta,attn.proj,6.185e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2700,1415577600,inner delta,attn.q,5.517e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2700,1415577600,inner delta,attn.v,6.758e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2700,1415577600,inner delta,mlp.fc,1.289e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2700,1415577600,inner delta,mlp.proj,6.398e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2725,1428684800,inner delta,attn.k,5.578e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2725,1428684800,inner delta,attn.proj,6.157e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2725,1428684800,inner delta,attn.q,5.494e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2725,1428684800,inner delta,attn.v,6.729e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2725,1428684800,inner delta,mlp.fc,1.283e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2725,1428684800,inner delta,mlp.proj,6.372e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2750,1441792000,inner delta,attn.k,5.556e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2750,1441792000,inner delta,attn.proj,6.130e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2750,1441792000,inner delta,attn.q,5.472e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2750,1441792000,inner delta,attn.v,6.702e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2750,1441792000,inner delta,mlp.fc,1.278e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2750,1441792000,inner delta,mlp.proj,6.345e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2775,1454899200,inner delta,attn.k,5.534e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2775,1454899200,inner delta,attn.proj,6.103e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2775,1454899200,inner delta,attn.q,5.450e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2775,1454899200,inner delta,attn.v,6.676e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2775,1454899200,inner delta,mlp.fc,1.273e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2775,1454899200,inner delta,mlp.proj,6.320e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2800,1468006400,inner delta,attn.k,5.513e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2800,1468006400,inner delta,attn.proj,6.077e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2800,1468006400,inner delta,attn.q,5.429e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2800,1468006400,inner delta,attn.v,6.650e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2800,1468006400,inner delta,mlp.fc,1.268e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2800,1468006400,inner delta,mlp.proj,6.295e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2825,1481113600,inner delta,attn.k,5.493e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2825,1481113600,inner delta,attn.proj,6.053e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2825,1481113600,inner delta,attn.q,5.408e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2825,1481113600,inner delta,attn.v,6.625e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2825,1481113600,inner delta,mlp.fc,1.263e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2825,1481113600,inner delta,mlp.proj,6.271e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2850,1494220800,inner delta,attn.k,5.473e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2850,1494220800,inner delta,attn.proj,6.029e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2850,1494220800,inner delta,attn.q,5.388e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2850,1494220800,inner delta,attn.v,6.601e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2850,1494220800,inner delta,mlp.fc,1.259e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2850,1494220800,inner delta,mlp.proj,6.248e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2875,1507328000,inner delta,attn.k,5.454e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2875,1507328000,inner delta,attn.proj,6.005e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2875,1507328000,inner delta,attn.q,5.369e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2875,1507328000,inner delta,attn.v,6.577e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2875,1507328000,inner delta,mlp.fc,1.254e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2875,1507328000,inner delta,mlp.proj,6.225e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2900,1520435200,inner delta,attn.k,5.436e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2900,1520435200,inner delta,attn.proj,5.982e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2900,1520435200,inner delta,attn.q,5.350e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2900,1520435200,inner delta,attn.v,6.554e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2900,1520435200,inner delta,mlp.fc,1.250e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2900,1520435200,inner delta,mlp.proj,6.203e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2925,1533542400,inner delta,attn.k,5.418e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2925,1533542400,inner delta,attn.proj,5.960e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2925,1533542400,inner delta,attn.q,5.332e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2925,1533542400,inner delta,attn.v,6.532e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2925,1533542400,inner delta,mlp.fc,1.246e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2925,1533542400,inner delta,mlp.proj,6.183e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2950,1546649600,inner delta,attn.k,5.402e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2950,1546649600,inner delta,attn.proj,5.939e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2950,1546649600,inner delta,attn.q,5.315e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2950,1546649600,inner delta,attn.v,6.511e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2950,1546649600,inner delta,mlp.fc,1.242e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2950,1546649600,inner delta,mlp.proj,6.163e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2975,1559756800,inner delta,attn.k,5.386e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2975,1559756800,inner delta,attn.proj,5.919e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2975,1559756800,inner delta,attn.q,5.299e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2975,1559756800,inner delta,attn.v,6.491e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2975,1559756800,inner delta,mlp.fc,1.238e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,2975,1559756800,inner delta,mlp.proj,6.144e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3000,1572864000,inner delta,attn.k,5.371e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3000,1572864000,inner delta,attn.proj,5.901e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3000,1572864000,inner delta,attn.q,5.284e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3000,1572864000,inner delta,attn.v,6.473e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3000,1572864000,inner delta,mlp.fc,1.235e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3000,1572864000,inner delta,mlp.proj,6.127e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3025,1585971200,inner delta,attn.k,5.358e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3025,1585971200,inner delta,attn.proj,5.884e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3025,1585971200,inner delta,attn.q,5.270e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3025,1585971200,inner delta,attn.v,6.456e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3025,1585971200,inner delta,mlp.fc,1.232e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3025,1585971200,inner delta,mlp.proj,6.111e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3050,1599078400,inner delta,attn.k,5.345e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3050,1599078400,inner delta,attn.proj,5.868e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3050,1599078400,inner delta,attn.q,5.258e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3050,1599078400,inner delta,attn.v,6.440e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3050,1599078400,inner delta,mlp.fc,1.229e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3050,1599078400,inner delta,mlp.proj,6.096e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3075,1612185600,inner delta,attn.k,5.333e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3075,1612185600,inner delta,attn.proj,5.854e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3075,1612185600,inner delta,attn.q,5.246e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3075,1612185600,inner delta,attn.v,6.426e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3075,1612185600,inner delta,mlp.fc,1.226e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3075,1612185600,inner delta,mlp.proj,6.082e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3100,1625292800,inner delta,attn.k,5.323e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3100,1625292800,inner delta,attn.proj,5.841e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3100,1625292800,inner delta,attn.q,5.235e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3100,1625292800,inner delta,attn.v,6.413e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3100,1625292800,inner delta,mlp.fc,1.224e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3100,1625292800,inner delta,mlp.proj,6.070e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3125,1638400000,inner delta,attn.k,5.314e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3125,1638400000,inner delta,attn.proj,5.829e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3125,1638400000,inner delta,attn.q,5.226e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3125,1638400000,inner delta,attn.v,6.401e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3125,1638400000,inner delta,mlp.fc,1.221e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3125,1638400000,inner delta,mlp.proj,6.059e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3150,1651507200,inner delta,attn.k,5.306e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3150,1651507200,inner delta,attn.proj,5.820e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3150,1651507200,inner delta,attn.q,5.218e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3150,1651507200,inner delta,attn.v,6.392e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3150,1651507200,inner delta,mlp.fc,1.220e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3150,1651507200,inner delta,mlp.proj,6.050e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3175,1664614400,inner delta,attn.k,5.299e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3175,1664614400,inner delta,attn.proj,5.812e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3175,1664614400,inner delta,attn.q,5.211e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3175,1664614400,inner delta,attn.v,6.384e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3175,1664614400,inner delta,mlp.fc,1.218e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3175,1664614400,inner delta,mlp.proj,6.042e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3200,1677721600,inner delta,attn.k,5.294e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3200,1677721600,inner delta,attn.proj,5.806e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3200,1677721600,inner delta,attn.q,5.206e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3200,1677721600,inner delta,attn.v,6.378e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3200,1677721600,inner delta,mlp.fc,1.217e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3200,1677721600,inner delta,mlp.proj,6.037e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3225,1690828800,inner delta,attn.k,5.291e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3225,1690828800,inner delta,attn.proj,5.802e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3225,1690828800,inner delta,attn.q,5.203e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3225,1690828800,inner delta,attn.v,6.374e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3225,1690828800,inner delta,mlp.fc,1.216e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3225,1690828800,inner delta,mlp.proj,6.033e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3250,1703936000,inner delta,attn.k,5.289e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3250,1703936000,inner delta,attn.proj,5.800e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3250,1703936000,inner delta,attn.q,5.201e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3250,1703936000,inner delta,attn.v,6.372e+01
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3250,1703936000,inner delta,mlp.fc,1.216e+02
+7185bd5e-1bd7-4528-acd1-899405bbc75f,delta_inner_a0.5_s0,0,3250,1703936000,inner delta,mlp.proj,6.031e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,25,13107200,MuonW,attn.k,1.594e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,25,13107200,MuonW,attn.proj,3.249e+00
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,25,13107200,MuonW,attn.q,1.628e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,25,13107200,MuonW,attn.v,1.604e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,25,13107200,MuonW,mlp.fc,3.342e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,25,13107200,MuonW,mlp.proj,5.951e+00
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,50,26214400,MuonW,attn.k,1.734e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,50,26214400,MuonW,attn.proj,1.132e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,50,26214400,MuonW,attn.q,1.773e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,50,26214400,MuonW,attn.v,1.817e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,50,26214400,MuonW,mlp.fc,3.969e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,50,26214400,MuonW,mlp.proj,1.740e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,75,39321600,MuonW,attn.k,2.042e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,75,39321600,MuonW,attn.proj,1.921e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,75,39321600,MuonW,attn.q,2.049e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,75,39321600,MuonW,attn.v,2.265e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,75,39321600,MuonW,mlp.fc,4.837e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,75,39321600,MuonW,mlp.proj,2.594e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,100,52428800,MuonW,attn.k,2.407e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,100,52428800,MuonW,attn.proj,2.574e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,100,52428800,MuonW,attn.q,2.394e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,100,52428800,MuonW,attn.v,2.759e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,100,52428800,MuonW,mlp.fc,5.682e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,100,52428800,MuonW,mlp.proj,3.203e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,125,65536000,MuonW,attn.k,2.737e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,125,65536000,MuonW,attn.proj,3.098e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,125,65536000,MuonW,attn.q,2.719e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,125,65536000,MuonW,attn.v,3.219e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,125,65536000,MuonW,mlp.fc,6.448e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,125,65536000,MuonW,mlp.proj,3.659e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,150,78643200,MuonW,attn.k,3.022e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,150,78643200,MuonW,attn.proj,3.516e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,150,78643200,MuonW,attn.q,3.011e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,150,78643200,MuonW,attn.v,3.620e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,150,78643200,MuonW,mlp.fc,7.114e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,150,78643200,MuonW,mlp.proj,4.016e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,175,91750400,MuonW,attn.k,3.280e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,175,91750400,MuonW,attn.proj,3.857e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,175,91750400,MuonW,attn.q,3.279e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,175,91750400,MuonW,attn.v,3.964e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,175,91750400,MuonW,mlp.fc,7.707e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,175,91750400,MuonW,mlp.proj,4.314e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,200,104857600,MuonW,attn.k,3.513e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,200,104857600,MuonW,attn.proj,4.146e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,200,104857600,MuonW,attn.q,3.522e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,200,104857600,MuonW,attn.v,4.267e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,200,104857600,MuonW,mlp.fc,8.241e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,200,104857600,MuonW,mlp.proj,4.573e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,225,117964800,MuonW,attn.k,3.717e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,225,117964800,MuonW,attn.proj,4.391e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,225,117964800,MuonW,attn.q,3.733e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,225,117964800,MuonW,attn.v,4.528e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,225,117964800,MuonW,mlp.fc,8.716e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,225,117964800,MuonW,mlp.proj,4.797e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,250,131072000,MuonW,attn.k,3.899e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,250,131072000,MuonW,attn.proj,4.601e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,250,131072000,MuonW,attn.q,3.921e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,250,131072000,MuonW,attn.v,4.756e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,250,131072000,MuonW,mlp.fc,9.141e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,250,131072000,MuonW,mlp.proj,4.996e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,275,144179200,MuonW,attn.k,4.062e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,275,144179200,MuonW,attn.proj,4.781e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,275,144179200,MuonW,attn.q,4.087e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,275,144179200,MuonW,attn.v,4.953e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,275,144179200,MuonW,mlp.fc,9.519e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,275,144179200,MuonW,mlp.proj,5.173e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,300,157286400,MuonW,attn.k,4.209e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,300,157286400,MuonW,attn.proj,4.940e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,300,157286400,MuonW,attn.q,4.237e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,300,157286400,MuonW,attn.v,5.127e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,300,157286400,MuonW,mlp.fc,9.861e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,300,157286400,MuonW,mlp.proj,5.331e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,325,170393600,MuonW,attn.k,4.345e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,325,170393600,MuonW,attn.proj,5.082e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,325,170393600,MuonW,attn.q,4.375e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,325,170393600,MuonW,attn.v,5.284e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,325,170393600,MuonW,mlp.fc,1.018e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,325,170393600,MuonW,mlp.proj,5.478e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,350,183500800,MuonW,attn.k,4.468e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,350,183500800,MuonW,attn.proj,5.205e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,350,183500800,MuonW,attn.q,4.498e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,350,183500800,MuonW,attn.v,5.421e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,350,183500800,MuonW,mlp.fc,1.046e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,350,183500800,MuonW,mlp.proj,5.610e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,375,196608000,MuonW,attn.k,4.582e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,375,196608000,MuonW,attn.proj,5.316e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,375,196608000,MuonW,attn.q,4.612e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,375,196608000,MuonW,attn.v,5.545e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,375,196608000,MuonW,mlp.fc,1.073e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,375,196608000,MuonW,mlp.proj,5.730e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,400,209715200,MuonW,attn.k,4.690e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,400,209715200,MuonW,attn.proj,5.420e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,400,209715200,MuonW,attn.q,4.720e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,400,209715200,MuonW,attn.v,5.661e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,400,209715200,MuonW,mlp.fc,1.098e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,400,209715200,MuonW,mlp.proj,5.843e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,425,222822400,MuonW,attn.k,4.789e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,425,222822400,MuonW,attn.proj,5.517e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,425,222822400,MuonW,attn.q,4.819e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,425,222822400,MuonW,attn.v,5.770e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,425,222822400,MuonW,mlp.fc,1.121e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,425,222822400,MuonW,mlp.proj,5.949e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,450,235929600,MuonW,attn.k,4.882e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,450,235929600,MuonW,attn.proj,5.606e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,450,235929600,MuonW,attn.q,4.911e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,450,235929600,MuonW,attn.v,5.870e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,450,235929600,MuonW,mlp.fc,1.143e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,450,235929600,MuonW,mlp.proj,6.048e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,475,249036800,MuonW,attn.k,4.966e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,475,249036800,MuonW,attn.proj,5.683e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,475,249036800,MuonW,attn.q,4.993e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,475,249036800,MuonW,attn.v,5.958e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,475,249036800,MuonW,mlp.fc,1.162e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,475,249036800,MuonW,mlp.proj,6.136e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,500,262144000,MuonW,attn.k,5.043e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,500,262144000,MuonW,attn.proj,5.752e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,500,262144000,MuonW,attn.q,5.070e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,500,262144000,MuonW,attn.v,6.037e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,500,262144000,MuonW,mlp.fc,1.180e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,500,262144000,MuonW,mlp.proj,6.218e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,525,275251200,MuonW,attn.k,5.114e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,525,275251200,MuonW,attn.proj,5.817e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,525,275251200,MuonW,attn.q,5.141e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,525,275251200,MuonW,attn.v,6.111e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,525,275251200,MuonW,mlp.fc,1.197e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,525,275251200,MuonW,mlp.proj,6.294e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,550,288358400,MuonW,attn.k,5.182e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,550,288358400,MuonW,attn.proj,5.876e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,550,288358400,MuonW,attn.q,5.209e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,550,288358400,MuonW,attn.v,6.180e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,550,288358400,MuonW,mlp.fc,1.213e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,550,288358400,MuonW,mlp.proj,6.365e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,575,301465600,MuonW,attn.k,5.244e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,575,301465600,MuonW,attn.proj,5.931e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,575,301465600,MuonW,attn.q,5.269e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,575,301465600,MuonW,attn.v,6.243e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,575,301465600,MuonW,mlp.fc,1.228e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,575,301465600,MuonW,mlp.proj,6.431e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,600,314572800,MuonW,attn.k,5.303e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,600,314572800,MuonW,attn.proj,5.984e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,600,314572800,MuonW,attn.q,5.327e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,600,314572800,MuonW,attn.v,6.305e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,600,314572800,MuonW,mlp.fc,1.242e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,600,314572800,MuonW,mlp.proj,6.495e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,625,327680000,MuonW,attn.k,5.358e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,625,327680000,MuonW,attn.proj,6.031e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,625,327680000,MuonW,attn.q,5.382e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,625,327680000,MuonW,attn.v,6.359e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,625,327680000,MuonW,mlp.fc,1.255e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,625,327680000,MuonW,mlp.proj,6.553e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,650,340787200,MuonW,attn.k,5.409e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,650,340787200,MuonW,attn.proj,6.072e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,650,340787200,MuonW,attn.q,5.431e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,650,340787200,MuonW,attn.v,6.408e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,650,340787200,MuonW,mlp.fc,1.266e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,650,340787200,MuonW,mlp.proj,6.605e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,675,353894400,MuonW,attn.k,5.456e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,675,353894400,MuonW,attn.proj,6.109e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,675,353894400,MuonW,attn.q,5.477e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,675,353894400,MuonW,attn.v,6.452e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,675,353894400,MuonW,mlp.fc,1.277e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,675,353894400,MuonW,mlp.proj,6.654e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,700,367001600,MuonW,attn.k,5.500e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,700,367001600,MuonW,attn.proj,6.144e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,700,367001600,MuonW,attn.q,5.519e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,700,367001600,MuonW,attn.v,6.494e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,700,367001600,MuonW,mlp.fc,1.287e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,700,367001600,MuonW,mlp.proj,6.700e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,725,380108800,MuonW,attn.k,5.540e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,725,380108800,MuonW,attn.proj,6.176e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,725,380108800,MuonW,attn.q,5.558e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,725,380108800,MuonW,attn.v,6.531e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,725,380108800,MuonW,mlp.fc,1.297e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,725,380108800,MuonW,mlp.proj,6.742e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,750,393216000,MuonW,attn.k,5.579e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,750,393216000,MuonW,attn.proj,6.208e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,750,393216000,MuonW,attn.q,5.595e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,750,393216000,MuonW,attn.v,6.568e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,750,393216000,MuonW,mlp.fc,1.306e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,750,393216000,MuonW,mlp.proj,6.784e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,775,406323200,MuonW,attn.k,5.617e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,775,406323200,MuonW,attn.proj,6.237e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,775,406323200,MuonW,attn.q,5.632e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,775,406323200,MuonW,attn.v,6.604e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,775,406323200,MuonW,mlp.fc,1.315e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,775,406323200,MuonW,mlp.proj,6.823e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,800,419430400,MuonW,attn.k,5.654e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,800,419430400,MuonW,attn.proj,6.264e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,800,419430400,MuonW,attn.q,5.667e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,800,419430400,MuonW,attn.v,6.637e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,800,419430400,MuonW,mlp.fc,1.324e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,800,419430400,MuonW,mlp.proj,6.861e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,825,432537600,outer delta,attn.k,5.685e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,825,432537600,outer delta,attn.proj,6.289e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,825,432537600,outer delta,attn.q,5.697e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,825,432537600,outer delta,attn.v,6.666e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,825,432537600,outer delta,mlp.fc,1.332e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,825,432537600,outer delta,mlp.proj,6.895e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,850,445644800,outer delta,attn.k,5.713e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,850,445644800,outer delta,attn.proj,6.310e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,850,445644800,outer delta,attn.q,5.724e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,850,445644800,outer delta,attn.v,6.693e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,850,445644800,outer delta,mlp.fc,1.339e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,850,445644800,outer delta,mlp.proj,6.927e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,875,458752000,outer delta,attn.k,5.738e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,875,458752000,outer delta,attn.proj,6.328e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,875,458752000,outer delta,attn.q,5.748e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,875,458752000,outer delta,attn.v,6.715e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,875,458752000,outer delta,mlp.fc,1.345e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,875,458752000,outer delta,mlp.proj,6.956e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,900,471859200,outer delta,attn.k,5.760e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,900,471859200,outer delta,attn.proj,6.343e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,900,471859200,outer delta,attn.q,5.768e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,900,471859200,outer delta,attn.v,6.735e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,900,471859200,outer delta,mlp.fc,1.351e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,900,471859200,outer delta,mlp.proj,6.982e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,925,484966400,outer delta,attn.k,5.779e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,925,484966400,outer delta,attn.proj,6.356e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,925,484966400,outer delta,attn.q,5.786e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,925,484966400,outer delta,attn.v,6.753e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,925,484966400,outer delta,mlp.fc,1.356e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,925,484966400,outer delta,mlp.proj,7.007e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,950,498073600,outer delta,attn.k,5.798e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,950,498073600,outer delta,attn.proj,6.368e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,950,498073600,outer delta,attn.q,5.803e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,950,498073600,outer delta,attn.v,6.769e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,950,498073600,outer delta,mlp.fc,1.360e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,950,498073600,outer delta,mlp.proj,7.029e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,975,511180800,outer delta,attn.k,5.816e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,975,511180800,outer delta,attn.proj,6.379e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,975,511180800,outer delta,attn.q,5.818e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,975,511180800,outer delta,attn.v,6.785e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,975,511180800,outer delta,mlp.fc,1.365e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,975,511180800,outer delta,mlp.proj,7.050e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1000,524288000,outer delta,attn.k,5.832e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1000,524288000,outer delta,attn.proj,6.390e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1000,524288000,outer delta,attn.q,5.833e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1000,524288000,outer delta,attn.v,6.800e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1000,524288000,outer delta,mlp.fc,1.369e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1000,524288000,outer delta,mlp.proj,7.071e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1025,537395200,outer delta,attn.k,5.846e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1025,537395200,outer delta,attn.proj,6.398e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1025,537395200,outer delta,attn.q,5.845e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1025,537395200,outer delta,attn.v,6.812e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1025,537395200,outer delta,mlp.fc,1.373e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1025,537395200,outer delta,mlp.proj,7.089e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1050,550502400,outer delta,attn.k,5.857e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1050,550502400,outer delta,attn.proj,6.404e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1050,550502400,outer delta,attn.q,5.855e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1050,550502400,outer delta,attn.v,6.823e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1050,550502400,outer delta,mlp.fc,1.376e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1050,550502400,outer delta,mlp.proj,7.104e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1075,563609600,outer delta,attn.k,5.867e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1075,563609600,outer delta,attn.proj,6.408e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1075,563609600,outer delta,attn.q,5.863e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1075,563609600,outer delta,attn.v,6.831e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1075,563609600,outer delta,mlp.fc,1.378e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1075,563609600,outer delta,mlp.proj,7.116e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1100,576716800,outer delta,attn.k,5.874e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1100,576716800,outer delta,attn.proj,6.410e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1100,576716800,outer delta,attn.q,5.868e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1100,576716800,outer delta,attn.v,6.835e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1100,576716800,outer delta,mlp.fc,1.380e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1100,576716800,outer delta,mlp.proj,7.124e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1125,589824000,outer delta,attn.k,5.877e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1125,589824000,outer delta,attn.proj,6.407e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1125,589824000,outer delta,attn.q,5.869e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1125,589824000,outer delta,attn.v,6.836e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1125,589824000,outer delta,mlp.fc,1.381e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1125,589824000,outer delta,mlp.proj,7.128e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1150,602931200,outer delta,attn.k,5.878e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1150,602931200,outer delta,attn.proj,6.402e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1150,602931200,outer delta,attn.q,5.869e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1150,602931200,outer delta,attn.v,6.834e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1150,602931200,outer delta,mlp.fc,1.381e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1150,602931200,outer delta,mlp.proj,7.130e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1175,616038400,outer delta,attn.k,5.877e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1175,616038400,outer delta,attn.proj,6.396e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1175,616038400,outer delta,attn.q,5.867e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1175,616038400,outer delta,attn.v,6.831e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1175,616038400,outer delta,mlp.fc,1.382e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1175,616038400,outer delta,mlp.proj,7.131e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1200,629145600,outer delta,attn.k,5.875e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1200,629145600,outer delta,attn.proj,6.388e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1200,629145600,outer delta,attn.q,5.864e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1200,629145600,outer delta,attn.v,6.826e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1200,629145600,outer delta,mlp.fc,1.381e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1200,629145600,outer delta,mlp.proj,7.129e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1225,642252800,outer delta,attn.k,5.872e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1225,642252800,outer delta,attn.proj,6.379e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1225,642252800,outer delta,attn.q,5.860e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1225,642252800,outer delta,attn.v,6.820e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1225,642252800,outer delta,mlp.fc,1.381e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1225,642252800,outer delta,mlp.proj,7.126e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1250,655360000,outer delta,attn.k,5.866e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1250,655360000,outer delta,attn.proj,6.368e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1250,655360000,outer delta,attn.q,5.854e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1250,655360000,outer delta,attn.v,6.812e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1250,655360000,outer delta,mlp.fc,1.380e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1250,655360000,outer delta,mlp.proj,7.120e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1275,668467200,outer delta,attn.k,5.860e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1275,668467200,outer delta,attn.proj,6.357e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1275,668467200,outer delta,attn.q,5.847e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1275,668467200,outer delta,attn.v,6.803e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1275,668467200,outer delta,mlp.fc,1.379e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1275,668467200,outer delta,mlp.proj,7.114e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1300,681574400,outer delta,attn.k,5.853e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1300,681574400,outer delta,attn.proj,6.345e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1300,681574400,outer delta,attn.q,5.838e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1300,681574400,outer delta,attn.v,6.793e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1300,681574400,outer delta,mlp.fc,1.377e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1300,681574400,outer delta,mlp.proj,7.106e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1325,694681600,outer delta,attn.k,5.844e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1325,694681600,outer delta,attn.proj,6.331e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1325,694681600,outer delta,attn.q,5.829e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1325,694681600,outer delta,attn.v,6.781e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1325,694681600,outer delta,mlp.fc,1.375e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1325,694681600,outer delta,mlp.proj,7.096e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1350,707788800,outer delta,attn.k,5.834e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1350,707788800,outer delta,attn.proj,6.317e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1350,707788800,outer delta,attn.q,5.818e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1350,707788800,outer delta,attn.v,6.768e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1350,707788800,outer delta,mlp.fc,1.373e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1350,707788800,outer delta,mlp.proj,7.084e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1375,720896000,outer delta,attn.k,5.823e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1375,720896000,outer delta,attn.proj,6.302e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1375,720896000,outer delta,attn.q,5.806e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1375,720896000,outer delta,attn.v,6.754e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1375,720896000,outer delta,mlp.fc,1.371e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1375,720896000,outer delta,mlp.proj,7.072e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1400,734003200,outer delta,attn.k,5.810e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1400,734003200,outer delta,attn.proj,6.284e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1400,734003200,outer delta,attn.q,5.791e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1400,734003200,outer delta,attn.v,6.738e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1400,734003200,outer delta,mlp.fc,1.368e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1400,734003200,outer delta,mlp.proj,7.058e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1425,747110400,outer delta,attn.k,5.800e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1425,747110400,outer delta,attn.proj,6.269e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1425,747110400,outer delta,attn.q,5.778e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1425,747110400,outer delta,attn.v,6.723e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1425,747110400,outer delta,mlp.fc,1.366e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1425,747110400,outer delta,mlp.proj,7.045e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1450,760217600,outer delta,attn.k,5.787e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1450,760217600,outer delta,attn.proj,6.252e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1450,760217600,outer delta,attn.q,5.764e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1450,760217600,outer delta,attn.v,6.707e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1450,760217600,outer delta,mlp.fc,1.363e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1450,760217600,outer delta,mlp.proj,7.029e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1475,773324800,outer delta,attn.k,5.772e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1475,773324800,outer delta,attn.proj,6.233e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1475,773324800,outer delta,attn.q,5.749e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1475,773324800,outer delta,attn.v,6.688e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1475,773324800,outer delta,mlp.fc,1.359e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1475,773324800,outer delta,mlp.proj,7.011e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1500,786432000,outer delta,attn.k,5.758e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1500,786432000,outer delta,attn.proj,6.214e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1500,786432000,outer delta,attn.q,5.733e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1500,786432000,outer delta,attn.v,6.670e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1500,786432000,outer delta,mlp.fc,1.356e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1500,786432000,outer delta,mlp.proj,6.993e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1525,799539200,outer delta,attn.k,5.742e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1525,799539200,outer delta,attn.proj,6.193e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1525,799539200,outer delta,attn.q,5.716e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1525,799539200,outer delta,attn.v,6.650e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1525,799539200,outer delta,mlp.fc,1.352e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1525,799539200,outer delta,mlp.proj,6.974e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1550,812646400,outer delta,attn.k,5.726e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1550,812646400,outer delta,attn.proj,6.172e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1550,812646400,outer delta,attn.q,5.699e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1550,812646400,outer delta,attn.v,6.629e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1550,812646400,outer delta,mlp.fc,1.348e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1550,812646400,outer delta,mlp.proj,6.954e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1575,825753600,outer delta,attn.k,5.709e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1575,825753600,outer delta,attn.proj,6.151e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1575,825753600,outer delta,attn.q,5.682e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1575,825753600,outer delta,attn.v,6.608e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1575,825753600,outer delta,mlp.fc,1.345e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1575,825753600,outer delta,mlp.proj,6.934e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1600,838860800,outer delta,attn.k,5.692e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1600,838860800,outer delta,attn.proj,6.130e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1600,838860800,outer delta,attn.q,5.664e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1600,838860800,outer delta,attn.v,6.588e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1600,838860800,outer delta,mlp.fc,1.341e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1600,838860800,outer delta,mlp.proj,6.913e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1625,851968000,outer delta,attn.k,5.672e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1625,851968000,outer delta,attn.proj,6.107e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1625,851968000,outer delta,attn.q,5.644e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1625,851968000,outer delta,attn.v,6.564e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1625,851968000,outer delta,mlp.fc,1.336e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1625,851968000,outer delta,mlp.proj,6.891e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1650,865075200,outer delta,attn.k,5.654e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1650,865075200,outer delta,attn.proj,6.085e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1650,865075200,outer delta,attn.q,5.625e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1650,865075200,outer delta,attn.v,6.543e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1650,865075200,outer delta,mlp.fc,1.332e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1650,865075200,outer delta,mlp.proj,6.869e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1675,878182400,outer delta,attn.k,5.636e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1675,878182400,outer delta,attn.proj,6.064e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1675,878182400,outer delta,attn.q,5.607e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1675,878182400,outer delta,attn.v,6.522e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1675,878182400,outer delta,mlp.fc,1.328e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1675,878182400,outer delta,mlp.proj,6.847e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1700,891289600,outer delta,attn.k,5.617e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1700,891289600,outer delta,attn.proj,6.041e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1700,891289600,outer delta,attn.q,5.587e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1700,891289600,outer delta,attn.v,6.499e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1700,891289600,outer delta,mlp.fc,1.323e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1700,891289600,outer delta,mlp.proj,6.824e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1725,904396800,outer delta,attn.k,5.598e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1725,904396800,outer delta,attn.proj,6.018e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1725,904396800,outer delta,attn.q,5.567e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1725,904396800,outer delta,attn.v,6.477e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1725,904396800,outer delta,mlp.fc,1.319e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1725,904396800,outer delta,mlp.proj,6.801e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1750,917504000,outer delta,attn.k,5.578e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1750,917504000,outer delta,attn.proj,5.995e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1750,917504000,outer delta,attn.q,5.546e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1750,917504000,outer delta,attn.v,6.453e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1750,917504000,outer delta,mlp.fc,1.314e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1750,917504000,outer delta,mlp.proj,6.777e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1775,930611200,outer delta,attn.k,5.558e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1775,930611200,outer delta,attn.proj,5.971e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1775,930611200,outer delta,attn.q,5.525e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1775,930611200,outer delta,attn.v,6.429e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1775,930611200,outer delta,mlp.fc,1.310e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1775,930611200,outer delta,mlp.proj,6.752e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1800,943718400,outer delta,attn.k,5.537e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1800,943718400,outer delta,attn.proj,5.948e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1800,943718400,outer delta,attn.q,5.505e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1800,943718400,outer delta,attn.v,6.405e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1800,943718400,outer delta,mlp.fc,1.305e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1800,943718400,outer delta,mlp.proj,6.727e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1825,956825600,outer delta,attn.k,5.516e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1825,956825600,outer delta,attn.proj,5.924e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1825,956825600,outer delta,attn.q,5.483e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1825,956825600,outer delta,attn.v,6.381e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1825,956825600,outer delta,mlp.fc,1.300e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1825,956825600,outer delta,mlp.proj,6.702e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1850,969932800,outer delta,attn.k,5.495e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1850,969932800,outer delta,attn.proj,5.899e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1850,969932800,outer delta,attn.q,5.461e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1850,969932800,outer delta,attn.v,6.356e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1850,969932800,outer delta,mlp.fc,1.295e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1850,969932800,outer delta,mlp.proj,6.676e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1875,983040000,outer delta,attn.k,5.474e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1875,983040000,outer delta,attn.proj,5.875e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1875,983040000,outer delta,attn.q,5.439e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1875,983040000,outer delta,attn.v,6.332e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1875,983040000,outer delta,mlp.fc,1.290e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1875,983040000,outer delta,mlp.proj,6.650e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1900,996147200,outer delta,attn.k,5.452e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1900,996147200,outer delta,attn.proj,5.851e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1900,996147200,outer delta,attn.q,5.417e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1900,996147200,outer delta,attn.v,6.308e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1900,996147200,outer delta,mlp.fc,1.285e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1900,996147200,outer delta,mlp.proj,6.624e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1925,1009254400,outer delta,attn.k,5.429e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1925,1009254400,outer delta,attn.proj,5.828e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1925,1009254400,outer delta,attn.q,5.395e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1925,1009254400,outer delta,attn.v,6.284e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1925,1009254400,outer delta,mlp.fc,1.280e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1925,1009254400,outer delta,mlp.proj,6.598e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1950,1022361600,outer delta,attn.k,5.408e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1950,1022361600,outer delta,attn.proj,5.803e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1950,1022361600,outer delta,attn.q,5.373e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1950,1022361600,outer delta,attn.v,6.259e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1950,1022361600,outer delta,mlp.fc,1.275e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1950,1022361600,outer delta,mlp.proj,6.571e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1975,1035468800,outer delta,attn.k,5.386e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1975,1035468800,outer delta,attn.proj,5.778e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1975,1035468800,outer delta,attn.q,5.351e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1975,1035468800,outer delta,attn.v,6.233e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1975,1035468800,outer delta,mlp.fc,1.270e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,1975,1035468800,outer delta,mlp.proj,6.544e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2000,1048576000,outer delta,attn.k,5.364e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2000,1048576000,outer delta,attn.proj,5.754e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2000,1048576000,outer delta,attn.q,5.328e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2000,1048576000,outer delta,attn.v,6.209e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2000,1048576000,outer delta,mlp.fc,1.265e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2000,1048576000,outer delta,mlp.proj,6.518e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2025,1061683200,outer delta,attn.k,5.342e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2025,1061683200,outer delta,attn.proj,5.729e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2025,1061683200,outer delta,attn.q,5.305e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2025,1061683200,outer delta,attn.v,6.183e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2025,1061683200,outer delta,mlp.fc,1.260e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2025,1061683200,outer delta,mlp.proj,6.491e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2050,1074790400,outer delta,attn.k,5.319e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2050,1074790400,outer delta,attn.proj,5.704e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2050,1074790400,outer delta,attn.q,5.282e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2050,1074790400,outer delta,attn.v,6.158e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2050,1074790400,outer delta,mlp.fc,1.254e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2050,1074790400,outer delta,mlp.proj,6.463e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2075,1087897600,outer delta,attn.k,5.297e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2075,1087897600,outer delta,attn.proj,5.679e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2075,1087897600,outer delta,attn.q,5.259e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2075,1087897600,outer delta,attn.v,6.132e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2075,1087897600,outer delta,mlp.fc,1.249e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2075,1087897600,outer delta,mlp.proj,6.436e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2100,1101004800,outer delta,attn.k,5.275e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2100,1101004800,outer delta,attn.proj,5.655e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2100,1101004800,outer delta,attn.q,5.236e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2100,1101004800,outer delta,attn.v,6.107e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2100,1101004800,outer delta,mlp.fc,1.244e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2100,1101004800,outer delta,mlp.proj,6.409e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2125,1114112000,outer delta,attn.k,5.252e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2125,1114112000,outer delta,attn.proj,5.630e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2125,1114112000,outer delta,attn.q,5.214e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2125,1114112000,outer delta,attn.v,6.081e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2125,1114112000,outer delta,mlp.fc,1.239e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2125,1114112000,outer delta,mlp.proj,6.382e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2150,1127219200,outer delta,attn.k,5.230e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2150,1127219200,outer delta,attn.proj,5.605e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2150,1127219200,outer delta,attn.q,5.190e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2150,1127219200,outer delta,attn.v,6.055e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2150,1127219200,outer delta,mlp.fc,1.234e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2150,1127219200,outer delta,mlp.proj,6.354e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2175,1140326400,outer delta,attn.k,5.207e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2175,1140326400,outer delta,attn.proj,5.581e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2175,1140326400,outer delta,attn.q,5.167e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2175,1140326400,outer delta,attn.v,6.030e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2175,1140326400,outer delta,mlp.fc,1.228e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2175,1140326400,outer delta,mlp.proj,6.327e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2200,1153433600,outer delta,attn.k,5.185e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2200,1153433600,outer delta,attn.proj,5.557e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2200,1153433600,outer delta,attn.q,5.145e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2200,1153433600,outer delta,attn.v,6.005e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2200,1153433600,outer delta,mlp.fc,1.223e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2200,1153433600,outer delta,mlp.proj,6.299e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2225,1166540800,outer delta,attn.k,5.162e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2225,1166540800,outer delta,attn.proj,5.532e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2225,1166540800,outer delta,attn.q,5.122e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2225,1166540800,outer delta,attn.v,5.980e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2225,1166540800,outer delta,mlp.fc,1.218e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2225,1166540800,outer delta,mlp.proj,6.271e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2250,1179648000,outer delta,attn.k,5.139e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2250,1179648000,outer delta,attn.proj,5.508e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2250,1179648000,outer delta,attn.q,5.099e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2250,1179648000,outer delta,attn.v,5.954e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2250,1179648000,outer delta,mlp.fc,1.212e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2250,1179648000,outer delta,mlp.proj,6.243e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2275,1192755200,outer delta,attn.k,5.116e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2275,1192755200,outer delta,attn.proj,5.483e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2275,1192755200,outer delta,attn.q,5.076e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2275,1192755200,outer delta,attn.v,5.929e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2275,1192755200,outer delta,mlp.fc,1.207e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2275,1192755200,outer delta,mlp.proj,6.216e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2300,1205862400,outer delta,attn.k,5.094e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2300,1205862400,outer delta,attn.proj,5.459e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2300,1205862400,outer delta,attn.q,5.053e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2300,1205862400,outer delta,attn.v,5.904e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2300,1205862400,outer delta,mlp.fc,1.202e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2300,1205862400,outer delta,mlp.proj,6.188e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2325,1218969600,outer delta,attn.k,5.071e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2325,1218969600,outer delta,attn.proj,5.436e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2325,1218969600,outer delta,attn.q,5.030e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2325,1218969600,outer delta,attn.v,5.879e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2325,1218969600,outer delta,mlp.fc,1.196e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2325,1218969600,outer delta,mlp.proj,6.160e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2350,1232076800,outer delta,attn.k,5.048e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2350,1232076800,outer delta,attn.proj,5.412e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2350,1232076800,outer delta,attn.q,5.007e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2350,1232076800,outer delta,attn.v,5.854e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2350,1232076800,outer delta,mlp.fc,1.191e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2350,1232076800,outer delta,mlp.proj,6.133e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2375,1245184000,outer delta,attn.k,5.025e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2375,1245184000,outer delta,attn.proj,5.388e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2375,1245184000,outer delta,attn.q,4.984e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2375,1245184000,outer delta,attn.v,5.829e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2375,1245184000,outer delta,mlp.fc,1.186e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2375,1245184000,outer delta,mlp.proj,6.105e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2400,1258291200,outer delta,attn.k,5.003e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2400,1258291200,outer delta,attn.proj,5.365e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2400,1258291200,outer delta,attn.q,4.961e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2400,1258291200,outer delta,attn.v,5.804e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2400,1258291200,outer delta,mlp.fc,1.180e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2400,1258291200,outer delta,mlp.proj,6.078e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2425,1271398400,outer delta,attn.k,4.981e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2425,1271398400,outer delta,attn.proj,5.342e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2425,1271398400,outer delta,attn.q,4.939e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2425,1271398400,outer delta,attn.v,5.781e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2425,1271398400,outer delta,mlp.fc,1.175e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2425,1271398400,outer delta,mlp.proj,6.052e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2450,1284505600,outer delta,attn.k,4.960e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2450,1284505600,outer delta,attn.proj,5.319e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2450,1284505600,outer delta,attn.q,4.917e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2450,1284505600,outer delta,attn.v,5.757e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2450,1284505600,outer delta,mlp.fc,1.170e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2450,1284505600,outer delta,mlp.proj,6.025e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2475,1297612800,outer delta,attn.k,4.938e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2475,1297612800,outer delta,attn.proj,5.296e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2475,1297612800,outer delta,attn.q,4.895e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2475,1297612800,outer delta,attn.v,5.732e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2475,1297612800,outer delta,mlp.fc,1.165e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2475,1297612800,outer delta,mlp.proj,5.998e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2500,1310720000,outer delta,attn.k,4.916e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2500,1310720000,outer delta,attn.proj,5.273e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2500,1310720000,outer delta,attn.q,4.873e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2500,1310720000,outer delta,attn.v,5.709e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2500,1310720000,outer delta,mlp.fc,1.160e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2500,1310720000,outer delta,mlp.proj,5.972e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2525,1323827200,outer delta,attn.k,4.895e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2525,1323827200,outer delta,attn.proj,5.251e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2525,1323827200,outer delta,attn.q,4.851e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2525,1323827200,outer delta,attn.v,5.686e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2525,1323827200,outer delta,mlp.fc,1.155e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2525,1323827200,outer delta,mlp.proj,5.946e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2550,1336934400,outer delta,attn.k,4.874e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2550,1336934400,outer delta,attn.proj,5.229e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2550,1336934400,outer delta,attn.q,4.829e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2550,1336934400,outer delta,attn.v,5.663e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2550,1336934400,outer delta,mlp.fc,1.150e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2550,1336934400,outer delta,mlp.proj,5.920e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2575,1350041600,outer delta,attn.k,4.853e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2575,1350041600,outer delta,attn.proj,5.209e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2575,1350041600,outer delta,attn.q,4.808e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2575,1350041600,outer delta,attn.v,5.641e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2575,1350041600,outer delta,mlp.fc,1.145e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2575,1350041600,outer delta,mlp.proj,5.895e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2600,1363148800,outer delta,attn.k,4.833e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2600,1363148800,outer delta,attn.proj,5.188e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2600,1363148800,outer delta,attn.q,4.788e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2600,1363148800,outer delta,attn.v,5.620e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2600,1363148800,outer delta,mlp.fc,1.141e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2600,1363148800,outer delta,mlp.proj,5.870e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2625,1376256000,outer delta,attn.k,4.812e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2625,1376256000,outer delta,attn.proj,5.168e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2625,1376256000,outer delta,attn.q,4.767e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2625,1376256000,outer delta,attn.v,5.598e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2625,1376256000,outer delta,mlp.fc,1.136e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2625,1376256000,outer delta,mlp.proj,5.845e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2650,1389363200,outer delta,attn.k,4.792e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2650,1389363200,outer delta,attn.proj,5.147e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2650,1389363200,outer delta,attn.q,4.747e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2650,1389363200,outer delta,attn.v,5.577e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2650,1389363200,outer delta,mlp.fc,1.131e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2650,1389363200,outer delta,mlp.proj,5.821e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2675,1402470400,outer delta,attn.k,4.772e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2675,1402470400,outer delta,attn.proj,5.127e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2675,1402470400,outer delta,attn.q,4.727e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2675,1402470400,outer delta,attn.v,5.556e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2675,1402470400,outer delta,mlp.fc,1.127e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2675,1402470400,outer delta,mlp.proj,5.797e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2700,1415577600,outer delta,attn.k,4.753e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2700,1415577600,outer delta,attn.proj,5.108e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2700,1415577600,outer delta,attn.q,4.707e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2700,1415577600,outer delta,attn.v,5.535e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2700,1415577600,outer delta,mlp.fc,1.122e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2700,1415577600,outer delta,mlp.proj,5.773e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2725,1428684800,outer delta,attn.k,4.734e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2725,1428684800,outer delta,attn.proj,5.090e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2725,1428684800,outer delta,attn.q,4.689e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2725,1428684800,outer delta,attn.v,5.516e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2725,1428684800,outer delta,mlp.fc,1.118e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2725,1428684800,outer delta,mlp.proj,5.751e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2750,1441792000,outer delta,attn.k,4.715e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2750,1441792000,outer delta,attn.proj,5.072e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2750,1441792000,outer delta,attn.q,4.670e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2750,1441792000,outer delta,attn.v,5.497e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2750,1441792000,outer delta,mlp.fc,1.113e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2750,1441792000,outer delta,mlp.proj,5.728e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2775,1454899200,outer delta,attn.k,4.697e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2775,1454899200,outer delta,attn.proj,5.054e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2775,1454899200,outer delta,attn.q,4.652e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2775,1454899200,outer delta,attn.v,5.478e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2775,1454899200,outer delta,mlp.fc,1.109e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2775,1454899200,outer delta,mlp.proj,5.707e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2800,1468006400,outer delta,attn.k,4.680e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2800,1468006400,outer delta,attn.proj,5.036e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2800,1468006400,outer delta,attn.q,4.635e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2800,1468006400,outer delta,attn.v,5.460e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2800,1468006400,outer delta,mlp.fc,1.105e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2800,1468006400,outer delta,mlp.proj,5.686e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2825,1481113600,outer delta,attn.k,4.663e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2825,1481113600,outer delta,attn.proj,5.020e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2825,1481113600,outer delta,attn.q,4.617e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2825,1481113600,outer delta,attn.v,5.442e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2825,1481113600,outer delta,mlp.fc,1.101e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2825,1481113600,outer delta,mlp.proj,5.665e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2850,1494220800,outer delta,attn.k,4.646e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2850,1494220800,outer delta,attn.proj,5.003e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2850,1494220800,outer delta,attn.q,4.601e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2850,1494220800,outer delta,attn.v,5.425e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2850,1494220800,outer delta,mlp.fc,1.097e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2850,1494220800,outer delta,mlp.proj,5.645e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2875,1507328000,outer delta,attn.k,4.630e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2875,1507328000,outer delta,attn.proj,4.987e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2875,1507328000,outer delta,attn.q,4.585e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2875,1507328000,outer delta,attn.v,5.408e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2875,1507328000,outer delta,mlp.fc,1.094e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2875,1507328000,outer delta,mlp.proj,5.626e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2900,1520435200,outer delta,attn.k,4.615e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2900,1520435200,outer delta,attn.proj,4.972e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2900,1520435200,outer delta,attn.q,4.569e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2900,1520435200,outer delta,attn.v,5.392e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2900,1520435200,outer delta,mlp.fc,1.090e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2900,1520435200,outer delta,mlp.proj,5.607e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2925,1533542400,outer delta,attn.k,4.600e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2925,1533542400,outer delta,attn.proj,4.958e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2925,1533542400,outer delta,attn.q,4.554e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2925,1533542400,outer delta,attn.v,5.377e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2925,1533542400,outer delta,mlp.fc,1.087e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2925,1533542400,outer delta,mlp.proj,5.590e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2950,1546649600,outer delta,attn.k,4.587e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2950,1546649600,outer delta,attn.proj,4.944e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2950,1546649600,outer delta,attn.q,4.540e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2950,1546649600,outer delta,attn.v,5.362e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2950,1546649600,outer delta,mlp.fc,1.084e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2950,1546649600,outer delta,mlp.proj,5.573e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2975,1559756800,outer delta,attn.k,4.573e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2975,1559756800,outer delta,attn.proj,4.931e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2975,1559756800,outer delta,attn.q,4.527e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2975,1559756800,outer delta,attn.v,5.349e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2975,1559756800,outer delta,mlp.fc,1.081e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,2975,1559756800,outer delta,mlp.proj,5.557e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3000,1572864000,outer delta,attn.k,4.561e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3000,1572864000,outer delta,attn.proj,4.919e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3000,1572864000,outer delta,attn.q,4.515e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3000,1572864000,outer delta,attn.v,5.336e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3000,1572864000,outer delta,mlp.fc,1.078e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3000,1572864000,outer delta,mlp.proj,5.542e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3025,1585971200,outer delta,attn.k,4.550e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3025,1585971200,outer delta,attn.proj,4.908e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3025,1585971200,outer delta,attn.q,4.503e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3025,1585971200,outer delta,attn.v,5.324e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3025,1585971200,outer delta,mlp.fc,1.075e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3025,1585971200,outer delta,mlp.proj,5.528e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3050,1599078400,outer delta,attn.k,4.539e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3050,1599078400,outer delta,attn.proj,4.898e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3050,1599078400,outer delta,attn.q,4.492e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3050,1599078400,outer delta,attn.v,5.314e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3050,1599078400,outer delta,mlp.fc,1.073e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3050,1599078400,outer delta,mlp.proj,5.516e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3075,1612185600,outer delta,attn.k,4.529e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3075,1612185600,outer delta,attn.proj,4.888e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3075,1612185600,outer delta,attn.q,4.482e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3075,1612185600,outer delta,attn.v,5.304e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3075,1612185600,outer delta,mlp.fc,1.070e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3075,1612185600,outer delta,mlp.proj,5.504e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3100,1625292800,outer delta,attn.k,4.521e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3100,1625292800,outer delta,attn.proj,4.880e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3100,1625292800,outer delta,attn.q,4.474e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3100,1625292800,outer delta,attn.v,5.295e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3100,1625292800,outer delta,mlp.fc,1.068e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3100,1625292800,outer delta,mlp.proj,5.494e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3125,1638400000,outer delta,attn.k,4.513e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3125,1638400000,outer delta,attn.proj,4.873e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3125,1638400000,outer delta,attn.q,4.466e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3125,1638400000,outer delta,attn.v,5.287e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3125,1638400000,outer delta,mlp.fc,1.067e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3125,1638400000,outer delta,mlp.proj,5.485e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3150,1651507200,outer delta,attn.k,4.507e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3150,1651507200,outer delta,attn.proj,4.867e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3150,1651507200,outer delta,attn.q,4.459e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3150,1651507200,outer delta,attn.v,5.281e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3150,1651507200,outer delta,mlp.fc,1.065e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3150,1651507200,outer delta,mlp.proj,5.477e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3175,1664614400,outer delta,attn.k,4.501e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3175,1664614400,outer delta,attn.proj,4.862e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3175,1664614400,outer delta,attn.q,4.454e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3175,1664614400,outer delta,attn.v,5.276e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3175,1664614400,outer delta,mlp.fc,1.064e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3175,1664614400,outer delta,mlp.proj,5.471e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3200,1677721600,outer delta,attn.k,4.497e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3200,1677721600,outer delta,attn.proj,4.858e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3200,1677721600,outer delta,attn.q,4.450e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3200,1677721600,outer delta,attn.v,5.272e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3200,1677721600,outer delta,mlp.fc,1.063e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3200,1677721600,outer delta,mlp.proj,5.466e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3225,1690828800,outer delta,attn.k,4.494e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3225,1690828800,outer delta,attn.proj,4.855e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3225,1690828800,outer delta,attn.q,4.447e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3225,1690828800,outer delta,attn.v,5.269e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3225,1690828800,outer delta,mlp.fc,1.062e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3225,1690828800,outer delta,mlp.proj,5.462e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3250,1703936000,outer delta,attn.k,4.493e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3250,1703936000,outer delta,attn.proj,4.854e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3250,1703936000,outer delta,attn.q,4.445e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3250,1703936000,outer delta,attn.v,5.267e+01
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3250,1703936000,outer delta,mlp.fc,1.062e+02
+d7a9c293-9588-4f24-8e70-0b7c33e20ba0,delta_outer_a0.5_s0,0,3250,1703936000,outer delta,mlp.proj,5.461e+01

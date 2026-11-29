@@ -1,0 +1,18 @@
+{
+  "mode": "radial",
+  "seed": 1,
+  "peak_lr": 0.35,
+  "start": 0,
+  "step": 3250,
+  "val_loss": 3.4433822631835938,
+  "training_seconds": 615.6349763299997,
+  "wall_seconds": 672.6626194160001,
+  "gpu_hours": 1.4948058209244446,
+  "gpu_count": 8,
+  "tokens": 1703936000,
+  "checkpoint": "/scratch/checkpoints/jackzheng/muon-reference-20261126/s1-lr0.35-radial/step-3250",
+  "trainer_sha256": "4114f6bff01334cc8c7f5233ea477be08fe401547bc4681a57938ef1eddee169",
+  "lease": "e91d1051-3eab-4d80-89c6-a603a7bc8bd8",
+  "artifact": "/persist/data/runs/e91d1051-3eab-4d80-89c6-a603a7bc8bd8/s1-lr0.35-radial",
+  "ok": true
+}

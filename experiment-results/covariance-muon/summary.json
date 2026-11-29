@@ -1,0 +1,77 @@
+{
+  "measurement_complete": true,
+  "process_exit_code": 1,
+  "checkpoint_complete": false,
+  "stop_reason": "validation_gap_gt_0.004",
+  "first_step": 976,
+  "last_step": 1250,
+  "updates": 275,
+  "validation": [
+    {
+      "event": "validation",
+      "step": 975,
+      "val_loss": 3.6683349609375,
+      "baseline": null,
+      "gap": null,
+      "training_seconds": 0.0,
+      "wall_seconds": 4.991449393999972
+    },
+    {
+      "event": "validation",
+      "step": 1000,
+      "val_loss": 7.203025817871094,
+      "baseline": 3.65738,
+      "gap": 3.545645817871094,
+      "training_seconds": 39.496036441,
+      "wall_seconds": 46.91306785199998
+    },
+    {
+      "event": "validation",
+      "step": 1125,
+      "val_loss": 5.566177845001221,
+      "baseline": 3.62805,
+      "gap": 1.9381278450012207,
+      "training_seconds": 68.57750665499987,
+      "wall_seconds": 77.57765299299996
+    },
+    {
+      "event": "validation",
+      "step": 1250,
+      "val_loss": 4.744311809539795,
+      "baseline": 3.59924,
+      "gap": 1.145071809539795,
+      "training_seconds": 97.63521774499958,
+      "wall_seconds": 108.74599554999998
+    }
+  ],
+  "first_update": {
+    "relative_feature_rms_median": 0.7483033239841461,
+    "relative_feature_rms_min": 0.7282184362411499,
+    "relative_feature_rms_max": 1.5067867040634155,
+    "relative_weight_update_median": 1.649937118880068,
+    "network_probe_relative_rms_median": 2.0166728496551514,
+    "eigen_min": 1.6398075786128175e-08,
+    "eigen_max": 0.04757574573159218,
+    "damped_condition_median": 1915.6347045898438
+  },
+  "any_floored_tokens_at_refresh": false,
+  "normal_step_median_seconds": 0.18935865450001188,
+  "refresh_step_median_seconds_excluding_first": 1.251596287500007,
+  "first_step_core_seconds": 34.93776911600003,
+  "training_seconds": 97.63521774499958,
+  "measured_wall_seconds_to_final_validation": 108.74599554999998,
+  "lease_id": "855cad7d-2467-4ba5-921d-1907770eb56e",
+  "gpu_count": 8,
+  "gpu_type": "H100",
+  "lease_released": true,
+  "historical_baseline_reused": true,
+  "new_baseline_runs": 0,
+  "lr_sweep_runs": 0,
+  "failures": [
+    "Initial eager training forward ran out of GPU memory before the first update.",
+    "Final checkpoint save failed because all ranks tried exclusive directory creation."
+  ],
+  "checkpoint_fix": "Rank 0 creates the directory, then all ranks synchronize. Actual save block passed a 3-process CPU test; not rerun on GPU.",
+  "executed_source_sha256": "431185d29a19fb62f23d40acaa9adc1a30ecfe753bc72a3db03a6b24f3963bd1",
+  "corrected_source_sha256": "ecd86a0d1eba008891be838571ebd27cd475830c5eea669d139efbbb2f7b3fad"
+}

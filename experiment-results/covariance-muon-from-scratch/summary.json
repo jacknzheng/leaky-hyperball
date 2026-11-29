@@ -1,0 +1,75 @@
+{
+  "final_loss": 3.578259229660034,
+  "baseline_loss": 3.2774789333343506,
+  "gap": 0.3007802963256836,
+  "projection_diagnostics": {
+    "last_step": 3226,
+    "count": 24,
+    "weight_norm_median": 0.0002581544431450311,
+    "initial_covariance_trace_fraction_median": 0.6889939996191754
+  },
+  "updates": 3250,
+  "refreshes": 130,
+  "matrix_measurements": 9360,
+  "checkpoint": {
+    "initialization_matches_baseline": true,
+    "complete": true,
+    "step": 3250,
+    "mode": "covariance_normalized_from_scratch",
+    "files": {
+      "common.pt": 1037127489,
+      "rank0.pt": 155726086,
+      "rank1.pt": 155726086,
+      "rank2.pt": 155726086,
+      "rank3.pt": 155726086,
+      "rank4.pt": 226504966,
+      "rank5.pt": 226504966,
+      "rank6.pt": 226504966,
+      "rank7.pt": 226504966
+    },
+    "total_bytes": 2566051697,
+    "rank_state_counts": [
+      9,
+      9,
+      9,
+      9,
+      9,
+      9,
+      9,
+      9
+    ],
+    "source_hash": "33406e46c3a52d6a2ea5ce9f4edf6400731eb995f59d3a86ac23845778c782d0",
+    "checkpoint": "/workspace/covariance-from-start/checkpoints/step-3250",
+    "verified": "READY, all nine loadable state files, model/AdamW, 72 matrix states, RNG, shapes and source digest"
+  },
+  "normal_step_median_seconds": 0.19312006240943447,
+  "refresh_step_median_seconds": 1.1737875120015815,
+  "first_step_seconds": 39.146378570003435,
+  "core_seconds": 801.4861965357559,
+  "wall_seconds": 897.0804670669604,
+  "first_norms": {
+    "step": 1,
+    "weight_norm": 145.72224069802095,
+    "update_norm": 0.20064682384204657,
+    "median_feature_rms": 0.0013750193174928427,
+    "matrices_with_floored_tokens": 24
+  },
+  "last_norms": {
+    "step": 3226,
+    "weight_norm": 3961.0141608172294,
+    "update_norm": 0.927710725960602,
+    "median_feature_rms": 0.00021352720068534836,
+    "matrices_with_floored_tokens": 0
+  },
+  "zero_polar_records": 72,
+  "last_validation": {
+    "event": "validation",
+    "step": 3250,
+    "val_loss": 3.578259229660034,
+    "baseline": 3.27748,
+    "gap": 0.300779229660034,
+    "training_seconds": 801.4861965357559,
+    "wall_seconds": 895.2547499550274
+  },
+  "early_stopping": false
+}

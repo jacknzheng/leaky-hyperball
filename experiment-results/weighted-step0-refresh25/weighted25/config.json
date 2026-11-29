@@ -1,0 +1,1 @@
+{"arm": "weighted-muonh", "weighting": "inverse_squared_output_norm", "refresh_every": 25, "sample_fraction": 0.125, "sample_seed": 91237, "ema_per_refresh": 0.95, "batch_tokens": 524288, "world": 4, "horizon": 3125, "seed": 0}

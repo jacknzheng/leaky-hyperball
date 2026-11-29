@@ -1,0 +1,76 @@
+{
+  "arm": "both",
+  "steps": 3325,
+  "seed": 0,
+  "training_tokens": 1743257600,
+  "matrix_rows": 239400,
+  "all_finite": true,
+  "initial_validation_loss": 10.992459297180176,
+  "final_validation_loss": 3.376075029373169,
+  "best_validation_loss": 3.376075029373169,
+  "final_100_mean_training_loss": 3.3957992243766784,
+  "maximum_positive_training_loss_jump": 0.41942548751831055,
+  "maximum_absolute_training_loss_jump": 1.7348098754882812,
+  "maximum_radius_relative_error": 1.7881393432617188e-07,
+  "minimum_normalization_denominator": 0.9986708164215088,
+  "maximum_angle_radians": 0.018129553645849228,
+  "controller_counts": {
+    "lr_active_rows": 239400,
+    "lr_clipped_rows": 1,
+    "lr_bound_rows": 0,
+    "radius_active_rows": 239400,
+    "radius_clipped_rows": 1,
+    "radius_bound_rows": 0
+  },
+  "final_matrix_statistics": {
+    "step": 3325,
+    "radius": {
+      "mean": 33.11285670598348,
+      "min": 22.96900177001953,
+      "max": 63.70514678955078
+    },
+    "radius_ratio": {
+      "mean": 1.0251931846141815,
+      "min": 0.8282384276390076,
+      "max": 1.3304917812347412
+    },
+    "lr": {
+      "mean": 0.007400335402861755,
+      "min": 0.0017677040304988623,
+      "max": 0.015233330428600311
+    },
+    "angle_radians": {
+      "mean": 0.007350578638983684,
+      "min": 0.0017666863277554512,
+      "max": 0.01505128014832735
+    },
+    "weight_update_cos": {
+      "mean": -0.08489909879345861,
+      "min": -0.1408941149711609,
+      "max": -0.02534078247845173
+    },
+    "weight_gradient_cos": {
+      "mean": -0.0007260519433253244,
+      "min": -0.011099708266556263,
+      "max": 0.006857933476567268
+    },
+    "lag_one_alignment": {
+      "mean": -0.026301486702221964,
+      "min": -0.039078786969184875,
+      "max": -0.004970757756382227
+    },
+    "hypergrad_log_lr": {
+      "mean": 8.893449373519818e-05,
+      "min": 1.1006650311173871e-05,
+      "max": 0.0002909880713559687
+    },
+    "hypergrad_log_radius": {
+      "mean": -0.0002511808577562786,
+      "min": -0.004262829665094614,
+      "max": 0.014546852558851242
+    }
+  },
+  "pilot_elapsed_seconds": 63.22507393000001,
+  "full_elapsed_seconds": 880.0720188120001,
+  "initial_weights_sha256": "07cdfce23e39a70789da6964bf4a471f08a0144cd1ed6015243b88eb9ccdeed3"
+}

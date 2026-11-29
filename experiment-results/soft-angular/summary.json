@@ -1,0 +1,252 @@
+{
+  "completed": false,
+  "result": null,
+  "calibration": {
+    "event": "calibration",
+    "step": 976,
+    "lambda_base": 0.1394913597929981,
+    "target_rms_angle": 0.010216785799667246,
+    "probe_tokens_per_matrix": 1024,
+    "matrices": 72,
+    "method": "one global lambda; finite fixed-input RMS angle; first continuation update only",
+    "lr_multiplier": 1.0
+  },
+  "first_step": 976,
+  "last_step": 2225,
+  "updates": 1250,
+  "contiguous": true,
+  "validation": [
+    {
+      "event": "validation",
+      "step": 975,
+      "val_loss": 3.6683349609375,
+      "baseline": null,
+      "gap": null,
+      "training_seconds": 0.0,
+      "wall_seconds": 17.497056844993494
+    },
+    {
+      "event": "validation",
+      "step": 1000,
+      "val_loss": 7.759092807769775,
+      "baseline": 3.65738,
+      "gap": 4.1017128077697755,
+      "training_seconds": 38.23102656612173,
+      "wall_seconds": 59.0124172399519
+    },
+    {
+      "event": "validation",
+      "step": 1125,
+      "val_loss": 7.625489234924316,
+      "baseline": 3.62805,
+      "gap": 3.9974392349243164,
+      "training_seconds": 68.300043670577,
+      "wall_seconds": 91.15614067798015
+    },
+    {
+      "event": "validation",
+      "step": 1250,
+      "val_loss": 7.056590557098389,
+      "baseline": 3.59924,
+      "gap": 3.4573505570983887,
+      "training_seconds": 98.40711438155267,
+      "wall_seconds": 123.49993518996052
+    },
+    {
+      "event": "validation",
+      "step": 1375,
+      "val_loss": 6.728453159332275,
+      "baseline": 3.57409,
+      "gap": 3.1543631593322754,
+      "training_seconds": 128.31006887729745,
+      "wall_seconds": 156.5817723389482
+    },
+    {
+      "event": "validation",
+      "step": 1500,
+      "val_loss": 6.615149974822998,
+      "baseline": 3.54383,
+      "gap": 3.0713199748229982,
+      "training_seconds": 158.1563101193169,
+      "wall_seconds": 188.47466156294104
+    },
+    {
+      "event": "validation",
+      "step": 1625,
+      "val_loss": 6.556312084197998,
+      "baseline": 3.52542,
+      "gap": 3.030892084197998,
+      "training_seconds": 188.53154415742029,
+      "wall_seconds": 221.6142287789844
+    },
+    {
+      "event": "validation",
+      "step": 1750,
+      "val_loss": 6.505128383636475,
+      "baseline": 3.50145,
+      "gap": 3.0036783836364744,
+      "training_seconds": 218.39753741584718,
+      "wall_seconds": 253.68094637792092
+    },
+    {
+      "event": "validation",
+      "step": 1875,
+      "val_loss": 6.465506076812744,
+      "baseline": 3.48138,
+      "gap": 2.984126076812744,
+      "training_seconds": 248.2597410675371,
+      "wall_seconds": 285.5800475500291
+    },
+    {
+      "event": "validation",
+      "step": 2000,
+      "val_loss": 6.434504985809326,
+      "baseline": 3.46014,
+      "gap": 2.974364985809326,
+      "training_seconds": 278.1090007374296,
+      "wall_seconds": 318.14072503498755
+    },
+    {
+      "event": "validation",
+      "step": 2125,
+      "val_loss": 6.393293857574463,
+      "baseline": 3.44164,
+      "gap": 2.951653857574463,
+      "training_seconds": 307.96059071819764,
+      "wall_seconds": 350.6806323999772
+    }
+  ],
+  "diagnostic_refreshes": 50,
+  "matrix_records": 3600,
+  "all_matrix_sets_complete": true,
+  "maximum_train_loss": {
+    "event": "train",
+    "step": 981,
+    "train_loss": 18.769044876098633,
+    "lr": 0.027439560439560442,
+    "refresh": false,
+    "core_seconds": 0.16793221596162766,
+    "total_seconds": 0.16794721700716764,
+    "tokens_per_update": 524288,
+    "tokens_per_second": 3121742.7078748466,
+    "wall_seconds": 54.64198222302366,
+    "lambda_t": 0.13918478537587065,
+    "cuda_memory_allocated": 1291135488,
+    "cuda_memory_peak": 54124414976,
+    "nonfinite": false
+  },
+  "first_measured_aggregate_angle": 0.010216786440205197,
+  "first_layer_angles": {
+    "min": 0.002275365637615323,
+    "median": 0.006269712233915925,
+    "max": 0.027320632711052895
+  },
+  "last_layer_angles": {
+    "min": 1.0320124310680967e-08,
+    "median": 1.4756100341628553e-07,
+    "max": 0.004976938012987375
+  },
+  "initial_weight_norms": {
+    "min": 57.421897888183594,
+    "median": 70.37151336669922,
+    "max": 147.4011993408203
+  },
+  "maximum_measured_weight": {
+    "step": 1051,
+    "name": "blocks.0.attn.proj.weight",
+    "shape": [
+      768,
+      768
+    ],
+    "lambda_t": 0.13489274353608607,
+    "lambda_base": 0.1394913597929981,
+    "lr": 0.026593406593406598,
+    "raw_gradient_norm": 2.1209964415902505e-06,
+    "momentum_norm": 0.017485346645116806,
+    "nesterov_norm": 0.01661108061671257,
+    "gradient_momentum_cosine": 0.00881813745945692,
+    "angular_dual_norm_input_damped": 2.1819992065429688,
+    "raw_angular_dual_norm_input_damped": 0.00042154823313467205,
+    "damped_metric_predicted_norm": 0.29433585936414397,
+    "actual_rms_feature_angle": 3.964875577366911e-05,
+    "max_feature_angle": 4.0841820009518415e-05,
+    "predicted_local_rms_feature_angle": 3.9658280002186075e-05,
+    "optimizer_actual_rms_feature_angle": 3.959635432693176e-05,
+    "optimizer_predicted_local_rms_feature_angle": 3.965852010878734e-05,
+    "relative_feature_rms_full_batch": 0.0002390463196206838,
+    "weight_pre": 37502.375,
+    "weight_post": 37512.7890625,
+    "update_frobenius": 10.432676315307617,
+    "optimizer_update_frobenius": 60.28456115722656,
+    "radial_update_signed": 10.416300773620605,
+    "radial_update_fraction": 0.9984303712844849,
+    "weight_spectral": 36363.31640625,
+    "update_spectral": 10.212390899658203,
+    "spectral_method": "exact CUDA gesvd",
+    "eigen_min": 7.374852430075407e-06,
+    "eigen_max": 0.009653335437178612,
+    "eigen_quantiles": [
+      7.374852430075407e-06,
+      8.597393389209174e-06,
+      1.3819486412103288e-05,
+      4.8931244236882776e-05,
+      0.0002761821961030364,
+      0.0018131518736481667,
+      0.009653335437178612
+    ],
+    "covariance_trace": 0.11521467566490173,
+    "damping": 1.5001910469436552e-06,
+    "damped_condition": 1087.8634033203125,
+    "clipped_negative_eigenvalues": 0,
+    "output_energy_mean": 4771141730172928.0,
+    "output_floor": 4771141632.0,
+    "floored_fraction": 0.0,
+    "angle_probe_tokens": 1024,
+    "nonfinite": false,
+    "network_probe_relative_rms": 0.1995082050561905,
+    "network_probe_absolute_rms": 4159999.0,
+    "probe_tokens": 1024,
+    "probe_rank": 3
+  },
+  "last_weight_norms": {
+    "min": 20.63640785217285,
+    "median": 102.22783279418945,
+    "max": 12505.759765625
+  },
+  "first_damped_condition": {
+    "min": 800.695556640625,
+    "median": 1915.6347045898438,
+    "max": 46511.04296875
+  },
+  "maximum_floor_fraction": 0.9574756622314453,
+  "ordinary_step_seconds": {
+    "min": 0.16573565802536905,
+    "median": 0.16859984555048868,
+    "max": 0.177678529988043
+  },
+  "refresh_step_seconds": {
+    "min": 1.9369962200289592,
+    "median": 1.9420948289334774,
+    "max": 2.1488441749243066
+  },
+  "observed_gpu": {
+    "utilization.gpu [%]": {
+      "min": 0.0,
+      "median": 98.0,
+      "max": 100.0
+    },
+    "memory.used [MiB]": {
+      "min": 0.0,
+      "median": 73500.0,
+      "max": 75678.0
+    },
+    "power.draw [W]": {
+      "min": 68.65,
+      "median": 609.03,
+      "max": 651.66
+    }
+  },
+  "nonfinite_flags": 0,
+  "termination": "Stopped at user request; not a completed 3250-step comparison",
+  "checkpoint": "No new final checkpoint; original step-975 checkpoint remains preserved"
+}

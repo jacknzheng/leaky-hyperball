@@ -1,0 +1,324 @@
+{
+  "selected": [
+    {
+      "target_step": 26,
+      "Standard Muon": {
+        "run": "Standard Muon",
+        "step": 25,
+        "relative_update": 0.043185189131900004,
+        "median_matrix_relative_update": 0.04136937341546998,
+        "median_matrix_angle_degrees": 2.2893350153203516,
+        "combined_angle_degrees": 2.3793217324733087,
+        "median_relative_feature_rms": null,
+        "median_network_probe_relative_rms": null,
+        "projection_initial_trace_fraction_median": null,
+        "zero_weight_matrices": 0
+      },
+      "Covariance \u00b7 from start": {
+        "run": "Covariance \u00b7 from start",
+        "step": 26,
+        "relative_update": 0.034084897497002914,
+        "median_matrix_relative_update": 0.037546447702407504,
+        "median_matrix_angle_degrees": 2.1462087958722713,
+        "combined_angle_degrees": 1.910305850984974,
+        "median_relative_feature_rms": 0.0234721964225173,
+        "median_network_probe_relative_rms": 0.05119282007217407,
+        "projection_initial_trace_fraction_median": 0.9741981071363535,
+        "zero_weight_matrices": 0
+      }
+    },
+    {
+      "target_step": 126,
+      "Standard Muon": {
+        "run": "Standard Muon",
+        "step": 125,
+        "relative_update": 0.0206263996433116,
+        "median_matrix_relative_update": 0.020154864978257858,
+        "median_matrix_angle_degrees": 1.1297892745746254,
+        "combined_angle_degrees": 1.1553589930515427,
+        "median_relative_feature_rms": null,
+        "median_network_probe_relative_rms": null,
+        "projection_initial_trace_fraction_median": null,
+        "zero_weight_matrices": 0
+      },
+      "Covariance \u00b7 from start": {
+        "run": "Covariance \u00b7 from start",
+        "step": 126,
+        "relative_update": 0.01863739382382767,
+        "median_matrix_relative_update": 0.0204230261772399,
+        "median_matrix_angle_degrees": 1.1274993220122385,
+        "combined_angle_degrees": 1.0092439383668612,
+        "median_relative_feature_rms": 0.013183628674596548,
+        "median_network_probe_relative_rms": 0.04886527359485626,
+        "projection_initial_trace_fraction_median": 0.9524173186114555,
+        "zero_weight_matrices": 0
+      }
+    },
+    {
+      "target_step": 501,
+      "Standard Muon": {
+        "run": "Standard Muon",
+        "step": 500,
+        "relative_update": 0.012070817298123218,
+        "median_matrix_relative_update": 0.011984898203535663,
+        "median_matrix_angle_degrees": 0.6863987667429472,
+        "combined_angle_degrees": 0.6910797571690482,
+        "median_relative_feature_rms": null,
+        "median_network_probe_relative_rms": null,
+        "projection_initial_trace_fraction_median": null,
+        "zero_weight_matrices": 0
+      },
+      "Covariance \u00b7 from start": {
+        "run": "Covariance \u00b7 from start",
+        "step": 501,
+        "relative_update": 0.007287433962189368,
+        "median_matrix_relative_update": 0.011184874630800985,
+        "median_matrix_angle_degrees": 0.6384274353961734,
+        "combined_angle_degrees": 0.4061281670937557,
+        "median_relative_feature_rms": 0.007046506041660905,
+        "median_network_probe_relative_rms": 0.0400885883718729,
+        "projection_initial_trace_fraction_median": 0.9314651566704044,
+        "zero_weight_matrices": 0
+      }
+    },
+    {
+      "target_step": 976,
+      "Standard Muon": {
+        "run": "Standard Muon",
+        "step": 975,
+        "relative_update": 0.010712625078052394,
+        "median_matrix_relative_update": 0.010825880622100643,
+        "median_matrix_angle_degrees": 0.6201922490141326,
+        "combined_angle_degrees": 0.6136846972542713,
+        "median_relative_feature_rms": null,
+        "median_network_probe_relative_rms": null,
+        "projection_initial_trace_fraction_median": null,
+        "zero_weight_matrices": 0
+      },
+      "Covariance \u00b7 from start": {
+        "run": "Covariance \u00b7 from start",
+        "step": 976,
+        "relative_update": 0.006668521027178012,
+        "median_matrix_relative_update": 0.012379749529918662,
+        "median_matrix_angle_degrees": 0.7016997692047199,
+        "combined_angle_degrees": 0.37716798331438234,
+        "median_relative_feature_rms": 0.008902800735086203,
+        "median_network_probe_relative_rms": 0.08217202499508858,
+        "projection_initial_trace_fraction_median": 0.9157312316768054,
+        "zero_weight_matrices": 0
+      },
+      "Covariance \u00b7 switch at 975": {
+        "run": "Covariance \u00b7 switch at 975",
+        "step": 976,
+        "relative_update": 0.05947248936416312,
+        "median_matrix_relative_update": 0.05676549861278022,
+        "median_matrix_angle_degrees": 3.222486068908923,
+        "combined_angle_degrees": 3.370898017435279,
+        "median_relative_feature_rms": 0.026963907293975353,
+        "median_network_probe_relative_rms": 0.12355178967118263,
+        "projection_initial_trace_fraction_median": 1.0,
+        "zero_weight_matrices": 0
+      }
+    },
+    {
+      "target_step": 1001,
+      "Standard Muon": {
+        "run": "Standard Muon",
+        "step": 1000,
+        "relative_update": 0.010587046278477995,
+        "median_matrix_relative_update": 0.010704498495568135,
+        "median_matrix_angle_degrees": 0.6133213721937907,
+        "combined_angle_degrees": 0.6065884297525312,
+        "median_relative_feature_rms": null,
+        "median_network_probe_relative_rms": null,
+        "projection_initial_trace_fraction_median": null,
+        "zero_weight_matrices": 0
+      },
+      "Covariance \u00b7 from start": {
+        "run": "Covariance \u00b7 from start",
+        "step": 1001,
+        "relative_update": 0.006615412777615308,
+        "median_matrix_relative_update": 0.012028672558194273,
+        "median_matrix_angle_degrees": 0.6828511688135177,
+        "combined_angle_degrees": 0.3751149915018216,
+        "median_relative_feature_rms": 0.009025458246469498,
+        "median_network_probe_relative_rms": 0.13411898910999298,
+        "projection_initial_trace_fraction_median": 0.9151986611146707,
+        "zero_weight_matrices": 0
+      },
+      "Covariance \u00b7 switch at 975": {
+        "run": "Covariance \u00b7 switch at 975",
+        "step": 1001,
+        "relative_update": 0.042051308211242,
+        "median_matrix_relative_update": 0.041153324968707466,
+        "median_matrix_angle_degrees": 2.2387283460602054,
+        "combined_angle_degrees": 2.2724119542997157,
+        "median_relative_feature_rms": 0.023286488838493824,
+        "median_network_probe_relative_rms": 0.177249513566494,
+        "projection_initial_trace_fraction_median": 0.961570406544074,
+        "zero_weight_matrices": 0
+      }
+    },
+    {
+      "target_step": 1501,
+      "Standard Muon": {
+        "run": "Standard Muon",
+        "step": 1500,
+        "relative_update": 0.008422585037628685,
+        "median_matrix_relative_update": 0.00857239550413755,
+        "median_matrix_angle_degrees": 0.49113377025390537,
+        "combined_angle_degrees": 0.4825403889613563,
+        "median_relative_feature_rms": null,
+        "median_network_probe_relative_rms": null,
+        "projection_initial_trace_fraction_median": null,
+        "zero_weight_matrices": 0
+      },
+      "Covariance \u00b7 from start": {
+        "run": "Covariance \u00b7 from start",
+        "step": 1501,
+        "relative_update": 0.005652722303272894,
+        "median_matrix_relative_update": 0.008511046179965374,
+        "median_matrix_angle_degrees": 0.48650999477950574,
+        "combined_angle_degrees": 0.32248262371637354,
+        "median_relative_feature_rms": 0.0074738264083862305,
+        "median_network_probe_relative_rms": 0.1692359521985054,
+        "projection_initial_trace_fraction_median": 0.9053271907751841,
+        "zero_weight_matrices": 0
+      },
+      "Covariance \u00b7 switch at 975": {
+        "run": "Covariance \u00b7 switch at 975",
+        "step": 1501,
+        "relative_update": 0.014375469652027736,
+        "median_matrix_relative_update": 0.015413088290744278,
+        "median_matrix_angle_degrees": 0.8821225463305732,
+        "combined_angle_degrees": 0.8221575717925342,
+        "median_relative_feature_rms": 0.009123582858592272,
+        "median_network_probe_relative_rms": 0.11670024693012238,
+        "projection_initial_trace_fraction_median": 0.7193868052007131,
+        "zero_weight_matrices": 0
+      }
+    },
+    {
+      "target_step": 2001,
+      "Standard Muon": {
+        "run": "Standard Muon",
+        "step": 2000,
+        "relative_update": 0.006511806488329259,
+        "median_matrix_relative_update": 0.006617959387252927,
+        "median_matrix_angle_degrees": 0.37910287305324064,
+        "combined_angle_degrees": 0.3729958080044045,
+        "median_relative_feature_rms": null,
+        "median_network_probe_relative_rms": null,
+        "projection_initial_trace_fraction_median": null,
+        "zero_weight_matrices": 0
+      },
+      "Covariance \u00b7 from start": {
+        "run": "Covariance \u00b7 from start",
+        "step": 2001,
+        "relative_update": 0.005119106858427593,
+        "median_matrix_relative_update": 0.007703642888990319,
+        "median_matrix_angle_degrees": 0.4409148413134579,
+        "combined_angle_degrees": 0.29244479623673825,
+        "median_relative_feature_rms": 0.00665425113402307,
+        "median_network_probe_relative_rms": 0.13627378642559052,
+        "projection_initial_trace_fraction_median": 0.8884431047652507,
+        "zero_weight_matrices": 0
+      },
+      "Covariance \u00b7 switch at 975": {
+        "run": "Covariance \u00b7 switch at 975",
+        "step": 2001,
+        "relative_update": 0.01176276385734991,
+        "median_matrix_relative_update": 0.012550819176850619,
+        "median_matrix_angle_degrees": 0.7186549092758807,
+        "combined_angle_degrees": 0.6732028536858898,
+        "median_relative_feature_rms": 0.007228195667266846,
+        "median_network_probe_relative_rms": 0.0794864222407341,
+        "projection_initial_trace_fraction_median": 0.5330815952816443,
+        "zero_weight_matrices": 0
+      }
+    },
+    {
+      "target_step": 3001,
+      "Standard Muon": {
+        "run": "Standard Muon",
+        "step": 3000,
+        "relative_update": 0.0015576762079903092,
+        "median_matrix_relative_update": 0.0015782567668686113,
+        "median_matrix_angle_degrees": 0.09025340599114108,
+        "combined_angle_degrees": 0.0890480558347557,
+        "median_relative_feature_rms": null,
+        "median_network_probe_relative_rms": null,
+        "projection_initial_trace_fraction_median": null,
+        "zero_weight_matrices": 0
+      },
+      "Covariance \u00b7 from start": {
+        "run": "Covariance \u00b7 from start",
+        "step": 3001,
+        "relative_update": 0.0019925423648626084,
+        "median_matrix_relative_update": 0.002946684681221061,
+        "median_matrix_angle_degrees": 0.16883145239653546,
+        "combined_angle_degrees": 0.11415653343639219,
+        "median_relative_feature_rms": 0.0019770170329138637,
+        "median_network_probe_relative_rms": 0.0469242837280035,
+        "projection_initial_trace_fraction_median": 0.7575823680330998,
+        "zero_weight_matrices": 0
+      },
+      "Covariance \u00b7 switch at 975": {
+        "run": "Covariance \u00b7 switch at 975",
+        "step": 3001,
+        "relative_update": 0.003866238859389477,
+        "median_matrix_relative_update": 0.003959765075594352,
+        "median_matrix_angle_degrees": 0.2268770517698535,
+        "combined_angle_degrees": 0.22151870221230668,
+        "median_relative_feature_rms": 0.0020361250499263406,
+        "median_network_probe_relative_rms": 0.024246073327958584,
+        "projection_initial_trace_fraction_median": 0.1784384543719868,
+        "zero_weight_matrices": 0
+      }
+    },
+    {
+      "target_step": 3226,
+      "Standard Muon": {
+        "run": "Standard Muon",
+        "step": 3225,
+        "relative_update": 0.00016388615932809694,
+        "median_matrix_relative_update": 0.00016592414059544188,
+        "median_matrix_angle_degrees": 0.00947671571814745,
+        "combined_angle_degrees": 0.009357608490027054,
+        "median_relative_feature_rms": null,
+        "median_network_probe_relative_rms": null,
+        "projection_initial_trace_fraction_median": null,
+        "zero_weight_matrices": 0
+      },
+      "Covariance \u00b7 from start": {
+        "run": "Covariance \u00b7 from start",
+        "step": 3226,
+        "relative_update": 0.0002342099492843784,
+        "median_matrix_relative_update": 0.00034306906310764616,
+        "median_matrix_angle_degrees": 0.019652265324369415,
+        "combined_angle_degrees": 0.013418794057033884,
+        "median_relative_feature_rms": 0.00021352720068534836,
+        "median_network_probe_relative_rms": 0.013049703557044268,
+        "projection_initial_trace_fraction_median": 0.6889939996191754,
+        "zero_weight_matrices": 0
+      },
+      "Covariance \u00b7 switch at 975": {
+        "run": "Covariance \u00b7 switch at 975",
+        "step": 3226,
+        "relative_update": 0.0004347935482913353,
+        "median_matrix_relative_update": 0.0004417489745343169,
+        "median_matrix_angle_degrees": 0.025302570429728402,
+        "combined_angle_degrees": 0.024902584051776075,
+        "median_relative_feature_rms": 0.0002227552904514596,
+        "median_network_probe_relative_rms": 0.014428428839892149,
+        "projection_initial_trace_fraction_median": 0.12490365152317773,
+        "zero_weight_matrices": 0
+      }
+    }
+  ],
+  "baseline_angle_reconstruction_max_error_degrees": 5.212724556002968e-06,
+  "baseline_angle_reconstruction_median_error_degrees": 6.170236677149887e-08,
+  "ema_half_life_refreshes": 13.513407333964874,
+  "ema_half_life_updates": 337.83518334912185,
+  "from_start_initial_trace_fraction_last": 0.6889939996191754
+}

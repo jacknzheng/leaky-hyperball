@@ -1,0 +1,5 @@
+{
+  "all_pilots_passed": true,
+  "same_initial_weights": true,
+  "all_20_data_shards_identical": true
+}

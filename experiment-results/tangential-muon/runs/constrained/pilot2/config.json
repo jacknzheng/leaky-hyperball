@@ -1,0 +1,101 @@
+{
+  "seed": 0,
+  "peak_lr": 0.0275,
+  "mode": "constrained",
+  "alpha": 1.0,
+  "c": "sqrt_min_dimension",
+  "batch": 524288,
+  "world": 8,
+  "files": [
+    [
+      "fineweb_train_000001.bin",
+      200001024
+    ],
+    [
+      "fineweb_train_000002.bin",
+      200001024
+    ],
+    [
+      "fineweb_train_000003.bin",
+      200001024
+    ],
+    [
+      "fineweb_train_000004.bin",
+      200001024
+    ],
+    [
+      "fineweb_train_000005.bin",
+      200001024
+    ],
+    [
+      "fineweb_train_000006.bin",
+      200001024
+    ],
+    [
+      "fineweb_train_000007.bin",
+      200001024
+    ],
+    [
+      "fineweb_train_000008.bin",
+      200001024
+    ],
+    [
+      "fineweb_train_000009.bin",
+      200001024
+    ],
+    [
+      "fineweb_train_000010.bin",
+      200001024
+    ],
+    [
+      "fineweb_train_000011.bin",
+      200001024
+    ],
+    [
+      "fineweb_train_000012.bin",
+      200001024
+    ],
+    [
+      "fineweb_train_000013.bin",
+      200001024
+    ],
+    [
+      "fineweb_train_000014.bin",
+      200001024
+    ],
+    [
+      "fineweb_train_000015.bin",
+      200001024
+    ],
+    [
+      "fineweb_train_000016.bin",
+      200001024
+    ],
+    [
+      "fineweb_train_000017.bin",
+      200001024
+    ],
+    [
+      "fineweb_train_000018.bin",
+      200001024
+    ],
+    [
+      "fineweb_train_000019.bin",
+      200001024
+    ]
+  ],
+  "trainer_sha256": "b59ad5ff50adf3ec5cd314043469fe33ca4848ad2147f88e066f23f9e181bf60",
+  "directions_sha256": "63bbc4ed3366b279fbfb3f3d66524255bb162aaf620a9de3541b2c4dbeaab4c2",
+  "init": "tuned_muonh_actual_code",
+  "matrix_cooldown": 1.0,
+  "aux_cooldown": 0.85,
+  "aux_lr": [
+    0.91,
+    0.0064,
+    0.0195
+  ],
+  "momentum": 0.95,
+  "dual_tolerance": 0.0001,
+  "polar_iterations": 32,
+  "val_tokens": 10485760
+}

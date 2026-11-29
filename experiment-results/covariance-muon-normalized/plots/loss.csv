@@ -1,0 +1,62 @@
+run,step,validation_loss
+Normalized covariance Muon,975,3.6683349609375
+Normalized covariance Muon,1000,3.9094226360321045
+Normalized covariance Muon,1125,3.83194899559021
+Normalized covariance Muon,1250,3.738886594772339
+Normalized covariance Muon,1375,3.6914002895355225
+Normalized covariance Muon,1500,3.6518075466156006
+Normalized covariance Muon,1625,3.6236469745635986
+Normalized covariance Muon,1750,3.596479892730713
+Normalized covariance Muon,1875,3.5712547302246094
+Normalized covariance Muon,2000,3.548905611038208
+Normalized covariance Muon,2125,3.528486728668213
+Normalized covariance Muon,2250,3.5074844360351562
+Normalized covariance Muon,2375,3.4859867095947266
+Normalized covariance Muon,2500,3.465595006942749
+Normalized covariance Muon,2625,3.4392166137695312
+Normalized covariance Muon,2750,3.414288282394409
+Normalized covariance Muon,2875,3.3866493701934814
+Normalized covariance Muon,2925,3.373445510864258
+Normalized covariance Muon,2950,3.368206024169922
+Normalized covariance Muon,2975,3.3619372844696045
+Normalized covariance Muon,3000,3.3565785884857178
+Normalized covariance Muon,3025,3.34930419921875
+Normalized covariance Muon,3050,3.343085527420044
+Normalized covariance Muon,3075,3.3372623920440674
+Normalized covariance Muon,3100,3.3315682411193848
+Normalized covariance Muon,3125,3.326209306716919
+Normalized covariance Muon,3150,3.320420980453491
+Normalized covariance Muon,3175,3.315629243850708
+Normalized covariance Muon,3200,3.3112709522247314
+Normalized covariance Muon,3225,3.307933807373047
+Normalized covariance Muon,3250,3.3064942359924316
+Standard Muon,1000,3.657376527786255
+Standard Muon,1125,3.6280457973480225
+Standard Muon,1250,3.599238157272339
+Standard Muon,1375,3.5740883350372314
+Standard Muon,1500,3.543830633163452
+Standard Muon,1625,3.525416612625122
+Standard Muon,1750,3.501445770263672
+Standard Muon,1875,3.4813811779022217
+Standard Muon,2000,3.4601426124572754
+Standard Muon,2125,3.4416444301605225
+Standard Muon,2250,3.4215610027313232
+Standard Muon,2375,3.4036102294921875
+Standard Muon,2500,3.3841679096221924
+Standard Muon,2625,3.3634488582611084
+Standard Muon,2750,3.3444252014160156
+Standard Muon,2875,3.3244385719299316
+Standard Muon,2925,3.3160698413848877
+Standard Muon,2950,3.3124148845672607
+Standard Muon,2975,3.3086559772491455
+Standard Muon,3000,3.3052022457122803
+Standard Muon,3025,3.3007256984710693
+Standard Muon,3050,3.297236204147339
+Standard Muon,3075,3.2937653064727783
+Standard Muon,3100,3.29052734375
+Standard Muon,3125,3.287599563598633
+Standard Muon,3150,3.284564256668091
+Standard Muon,3175,3.2819981575012207
+Standard Muon,3200,3.2798354625701904
+Standard Muon,3225,3.2781732082366943
+Standard Muon,3250,3.2774789333343506

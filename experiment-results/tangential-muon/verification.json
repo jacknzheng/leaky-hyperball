@@ -1,0 +1,32 @@
+{
+  "projected": {
+    "samples": 132,
+    "matrix_records": 9504,
+    "validation_points": 39,
+    "max_angle_error": 9.313225746154785e-09,
+    "max_log_radius_error": 2.674943446056042e-07,
+    "max_angle_proportionality_error": 2.0034171854810268e-07,
+    "max_spectral": 1.4804280996322632,
+    "median_weight_change": -0.00107829322458175,
+    "weight_change_range": [
+      -0.03874257846902274,
+      0.05721837549606468
+    ],
+    "final_loss": 3.290135145187378
+  },
+  "constrained": {
+    "samples": 132,
+    "matrix_records": 9504,
+    "validation_points": 39,
+    "max_angle_error": 9.313225746154785e-09,
+    "max_log_radius_error": 2.5163838540858377e-07,
+    "max_angle_proportionality_error": 1.8717878524920906e-07,
+    "max_spectral": 0.9999998807907104,
+    "median_weight_change": -0.0006656803666054145,
+    "weight_change_range": [
+      -0.03629100189919299,
+      0.05788579394677096
+    ],
+    "final_loss": 3.2970292568206787
+  }
+}

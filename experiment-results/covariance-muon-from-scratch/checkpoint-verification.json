@@ -1,0 +1,31 @@
+{
+  "initialization_matches_baseline": true,
+  "complete": true,
+  "step": 3250,
+  "mode": "covariance_normalized_from_scratch",
+  "files": {
+    "common.pt": 1037127489,
+    "rank0.pt": 155726086,
+    "rank1.pt": 155726086,
+    "rank2.pt": 155726086,
+    "rank3.pt": 155726086,
+    "rank4.pt": 226504966,
+    "rank5.pt": 226504966,
+    "rank6.pt": 226504966,
+    "rank7.pt": 226504966
+  },
+  "total_bytes": 2566051697,
+  "rank_state_counts": [
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9
+  ],
+  "source_hash": "33406e46c3a52d6a2ea5ce9f4edf6400731eb995f59d3a86ac23845778c782d0",
+  "checkpoint": "/workspace/covariance-from-start/checkpoints/step-3250",
+  "verified": "READY, all nine loadable state files, model/AdamW, 72 matrix states, RNG, shapes and source digest"
+}

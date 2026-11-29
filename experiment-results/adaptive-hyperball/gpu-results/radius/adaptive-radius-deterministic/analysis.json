@@ -1,0 +1,73 @@
+{
+  "arm": "radius",
+  "steps": 3325,
+  "seed": 0,
+  "training_tokens": 1743257600,
+  "matrix_rows": 239400,
+  "all_finite": true,
+  "initial_validation_loss": 10.992459297180176,
+  "final_validation_loss": 3.2799737453460693,
+  "best_validation_loss": 3.2799737453460693,
+  "final_100_mean_training_loss": 3.3002347230911253,
+  "maximum_positive_training_loss_jump": 0.4126591682434082,
+  "maximum_absolute_training_loss_jump": 1.7348098754882812,
+  "maximum_radius_relative_error": 2.384185791015625e-07,
+  "minimum_normalization_denominator": 0.9986627697944641,
+  "maximum_angle_radians": 0.018000969663262367,
+  "controller_counts": {
+    "radius_active_rows": 239400,
+    "radius_clipped_rows": 1,
+    "radius_bound_rows": 0
+  },
+  "final_matrix_statistics": {
+    "step": 3325,
+    "radius": {
+      "mean": 33.11281151241727,
+      "min": 23.212806701660156,
+      "max": 64.46253967285156
+    },
+    "radius_ratio": {
+      "mean": 1.0266870218846533,
+      "min": 0.8374062180519104,
+      "max": 1.434453010559082
+    },
+    "lr": {
+      "mean": 5.413533926912351e-06,
+      "min": 5.413533926912351e-06,
+      "max": 5.413533926912351e-06
+    },
+    "angle_radians": {
+      "mean": 5.413619659419864e-06,
+      "min": 5.4126489885675255e-06,
+      "max": 5.414108727563871e-06
+    },
+    "weight_update_cos": {
+      "mean": -0.007217300898951685,
+      "min": -0.02266129106283188,
+      "max": 0.008187632076442242
+    },
+    "weight_gradient_cos": {
+      "mean": -0.0003291090250614717,
+      "min": -0.0047376519069075584,
+      "max": 0.005914356559514999
+    },
+    "lag_one_alignment": {
+      "mean": 0.011884428048183003,
+      "min": 0.001296495902352035,
+      "max": 0.019710855558514595
+    },
+    "hypergrad_log_lr": {
+      "mean": -6.454446598179607e-08,
+      "min": -2.7038791472477897e-07,
+      "max": -2.6696445054597007e-09
+    },
+    "hypergrad_log_radius": {
+      "mean": -0.00036796596684022614,
+      "min": -0.0031662476249039173,
+      "max": 0.0013201702386140823
+    }
+  },
+  "pilot_elapsed_seconds": 70.46836458399999,
+  "full_elapsed_seconds": 931.576011353,
+  "initial_weights_sha256": "07cdfce23e39a70789da6964bf4a471f08a0144cd1ed6015243b88eb9ccdeed3"
+}

@@ -1,0 +1,1 @@
+{"arm": "muon", "refresh_every": null, "sample_fraction": null, "sample_seed": null, "ema_per_refresh": null, "batch_tokens": 524288, "world": 4, "horizon": 3125, "seed": 0}

@@ -1,0 +1,14 @@
+{
+  "step": 1250,
+  "start": 975,
+  "val_loss": 3.738886594772339,
+  "baseline": 3.59924,
+  "gap": 0.13964659477233887,
+  "stop_reason": "validation_gap_gt_0.004",
+  "training_seconds": 95.85473720299991,
+  "wall_seconds": 124.53571650800001,
+  "checkpoint": "/scratch/checkpoints/jackzheng/covariance-muon-normalized-20261127/pilot/step-1250",
+  "checkpoint_complete": true,
+  "ok": true,
+  "source_hash": "1a95f809a7092032c7dd5e6842f6af39b7e43155163f34d475593b75545de492"
+}

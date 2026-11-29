@@ -1,0 +1,30 @@
+{
+  "completed_production_runs": 18,
+  "matched_lr_seed_groups": 6,
+  "seeds": [
+    0,
+    1
+  ],
+  "peak_lrs": [
+    0.0225,
+    0.025,
+    0.0275
+  ],
+  "methods": [
+    "baseline",
+    "scheduled",
+    "radial"
+  ],
+  "updates_per_run": 3250,
+  "tokens_per_run": 1703936000,
+  "total_nominal_training_tokens": 30670848000,
+  "source_sha256": "4114f6bff01334cc8c7f5233ea477be08fe401547bc4681a57938ef1eddee169",
+  "cpu_algebra_checks": 73,
+  "gpu_smoke_exact_restart": true,
+  "recovery_overlapping_snapshots_exact": 13,
+  "production_trainer_gpu_hours_lower_bound": 26.905382594802223,
+  "smoke_trainer_gpu_hours": 0.16851483175111104,
+  "lease_window_gpu_hour_equivalents": 32.801263086530895,
+  "lease_windows_include_startup_waits_not_provider_billing": true,
+  "all_owned_leases_released": true
+}

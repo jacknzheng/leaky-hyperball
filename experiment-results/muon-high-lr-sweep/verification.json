@@ -1,0 +1,14 @@
+{
+  "completed": 6,
+  "seeds": [
+    1
+  ],
+  "peak_lrs": [
+    0.35,
+    0.4
+  ],
+  "steps_per_run": 3250,
+  "source_sha256": "4114f6bff01334cc8c7f5233ea477be08fe401547bc4681a57938ef1eddee169",
+  "trainer_gpu_hours": 8.910806307504444,
+  "all_owned_leases_released": true
+}

@@ -1,0 +1,6 @@
+{
+  "passed": true,
+  "verified": "All model, data-loader and optimizer definitions identical to normalized pilot after removing the measurement-only early return; original train and validation paths unchanged.",
+  "early_return": "Only while collect=True, after every covariance hook has run; output-head/loss not used by that pass.",
+  "source_hash": "88721f66e187372d67809757053a535ce50d7233a6014e75edf69f5c90fdcb1a"
+}

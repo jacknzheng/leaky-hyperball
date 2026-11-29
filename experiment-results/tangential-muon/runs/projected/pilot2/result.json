@@ -1,0 +1,10 @@
+{
+  "mode": "projected",
+  "seed": 0,
+  "peak_lr": 0.0275,
+  "step": 10,
+  "val_loss": 6.457290172576904,
+  "training_seconds": 58.59288364500003,
+  "segment_wall_seconds": 81.36393503300002,
+  "checkpoint": "/scratch/checkpoints/jackzheng/tangential-muon-20261127/projected/step-10"
+}

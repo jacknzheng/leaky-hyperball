@@ -1,0 +1,73 @@
+{
+  "arm": "lr",
+  "steps": 3325,
+  "seed": 0,
+  "training_tokens": 1743257600,
+  "matrix_rows": 239400,
+  "all_finite": true,
+  "initial_validation_loss": 10.992459297180176,
+  "final_validation_loss": 3.3785903453826904,
+  "best_validation_loss": 3.3785903453826904,
+  "final_100_mean_training_loss": 3.3974590945243834,
+  "maximum_positive_training_loss_jump": 0.4186415672302246,
+  "maximum_absolute_training_loss_jump": 1.7354917526245117,
+  "maximum_radius_relative_error": 1.1920928955078125e-07,
+  "minimum_normalization_denominator": 0.9986075758934021,
+  "maximum_angle_radians": 0.018128477036952972,
+  "controller_counts": {
+    "lr_active_rows": 239400,
+    "lr_clipped_rows": 1,
+    "lr_bound_rows": 0
+  },
+  "final_matrix_statistics": {
+    "step": 3325,
+    "radius": {
+      "mean": 32.33601421780057,
+      "min": 27.660442352294922,
+      "max": 55.471248626708984
+    },
+    "radius_ratio": {
+      "mean": 1.000000051326222,
+      "min": 0.9999998807907104,
+      "max": 1.0000001192092896
+    },
+    "lr": {
+      "mean": 0.007477432301837123,
+      "min": 0.0017179035348817706,
+      "max": 0.015550642274320126
+    },
+    "angle_radians": {
+      "mean": 0.0074257259790708,
+      "min": 0.0017169540515169501,
+      "max": 0.015356813557446003
+    },
+    "weight_update_cos": {
+      "mean": -0.08615947644122773,
+      "min": -0.14245593547821045,
+      "max": -0.030055835843086243
+    },
+    "weight_gradient_cos": {
+      "mean": -0.0001782957662928513,
+      "min": -0.01435330044478178,
+      "max": 0.009978694841265678
+    },
+    "lag_one_alignment": {
+      "mean": -0.027953886310569942,
+      "min": -0.04455428943037987,
+      "max": -0.011047023348510265
+    },
+    "hypergrad_log_lr": {
+      "mean": 9.515923670733173e-05,
+      "min": 1.7999671399593353e-05,
+      "max": 0.0002602392341941595
+    },
+    "hypergrad_log_radius": {
+      "mean": -0.0007880365851128267,
+      "min": -0.00893319770693779,
+      "max": 0.011037522926926613
+    }
+  },
+  "pilot_elapsed_seconds": 65.78295266700002,
+  "full_elapsed_seconds": 915.3846082169999,
+  "initial_weights_sha256": "07cdfce23e39a70789da6964bf4a471f08a0144cd1ed6015243b88eb9ccdeed3"
+}

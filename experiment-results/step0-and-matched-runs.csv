@@ -1,0 +1,13 @@
+series,arm,status,last_recorded_update,last_validation_update,last_validation_loss,log
+Step zero,weighted-25,completed,3125,3125,3.288686513900757,weighted-step0-refresh25/weighted25/validation.jsonl.gz
+Step zero,whitened-25,completed,3125,3125,3.2891716957092285,step0-pair/run/whitened-25/validation.jsonl.gz
+Step zero,whitened-15,completed,3125,3125,3.2907543182373047,step0-pair/run/whitened-15/validation.jsonl.gz
+Step zero,whitened-5,completed,3125,3125,3.2985541820526123,step0-pair/run/whitened-5/validation.jsonl.gz
+Step zero,muon,partial record,1500,1500,3.4960172176361084,step0-pair/run/muon/validation.jsonl.gz
+Matched step from 975,control-d1e6,stopped early,1180,1175,3.617586135864258,matched-step/results-control-d1e6/metrics.jsonl.gz
+Matched step from 975,control-half,stopped early,1181,1175,3.5479576587677,matched-step/results-control-half/metrics.jsonl.gz
+Matched step from 975,late2600,stopped early,2762,2750,3.3427250385284424,matched-step/results-late2600/metrics.jsonl.gz
+Matched step from 975,plain,stopped early,1050,1025,3.7136266231536865,matched-step/results-plain/metrics.jsonl.gz
+Matched step from 975,weighted,stopped early,1203,1200,3.7378029823303223,matched-step/results-weighted/metrics.jsonl.gz
+Matched step from 975,weighted-d1,stopped early,1250,1250,3.662621259689331,matched-step/results-weighted-d1/metrics.jsonl.gz
+Matched step from 975,weighted-half,stopped early,1975,1950,3.482201337814331,matched-step/results-weighted-half/metrics.jsonl.gz

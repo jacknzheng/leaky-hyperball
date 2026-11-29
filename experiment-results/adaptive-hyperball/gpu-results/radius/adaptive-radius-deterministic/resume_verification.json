@@ -1,0 +1,7 @@
+{
+  "bitwise_equal": true,
+  "weight_relative_l2_error": 0.0,
+  "weight_max_abs_error": 0.0,
+  "validation_loss_difference": 0.0,
+  "passed": true
+}

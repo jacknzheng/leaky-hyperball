@@ -1,0 +1,22 @@
+{
+  "mode": "scheduled",
+  "seed": 0,
+  "peak_lr": 0.0275,
+  "start": 0,
+  "step": 3250,
+  "val_loss": 3.274071216583252,
+  "training_seconds": 685.0131974420001,
+  "wall_seconds": 764.901833774,
+  "gpu_hours": 1.699781852831111,
+  "gpu_count": 8,
+  "tokens": 1703936000,
+  "checkpoint": "/scratch/checkpoints/jackzheng/muon-reference-20261126/s0-lr0.0275-scheduled/step-3250",
+  "trainer_sha256": "4114f6bff01334cc8c7f5233ea477be08fe401547bc4681a57938ef1eddee169",
+  "lease": "79103b5a-2575-437b-9225-c0fe6d4359e0",
+  "artifact": "/persist/data/runs/79103b5a-2575-437b-9225-c0fe6d4359e0/s0-lr0.0275-scheduled",
+  "ok": true,
+  "replayed_measurements_exact": 13,
+  "resumed_at": 2000,
+  "interrupted_lease": "0d8cb91a-6b3d-4013-8ac8-03d1457c9230",
+  "compute_note": "Includes interrupted segment through its last logged validation; lease accounting includes all lost/replayed work."
+}

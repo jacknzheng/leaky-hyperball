@@ -1,0 +1,13 @@
+{
+  "passed": 5,
+  "checks": [
+    "collector, inverse, finite-angle calibration, raw gradient preservation, frozen lambda 3x5",
+    "collector, inverse, finite-angle calibration, raw gradient preservation, frozen lambda 5x3",
+    "collector, inverse, finite-angle calibration, raw gradient preservation, frozen lambda 4x4",
+    "known finite rotations and zero-angle radial movement",
+    "rank-deficient covariance remains finite under explicit damping"
+  ],
+  "torch": "2.11.0",
+  "device": "CPU",
+  "limitations": "Algebra and single-rank optimizer only; GPU/distributed execution remains to be checked"
+}

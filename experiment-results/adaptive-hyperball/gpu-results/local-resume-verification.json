@@ -1,0 +1,6 @@
+{
+  "test": "checkpoint step 6 -> step 12 vs uninterrupted 12 steps",
+  "same_final_weights": true,
+  "unit_tests_passed": 14,
+  "two_process_replay": "4 -> 8 steps matches uninterrupted training bitwise"
+}

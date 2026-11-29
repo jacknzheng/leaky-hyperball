@@ -1,0 +1,119 @@
+{
+  "environment": {
+    "python": "3.12.10 (main, Apr  9 2025, 03:49:38) [Clang 20.1.0 ]",
+    "python_executable": "LOCAL_HOME/ML/ml-interviews/.venv/bin/python",
+    "torch": "2.13.0",
+    "torch_git": "cf30153c4c131c8164ee7798e5022d810682e2cb",
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "cuda_available": false
+  },
+  "unit_tests_passed": 14,
+  "distributed_optimizer_check": "2 ranks, all 3 arms, 4 steps each; bitwise serial agreement; state reload and synchronized NaN rejection passed",
+  "model_distributed_check": "24-step both arm: identical data, initialization, all final parameters and validation losses on 1 and 2 CPU ranks",
+  "baseline_rerun": false,
+  "gpu_training_run": false,
+  "paid_compute_used": false,
+  "all_runs_same_initial_weights_and_data": true,
+  "smoke_results": {
+    "smoke_radius": {
+      "status": "completed",
+      "arm": "radius",
+      "steps": 24,
+      "final_validation_loss": 4.283032417297363,
+      "elapsed_seconds": 3.670564583968371,
+      "evidence": "synthetic CPU smoke only",
+      "matrix_rows": 144,
+      "final_radius_ratio_range": [
+        1.0000616312026978,
+        1.0391316413879395
+      ],
+      "final_lr_range": [
+        0.000750000006519258,
+        0.000750000006519258
+      ],
+      "angle_range_radians": [
+        0.0007423538481816649,
+        0.017999501898884773
+      ],
+      "max_radius_relative_error": 1.1920928955078125e-06,
+      "all_finite": true,
+      "active_lr_clips": 0,
+      "active_radius_clips": 0.0
+    },
+    "smoke_lr": {
+      "status": "completed",
+      "arm": "lr",
+      "steps": 24,
+      "final_validation_loss": 4.304958343505859,
+      "elapsed_seconds": 3.6706478749983944,
+      "evidence": "synthetic CPU smoke only",
+      "matrix_rows": 144,
+      "final_radius_ratio_range": [
+        0.9999999403953552,
+        1.0000001192092896
+      ],
+      "final_lr_range": [
+        0.01756298542022705,
+        0.018009373918175697
+      ],
+      "angle_range_radians": [
+        0.017281590029597282,
+        0.01805928349494934
+      ],
+      "max_radius_relative_error": 1.1920928955078125e-06,
+      "all_finite": true,
+      "active_lr_clips": 0.0,
+      "active_radius_clips": 0
+    },
+    "smoke_both": {
+      "status": "completed",
+      "arm": "both",
+      "steps": 24,
+      "final_validation_loss": 4.297263145446777,
+      "elapsed_seconds": 3.693612041999586,
+      "evidence": "synthetic CPU smoke only",
+      "matrix_rows": 144,
+      "final_radius_ratio_range": [
+        0.9997987151145935,
+        1.0387717485427856
+      ],
+      "final_lr_range": [
+        0.017552310600876808,
+        0.018006961792707443
+      ],
+      "angle_range_radians": [
+        0.017279310151934624,
+        0.01805347204208374
+      ],
+      "max_radius_relative_error": 2.1457672119140625e-06,
+      "all_finite": true,
+      "active_lr_clips": 0.0,
+      "active_radius_clips": 0.0
+    },
+    "smoke_both_2rank": {
+      "status": "completed",
+      "arm": "both",
+      "steps": 24,
+      "final_validation_loss": 4.297263145446777,
+      "elapsed_seconds": 2.0429088749806397,
+      "evidence": "synthetic CPU smoke only",
+      "matrix_rows": 144,
+      "final_radius_ratio_range": [
+        0.9997987151145935,
+        1.0387717485427856
+      ],
+      "final_lr_range": [
+        0.017552310600876808,
+        0.018006961792707443
+      ],
+      "angle_range_radians": [
+        0.017279310151934624,
+        0.01805347204208374
+      ],
+      "max_radius_relative_error": 2.1457672119140625e-06,
+      "all_finite": true,
+      "active_lr_clips": 0.0,
+      "active_radius_clips": 0.0
+    }
+  }
+}

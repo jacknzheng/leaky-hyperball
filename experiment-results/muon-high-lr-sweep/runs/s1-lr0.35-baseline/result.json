@@ -1,0 +1,18 @@
+{
+  "mode": "baseline",
+  "seed": 1,
+  "peak_lr": 0.35,
+  "start": 0,
+  "step": 3250,
+  "val_loss": 3.457970380783081,
+  "training_seconds": 608.8398731170001,
+  "wall_seconds": 668.51424401,
+  "gpu_hours": 1.485587208911111,
+  "gpu_count": 8,
+  "tokens": 1703936000,
+  "checkpoint": "/scratch/checkpoints/jackzheng/muon-reference-20261126/s1-lr0.35-baseline/step-3250",
+  "trainer_sha256": "4114f6bff01334cc8c7f5233ea477be08fe401547bc4681a57938ef1eddee169",
+  "lease": "d5babf4b-474c-4e63-bb2b-16d764026212",
+  "artifact": "/persist/data/runs/d5babf4b-474c-4e63-bb2b-16d764026212/s1-lr0.35-baseline",
+  "ok": true
+}

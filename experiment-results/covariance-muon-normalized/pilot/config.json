@@ -1,0 +1,187 @@
+{
+  "config": {
+    "seed": 0,
+    "peak_lr": 0.0275,
+    "batch": 524288,
+    "world": 8,
+    "files": [
+      [
+        "fineweb_train_000001.bin",
+        200001024
+      ],
+      [
+        "fineweb_train_000002.bin",
+        200001024
+      ],
+      [
+        "fineweb_train_000003.bin",
+        200001024
+      ],
+      [
+        "fineweb_train_000004.bin",
+        200001024
+      ],
+      [
+        "fineweb_train_000005.bin",
+        200001024
+      ],
+      [
+        "fineweb_train_000006.bin",
+        200001024
+      ],
+      [
+        "fineweb_train_000007.bin",
+        200001024
+      ],
+      [
+        "fineweb_train_000008.bin",
+        200001024
+      ],
+      [
+        "fineweb_train_000009.bin",
+        200001024
+      ],
+      [
+        "fineweb_train_000010.bin",
+        200001024
+      ],
+      [
+        "fineweb_train_000011.bin",
+        200001024
+      ],
+      [
+        "fineweb_train_000012.bin",
+        200001024
+      ],
+      [
+        "fineweb_train_000013.bin",
+        200001024
+      ],
+      [
+        "fineweb_train_000014.bin",
+        200001024
+      ],
+      [
+        "fineweb_train_000015.bin",
+        200001024
+      ],
+      [
+        "fineweb_train_000016.bin",
+        200001024
+      ],
+      [
+        "fineweb_train_000017.bin",
+        200001024
+      ],
+      [
+        "fineweb_train_000018.bin",
+        200001024
+      ],
+      [
+        "fineweb_train_000019.bin",
+        200001024
+      ]
+    ],
+    "trainer_sha256": "1a95f809a7092032c7dd5e6842f6af39b7e43155163f34d475593b75545de492",
+    "damping": 0.01,
+    "cov_ema": 0.95,
+    "refresh_every": 25,
+    "floor_relative": 1e-06,
+    "floor_absolute": 1e-12,
+    "switch": 975,
+    "normalization": "polar_frobenius_before_outer_inverse_root"
+  },
+  "parent": "/tmp/covariance-checkpoint",
+  "source_parent": {
+    "seed": 0,
+    "peak_lr": 0.0275,
+    "switch": 975,
+    "batch": 524288,
+    "world": 8,
+    "files": [
+      [
+        "fineweb_train_000001.bin",
+        200001024
+      ],
+      [
+        "fineweb_train_000002.bin",
+        200001024
+      ],
+      [
+        "fineweb_train_000003.bin",
+        200001024
+      ],
+      [
+        "fineweb_train_000004.bin",
+        200001024
+      ],
+      [
+        "fineweb_train_000005.bin",
+        200001024
+      ],
+      [
+        "fineweb_train_000006.bin",
+        200001024
+      ],
+      [
+        "fineweb_train_000007.bin",
+        200001024
+      ],
+      [
+        "fineweb_train_000008.bin",
+        200001024
+      ],
+      [
+        "fineweb_train_000009.bin",
+        200001024
+      ],
+      [
+        "fineweb_train_000010.bin",
+        200001024
+      ],
+      [
+        "fineweb_train_000011.bin",
+        200001024
+      ],
+      [
+        "fineweb_train_000012.bin",
+        200001024
+      ],
+      [
+        "fineweb_train_000013.bin",
+        200001024
+      ],
+      [
+        "fineweb_train_000014.bin",
+        200001024
+      ],
+      [
+        "fineweb_train_000015.bin",
+        200001024
+      ],
+      [
+        "fineweb_train_000016.bin",
+        200001024
+      ],
+      [
+        "fineweb_train_000017.bin",
+        200001024
+      ],
+      [
+        "fineweb_train_000018.bin",
+        200001024
+      ],
+      [
+        "fineweb_train_000019.bin",
+        200001024
+      ]
+    ],
+    "trainer_sha256": "a6715cd56fbdd8619f8f5f68d4a402f4ff85ce2d42214fc917adc7e9fa81febd"
+  },
+  "runtime": {
+    "torch": "2.11.0+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "python": "3.10.12 (main, Aug 31 2026, 10:18:17) [GCC 11.4.0]"
+  }
+}

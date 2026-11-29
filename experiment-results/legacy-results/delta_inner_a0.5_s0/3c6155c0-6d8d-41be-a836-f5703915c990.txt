@@ -1,0 +1,1349 @@
+"""
+train_delta.py
+
+modded-nanogpt's train_gpt_simple.py (track 3, tuned Muon + aux AdamW baseline) with a DELTA-RULE
+MOMENTUM BUFFER swapped in for Muon's momentum from step DELTA_START onwards. Before that step the
+run is plain Muon, unchanged. Weight decay and the aux AdamW are untouched throughout.
+
+Phi is the buffer, G the gradient of one weight matrix (rows = outputs, columns = inputs), and
+Sigma = Xhat^T Xhat / N the tally of which directions that layer's inputs point in this step
+(Xhat = the inputs with every row scaled to length 1, so Sigma's eigenvalues sum to 1).
+
+MODE=outer (Muon applied last):
+    Phi  = mu*Phi + (1-mu)*G - ALPHA * Phi @ Sigma
+    step = msign(nesterov blend of G and Phi)            ALPHA=0 is exactly plain Muon
+MODE=inner (Muon applied to each gradient as it goes in):
+    O    = msign(G)
+    Phi  = mu*Phi + (1-mu)*O - ALPHA * Phi @ Sigma
+    step = (nesterov blend of O and Phi), rescaled to the size a Muon step has
+    At step DELTA_START the Muon momentum M is converted once: Phi = msign(M).
+
+Every 25 steps, per kind of matrix (see STAT_NAMES / SNAP_NAMES): weight norm, update norm, cosine
+between consecutive updates, and how far the update moves the layer's outputs.
+
+Env vars: MODE, ALPHA, DELTA_START, DATA_DIR, LOG_DIR, SEED, RUN_NAME.
+
+This file descends from the [NanoGPT speedrun](https://github.com/KellerJordan/modded-nanogpt).
+It was prepared as a simplified version of the speedrun for use in neural net optimization research.
+"""
+
+import os
+import sys
+with open(sys.argv[0]) as f:
+    code = f.read() # read the code of this file ASAP, for logging
+import uuid
+import time
+from pathlib import Path
+
+import torch
+from torch import Tensor, nn
+from torch.optim import AdamW
+import torch.nn.functional as F
+import torch.distributed as dist
+
+
+########################################
+#              Dataloader              #
+########################################
+
+def _load_data_shard(file: Path):
+    header = torch.from_file(str(file), False, 256, dtype=torch.int32) # header is 256 int32
+    assert header[0] == 20240520, "magic number mismatch in the data .bin file"
+    assert header[1] == 1, "unsupported version"
+    num_tokens = int(header[2]) # number of tokens (claimed)
+    with file.open("rb", buffering=0) as f:
+        tokens = torch.empty(num_tokens, dtype=torch.uint16, pin_memory=True)
+        f.seek(256 * 4)
+        nbytes = f.readinto(tokens.numpy()) # avoid bytes->array copy
+        assert nbytes == 2 * num_tokens, "number of tokens read does not match header"
+    return tokens
+
+def distributed_data_generator(filename_pattern: str, batch_size: int, seq_len=1024):
+    files = sorted(Path(os.environ.get("DATA_DIR", "data/fineweb10B")).glob(filename_pattern))
+    assert batch_size % dist.get_world_size() == 0
+    local_batch_size = batch_size // dist.get_world_size()
+    file_iter = iter(files)
+    tokens, pos = _load_data_shard(next(file_iter)), 0
+    while True:
+        if pos + batch_size + 1 >= len(tokens):
+            tokens, pos = _load_data_shard(next(file_iter)), 0
+        buf = tokens[pos + dist.get_rank() * local_batch_size:][:local_batch_size + 1]
+        inputs = buf[:-1].to(device="cuda", dtype=torch.int32, non_blocking=True)
+        targets = buf[1:].to(device="cuda", dtype=torch.int64, non_blocking=True)
+        pos += batch_size
+        yield inputs.view(-1, seq_len), targets.view(-1, seq_len)
+
+
+# Called from the forward pass on the steps that need it. Adds this microbatch's input tally to the
+# layer's buffers: sigma uses length-1 rows (for the delta rule), sigma_raw the inputs as they are
+# (for measuring how far the outputs move).
+want_sigma = want_raw = False
+
+def tally(x, sigma, sigma_raw):
+    with torch.no_grad():
+        x = x.detach().flatten(0, -2).float()
+        if want_raw:
+            sigma_raw.add_(x.T @ x, alpha=1 / x.size(0))
+        if want_sigma:
+            x = x / x.norm(dim=-1, keepdim=True).clamp_min(1e-12)
+            sigma.add_(x.T @ x, alpha=1 / x.size(0))
+
+
+########################################
+#             Architecture             #
+########################################
+
+class RMSNorm(nn.Module):
+    def __init__(self, dim):
+        super().__init__()
+        self.gains = nn.Parameter(torch.ones(dim))
+
+    def forward(self, x):
+        return F.rms_norm(x, (x.size(-1),), weight=self.gains.type_as(x))
+
+class Linear(nn.Linear):
+    def __init__(self, in_features, out_features):
+        super().__init__(in_features, out_features, bias=True)
+
+    def forward(self, x):
+        return F.linear(x, self.weight.type_as(x), self.bias.type_as(x))
+
+class Rotary(nn.Module):
+    def __init__(self, dim: int):
+        super().__init__()
+        # half-truncate RoPE (w/ base freq tuning)
+        angular_freq = (1 / 1024) ** torch.linspace(0, 1, steps=dim//4, dtype=torch.float32)
+        self.register_buffer("angular_freq", torch.cat([angular_freq, angular_freq.new_zeros(dim//4)]))
+
+    def forward(self, x_BTHD: Tensor):
+        pos = torch.arange(x_BTHD.size(1), dtype=torch.float32, device=x_BTHD.device)
+        theta = torch.outer(pos, self.angular_freq)[None, :, None, :]
+        cos, sin = theta.cos(), theta.sin()
+        x1, x2 = x_BTHD.to(dtype=torch.float32).chunk(2, dim=-1)
+        y1 = x1 * cos + x2 * sin
+        y2 = x1 * (-sin) + x2 * cos
+        return torch.cat((y1, y2), 3).type_as(x_BTHD)
+
+class CausalSelfAttention(nn.Module):
+    def __init__(self, dim: int, head_dim=128):
+        super().__init__()
+        self.num_heads = dim // head_dim
+        self.head_dim = head_dim
+        hdim = self.num_heads * self.head_dim
+        self.q = Linear(dim, hdim)
+        self.k = Linear(dim, hdim)
+        self.v = Linear(dim, hdim)
+        self.proj = Linear(hdim, dim)
+        self.rotary = Rotary(head_dim)
+        for name, d in (("qkv", dim), ("proj", hdim)):  # q, k and v read the same input, so they share
+            self.register_buffer(f"{name}_sigma", torch.zeros(d, d), persistent=False)
+            self.register_buffer(f"{name}_sigma_raw", torch.zeros(d, d), persistent=False)
+
+    def forward(self, x: Tensor):
+        B, T = x.size(0), x.size(1)
+        if want_sigma or want_raw:
+            tally(x, self.qkv_sigma, self.qkv_sigma_raw)
+        q = self.q(x).view(B, T, self.num_heads, self.head_dim)
+        k = self.k(x).view(B, T, self.num_heads, self.head_dim)
+        v = self.v(x).view(B, T, self.num_heads, self.head_dim)
+        q, k = F.rms_norm(q, (q.size(-1),)), F.rms_norm(k, (k.size(-1),))
+        q, k = self.rotary(q), self.rotary(k)
+        y = F.scaled_dot_product_attention(q.transpose(1, 2), k.transpose(1, 2),
+                                           v.transpose(1, 2), scale=0.12, is_causal=True).transpose(1, 2)
+        y = y.contiguous().view(B, T, self.num_heads * self.head_dim)
+        if want_sigma or want_raw:
+            tally(y, self.proj_sigma, self.proj_sigma_raw)
+        y = self.proj(y)
+        return y
+
+class MLP(nn.Module):
+    def __init__(self, dim: int):
+        super().__init__()
+        hdim = 4 * dim
+        self.fc = Linear(dim, hdim)
+        self.proj = Linear(hdim, dim)
+        for name, d in (("fc", dim), ("proj", hdim)):
+            self.register_buffer(f"{name}_sigma", torch.zeros(d, d), persistent=False)
+            self.register_buffer(f"{name}_sigma_raw", torch.zeros(d, d), persistent=False)
+
+    def forward(self, x: Tensor):
+        if want_sigma or want_raw:
+            tally(x, self.fc_sigma, self.fc_sigma_raw)
+        x = self.fc(x)
+        x = x.relu().square()
+        if want_sigma or want_raw:
+            tally(x, self.proj_sigma, self.proj_sigma_raw)
+        x = self.proj(x)
+        return x
+
+class Block(nn.Module):
+    def __init__(self, dim: int):
+        super().__init__()
+        self.attn = CausalSelfAttention(dim)
+        self.mlp = MLP(dim)
+        self.norm1 = RMSNorm(dim)
+        self.norm2 = RMSNorm(dim)
+
+    def forward(self, x: Tensor):
+        x = x + self.attn(self.norm1(x))
+        x = x + self.mlp(self.norm2(x))
+        return x
+
+class GPT(nn.Module):
+    def __init__(self, vocab_size: int, num_layers: int, model_dim: int):
+        super().__init__()
+        self.embed = nn.Embedding(vocab_size, model_dim).bfloat16()
+        self.blocks = nn.ModuleList([Block(model_dim) for _ in range(num_layers)])
+        self.proj = Linear(model_dim, vocab_size)
+        self.norm1 = RMSNorm(model_dim)
+        self.norm2 = RMSNorm(model_dim)
+
+    def forward(self, inputs: Tensor, targets: Tensor):
+        x = self.norm1(self.embed(inputs))
+        for block in self.blocks:
+            x = block(x)
+        logits = self.proj(self.norm2(x)).float()
+        logits = 15 * logits * (logits.square() + 15**2).rsqrt()
+        return F.cross_entropy(logits.view(targets.numel(), -1), targets.view(-1), reduction="sum")
+
+########################################
+#              Optimizer               #
+########################################
+
+def zeropower_via_newtonschulz5(G: Tensor) -> Tensor:
+    assert G.ndim >= 2
+    X = G.bfloat16()
+    if G.size(-2) > G.size(-1):
+        X = X.mT
+
+    # Ensure spectral norm is at most 1
+    X = X / (X.norm(dim=(-2, -1), keepdim=True) + 1e-7)
+    # Perform the NS iterations, not optimizing for wallclock speed
+    a, b, c = 2, -1.5, 0.5
+    for _ in range(12):
+        A = X @ X.mT
+        B = b * A + c * A @ A
+        X = a * X + B @ X
+
+    if G.size(-2) > G.size(-1):
+        X = X.mT
+    return X
+
+@torch.compile
+def muon_update(grad, momentum, mu=0.95, nesterov=True):
+    momentum.lerp_(grad, 1 - mu)
+    update = grad.lerp_(momentum, mu) if nesterov else momentum
+    update = zeropower_via_newtonschulz5(update)
+    update *= max(1, grad.size(-2) / grad.size(-1))**0.5
+    return update
+
+mode = os.environ.get("MODE", "outer")
+alpha = float(os.environ.get("ALPHA", "0.5"))
+delta_start = int(os.environ.get("DELTA_START", "800"))
+assert mode in ("outer", "inner")
+
+@torch.compile
+def delta_update(grad, buf, sigma, mu, alpha, inner):
+    new = zeropower_via_newtonschulz5(grad).float() if inner else grad
+    corr = buf @ sigma  # what the buffer already says about the inputs seen this step
+    buf.mul_(mu).add_(new, alpha=1 - mu).sub_(corr, alpha=alpha)
+    update = new.lerp(buf, mu)  # the same nesterov blend muon_update uses
+    if inner:
+        update = update * (grad.size(-2)**0.5 / update.norm())  # a Muon step has Frobenius norm sqrt(rows)
+    else:
+        update = zeropower_via_newtonschulz5(update)
+        update = update * max(1, grad.size(-2) / grad.size(-1))**0.5
+    return update
+
+# Per-matrix measurements.
+# Averaged over each 25-step window:
+#   w_norm  Frobenius norm of the weight
+#   u_norm  Frobenius norm of the step taken (lr * update, weight decay not included)
+#   u_cos   cosine between this step's update and the previous step's
+# Taken on the last step of each window (needs the raw input tally):
+#   dy      root-mean-square (over tokens) L2 distance the step moves the layer's outputs, inputs held fixed
+#   y_norm  root-mean-square (over tokens) L2 norm of the layer's outputs, bias not included
+STAT_NAMES = ["w_norm", "u_norm", "u_cos"]
+SNAP_NAMES = ["dy", "y_norm"]
+
+class Muon(torch.optim.Optimizer):
+    def __init__(self, params, lr=0.02, weight_decay=0, mu=0.95):
+        assert isinstance(params, list) and len(params) >= 1 and isinstance(params[0], torch.nn.Parameter)
+        params = sorted(params, key=lambda x: x.size(), reverse=True)
+        defaults = dict(lr=lr, weight_decay=weight_decay, mu=mu)
+        super().__init__(params, defaults)
+        # one row per matrix (same order as the sorted params); each matrix is measured on one rank
+        self.stats = torch.zeros(len(params), len(STAT_NAMES), device=params[0].device)
+        self.snap = torch.zeros(len(params), len(SNAP_NAMES), device=params[0].device)
+
+    @torch.no_grad()
+    def step(self):
+        world_size = dist.get_world_size()
+        rank = dist.get_rank()
+        for group in self.param_groups:
+            params = group["params"]
+            params_pad = params + [torch.empty_like(params[-1])] * (world_size - len(params) % world_size)
+            for base_i in range(0, len(params), world_size):
+                if base_i + rank < len(params):
+                    p = params[base_i + rank]
+                    state = self.state[p]
+                    if len(state) == 0:
+                        state["momentum"] = torch.zeros_like(p)
+                        state["prev"] = torch.zeros_like(p)  # last step's update, for u_cos
+                    if group["switch"] and mode == "inner":
+                        state["momentum"].copy_(zeropower_via_newtonschulz5(state["momentum"]))
+                    if group["delta_on"]:
+                        update = delta_update(p.grad, state["momentum"], p.sigma, group["mu"], alpha, mode == "inner")
+                    else:
+                        update = muon_update(p.grad, state["momentum"], mu=group["mu"])
+                    update = update.float()
+                    p.mul_(1 - group["lr"] * group["weight_decay"])
+                    p.add_(update, alpha=-group["lr"])
+
+                    u_cos = F.cosine_similarity(update.flatten(), state["prev"].flatten(), dim=0)
+                    state["prev"].copy_(update)
+                    self.stats[base_i + rank] += torch.stack([p.norm(), group["lr"] * update.norm(), u_cos])
+                    if group["measure"]:  # ||X dW^T||^2 / N = trace(dW sigma_raw dW^T)
+                        dy = group["lr"] * ((update @ p.sigma_raw) * update).sum().clamp_min(0).sqrt()
+                        self.snap[base_i + rank] = torch.stack([dy, ((p @ p.sigma_raw) * p).sum().clamp_min(0).sqrt()])
+                dist.all_gather(params_pad[base_i:base_i + world_size], params_pad[base_i + rank])
+
+
+########################################
+#                Setup                 #
+########################################
+
+# torchrun sets these env variables
+device = torch.device("cuda", int(os.environ["LOCAL_RANK"]))
+torch.cuda.set_device(device)
+dist.init_process_group(backend="nccl", device_id=device)
+dist.barrier()
+# this code can be run equivalently with 1, 2, 4, or 8 gpus.
+assert 8 % dist.get_world_size() == 0
+
+# logging setup
+log_dir = os.environ.get("LOG_DIR", "logs")
+if dist.get_rank() == 0:
+    import wandb
+    os.makedirs(log_dir, exist_ok=True)
+    run_id = uuid.uuid4()
+    logfile = f"{log_dir}/{run_id}.txt"
+    print(logfile)
+    wandb.init(project="delta-momentum", name=os.environ.get("RUN_NAME", "delta"), dir=log_dir)
+def print0(s, console=False, log=True):
+    if dist.get_rank() == 0:
+        if console:
+            print(s)
+        if log:
+            with open(logfile, "a") as f:
+                print(s, file=f)
+
+# we begin by logging this file itself
+print0(code)
+print0("="*100)
+print0(f"Running PyTorch {torch.version.__version__} compiled for CUDA {torch.version.cuda}"
+       + f" on {torch.cuda.get_device_name(device)} with world_size {dist.get_world_size()}")
+print0("="*100)
+
+val_tokens = 20 * 524288
+batch_size = 8 * 64 * 1024
+mbs = 64
+val_inputs, val_targets = next(distributed_data_generator("fineweb_val_*.bin", val_tokens))
+
+model = GPT(vocab_size=50304, num_layers=12, model_dim=768).cuda()
+for name, p in model.blocks.named_parameters():
+    if p.ndim == 2:
+        p.kind = name.split(".", 1)[1].removesuffix(".weight")  # "0.attn.q.weight" -> "attn.q"
+# hang each layer's input tallies off its weight so the optimizer can reach them
+sigmas = []  # (sigma, sigma_raw), one pair per distinct layer input
+for block in model.blocks:
+    a, m = block.attn, block.mlp
+    for mods, sigma, sigma_raw in (((a.q, a.k, a.v), a.qkv_sigma, a.qkv_sigma_raw), ((a.proj,), a.proj_sigma, a.proj_sigma_raw),
+                                   ((m.fc,), m.fc_sigma, m.fc_sigma_raw), ((m.proj,), m.proj_sigma, m.proj_sigma_raw)):
+        sigmas.append((sigma, sigma_raw))
+        for mod in mods:
+            mod.weight.sigma, mod.weight.sigma_raw = sigma, sigma_raw
+model.compile(dynamic=False)
+
+
+num_trials = int(sys.argv[-1]) if len(sys.argv) > 1 else 1
+
+for trial in range(num_trials):
+    seed = int(os.environ.get("SEED", "0")) + trial
+    torch.manual_seed(seed)
+    print0(f"seed:{seed} mode:{mode} alpha:{alpha} delta_start:{delta_start}", console=True)
+
+
+    ########################################
+    #       Init & Optim Hyperparams       #
+    ########################################
+
+    # we want to minimize this while still reaching 3.28 val loss
+    train_steps = 3250
+
+    # initialize model parameters
+    for name, p in model.named_parameters():
+        w = p.data
+        if name.endswith("weight"):
+            if "proj" in name:
+                w.zero_()
+            elif "embed" in name:
+                w.normal_()  # default torch init
+            else:
+                w.normal_(std=0.33**0.5 / w.size(-1)**0.5)  # default torch init
+        elif name.endswith("bias"):
+            w.zero_()
+        elif name.endswith("gains"):
+            w.normal_(mean=1, std=0)
+        else:
+            raise Exception(f"Uninitialized parameter: {name}")
+
+    # create the optimizer(s)
+    optimizer1 = AdamW([dict(params=[model.embed.weight], lr=0.7),
+                        dict(params=[model.proj.weight], lr=0.004),
+                        dict(params=[p for p in model.parameters() if p.ndim < 2], lr=0.015)],
+                       betas=(0.8, 0.95), eps=1e-10, weight_decay=0.001, fused=True)
+    optimizer2 = Muon([p for p in model.blocks.parameters() if p.ndim >= 2],
+                      lr=0.025, weight_decay=0.05)
+    optimizers = [optimizer1, optimizer2]
+    assert set(p for opt in optimizers for group in opt.param_groups
+               for p in group["params"]) == set(model.parameters())
+    for opt in optimizers:
+        for group in opt.param_groups:
+            group["initial_lr"] = group["lr"]
+
+    # learning rate schedule: stable then decay
+    def set_hparams(step, cooldown_frac=0.7):
+        progress = step / train_steps
+        assert 0 <= progress < 1
+        if progress < 1 - cooldown_frac:
+            eta = 1.0
+        else:
+            eta = (1 - progress) / cooldown_frac
+        for opt in optimizers:
+            for group in opt.param_groups:
+                group["lr"] = group["initial_lr"] * eta
+
+
+    ########################################
+    #        Training and Validation       #
+    ########################################
+
+    muon_params = optimizer2.param_groups[0]["params"]
+    kinds = sorted(set(p.kind for p in muon_params))
+    history = []  # one [num_matrices, len(STAT_NAMES + SNAP_NAMES)] tensor per 25 steps
+    train_loader = distributed_data_generator("fineweb_train_*.bin", batch_size)
+    for p in model.parameters():
+        dist.broadcast(p.detach(), 0)
+    # start the clock
+    training_time = 0
+    last_val_step = 0
+    dist.barrier()
+    t0 = time.perf_counter()
+    for step in range(train_steps + 1):
+
+        # --------------- VALIDATION SECTION -----------------
+        val_step_freq = 125 if step / train_steps < 0.9 else 25
+        if step == train_steps or step % val_step_freq == 0:
+            # stop the clock
+            dist.barrier()
+            time_since_last_val = time.perf_counter() - t0
+            step_avg = time_since_last_val / (step - last_val_step) if step > 0 else float("nan")
+            last_val_step = step
+            training_time += time_since_last_val
+            model.eval()
+            val_loss = 0
+            with torch.no_grad():
+                assert len(val_inputs) % mbs == 0
+                for i in range(len(val_inputs) // mbs):
+                    val_loss += model(val_inputs[i*mbs:(i+1)*mbs], val_targets[i*mbs:(i+1)*mbs])
+            dist.all_reduce(val_loss, op=dist.ReduceOp.SUM)
+            val_loss /= val_tokens
+            print0(f"step:{step}/{train_steps} val_loss:{val_loss:.5f} train_time:{training_time:.3f}s"
+                   + f" step_avg:{1000*step_avg:.2f}ms", console=True)
+            if dist.get_rank() == 0:
+                wandb.log(dict(objective=val_loss.item(), val_loss=val_loss.item()), step=step)
+                if history:
+                    torch.save(dict(stats=torch.stack(history), kinds=[p.kind for p in muon_params],
+                                    names=STAT_NAMES + SNAP_NAMES), f"{log_dir}/{run_id}_meas.pt")
+            model.train()
+            # start the clock again
+            dist.barrier()
+            t0 = time.perf_counter()
+
+        if step == train_steps:
+            break
+
+        # --------------- TRAINING SECTION -----------------
+        inputs, targets = next(train_loader)
+        delta_on = step >= delta_start
+        want_sigma = delta_on and alpha > 0  # the delta rule needs the input tally on every step
+        want_raw = (step + 1) % 25 == 0      # the dy measurement needs the raw one, once per window
+        for sigma, sigma_raw in sigmas:
+            if want_sigma:
+                sigma.zero_()
+            if want_raw:
+                sigma_raw.zero_()
+        # accumulate across microbatches in case we are running with fewer than 8 gpus
+        assert len(inputs) % mbs == 0
+        for i in range(len(inputs) // mbs):
+            model(inputs[i*mbs:(i+1)*mbs], targets[i*mbs:(i+1)*mbs]).backward()
+        for name, p in model.named_parameters():
+            assert p.grad is not None, name
+            dist.all_reduce(p.grad, op=dist.ReduceOp.SUM)
+        for sigma, sigma_raw in sigmas:  # average the tallies over microbatches and over ranks
+            for s_, used in ((sigma, want_sigma), (sigma_raw, want_raw)):
+                if used:
+                    s_.div_(len(inputs) // mbs)
+                    dist.all_reduce(s_, op=dist.ReduceOp.AVG)
+        if want_sigma:  # rows have length 1, so the tally's diagonal must sum to 1; fails if the tally did not run
+            assert abs(sigmas[0][0].trace().item() - 1) < 1e-3
+        want_sigma = want_raw = False  # off again before the next validation pass
+        set_hparams(step)
+        for group in optimizer2.param_groups:
+            group["delta_on"], group["switch"], group["measure"] = delta_on, step == delta_start, (step + 1) % 25 == 0
+        for opt in optimizers:
+            opt.step()
+        model.zero_grad(set_to_none=True)
+        # every 25 steps: report the measurements, averaged over the 12 layers
+        if (step + 1) % 25 == 0:
+            dist.all_reduce(optimizer2.stats, op=dist.ReduceOp.SUM)  # each matrix is measured on one rank
+            dist.all_reduce(optimizer2.snap, op=dist.ReduceOp.SUM)
+            window = torch.cat([optimizer2.stats / 25, optimizer2.snap], dim=1)
+            history.append(window.cpu())
+            for kind in kinds:
+                rows = window[[i for i, p in enumerate(muon_params) if p.kind == kind]]
+                means = dict(zip(STAT_NAMES + SNAP_NAMES, rows.mean(0).tolist()))
+                print0(f"step:{step+1} meas {kind} " + " ".join(f"{k}:{v:.3e}" for k, v in means.items()), console=True)
+                if dist.get_rank() == 0:
+                    wandb.log({f"{kind}/{k}": v for k, v in means.items()}, step=step + 1)
+            optimizer2.stats.zero_()
+            optimizer2.snap.zero_()
+        approx_training_time = training_time + (time.perf_counter() - t0)
+        print0(f"step:{step+1}/{train_steps} train_time:{approx_training_time:.3f}s"
+               + f" step_avg:{1000*approx_training_time/(step + 1):.2f}ms", console=True, log=False)
+
+dist.destroy_process_group()
+
+====================================================================================================
+Running PyTorch 2.11.0+cu128 compiled for CUDA 12.8 on NVIDIA H100 80GB HBM3 with world_size 8
+====================================================================================================
+seed:0 mode:inner alpha:0.5 delta_start:800
+step:0/3250 val_loss:10.82584 train_time:0.002s step_avg:nanms
+step:25 meas attn.k w_norm:1.594e+01 u_norm:5.133e-01 u_cos:4.262e-01 dy:6.817e-01 y_norm:1.721e+01
+step:25 meas attn.proj w_norm:3.249e+00 u_norm:4.254e-01 u_cos:5.805e-01 dy:2.915e-01 y_norm:4.616e+00
+step:25 meas attn.q w_norm:1.628e+01 u_norm:5.188e-01 u_cos:4.683e-01 dy:6.820e-01 y_norm:1.726e+01
+step:25 meas attn.v w_norm:1.604e+01 u_norm:3.844e-01 u_cos:4.485e-01 dy:6.714e-01 y_norm:1.767e+01
+step:25 meas mlp.fc w_norm:3.342e+01 u_norm:1.243e+00 u_cos:5.613e-01 dy:1.355e+00 y_norm:3.353e+01
+step:25 meas mlp.proj w_norm:5.951e+00 u_norm:6.329e-01 u_cos:7.163e-01 dy:7.831e-01 y_norm:1.217e+01
+step:50 meas attn.k w_norm:1.734e+01 u_norm:6.472e-01 u_cos:5.795e-01 dy:6.815e-01 y_norm:2.057e+01
+step:50 meas attn.proj w_norm:1.132e+01 u_norm:5.982e-01 u_cos:7.444e-01 dy:4.165e-01 y_norm:1.252e+01
+step:50 meas attn.q w_norm:1.773e+01 u_norm:6.401e-01 u_cos:6.446e-01 dy:6.814e-01 y_norm:2.028e+01
+step:50 meas attn.v w_norm:1.817e+01 u_norm:5.715e-01 u_cos:6.815e-01 dy:6.778e-01 y_norm:2.321e+01
+step:50 meas mlp.fc w_norm:3.969e+01 u_norm:1.386e+00 u_cos:6.282e-01 dy:1.241e+00 y_norm:3.647e+01
+step:50 meas mlp.proj w_norm:1.740e+01 u_norm:6.928e-01 u_cos:7.713e-01 dy:7.801e-01 y_norm:2.188e+01
+step:75 meas attn.k w_norm:2.040e+01 u_norm:6.717e-01 u_cos:5.828e-01 dy:6.811e-01 y_norm:2.545e+01
+step:75 meas attn.proj w_norm:1.919e+01 u_norm:6.512e-01 u_cos:7.222e-01 dy:4.997e-01 y_norm:2.110e+01
+step:75 meas attn.q w_norm:2.048e+01 u_norm:6.703e-01 u_cos:6.349e-01 dy:6.812e-01 y_norm:2.526e+01
+step:75 meas attn.v w_norm:2.263e+01 u_norm:6.308e-01 u_cos:6.929e-01 dy:6.780e-01 y_norm:2.878e+01
+step:75 meas mlp.fc w_norm:4.833e+01 u_norm:1.385e+00 u_cos:6.329e-01 dy:1.175e+00 y_norm:4.253e+01
+step:75 meas mlp.proj w_norm:2.593e+01 u_norm:6.927e-01 u_cos:7.283e-01 dy:9.017e-01 y_norm:3.335e+01
+step:100 meas attn.k w_norm:2.406e+01 u_norm:6.799e-01 u_cos:5.912e-01 dy:6.807e-01 y_norm:2.989e+01
+step:100 meas attn.proj w_norm:2.573e+01 u_norm:6.689e-01 u_cos:6.918e-01 dy:5.644e-01 y_norm:2.932e+01
+step:100 meas attn.q w_norm:2.392e+01 u_norm:6.796e-01 u_cos:6.334e-01 dy:6.808e-01 y_norm:2.992e+01
+step:100 meas attn.v w_norm:2.758e+01 u_norm:6.556e-01 u_cos:6.789e-01 dy:6.774e-01 y_norm:3.350e+01
+step:100 meas mlp.fc w_norm:5.675e+01 u_norm:1.385e+00 u_cos:6.410e-01 dy:1.128e+00 y_norm:4.871e+01
+step:100 meas mlp.proj w_norm:3.203e+01 u_norm:6.926e-01 u_cos:7.044e-01 dy:1.020e+00 y_norm:4.457e+01
+step:125 meas attn.k w_norm:2.737e+01 u_norm:6.833e-01 u_cos:5.932e-01 dy:6.795e-01 y_norm:3.345e+01
+step:125 meas attn.proj w_norm:3.100e+01 u_norm:6.764e-01 u_cos:6.677e-01 dy:5.972e-01 y_norm:3.556e+01
+step:125 meas attn.q w_norm:2.716e+01 u_norm:6.834e-01 u_cos:6.347e-01 dy:6.796e-01 y_norm:3.371e+01
+step:125 meas attn.v w_norm:3.221e+01 u_norm:6.654e-01 u_cos:6.631e-01 dy:6.769e-01 y_norm:3.737e+01
+step:125 meas mlp.fc w_norm:6.442e+01 u_norm:1.386e+00 u_cos:6.405e-01 dy:1.087e+00 y_norm:5.396e+01
+step:125 meas mlp.proj w_norm:3.659e+01 u_norm:6.927e-01 u_cos:6.911e-01 dy:1.100e+00 y_norm:5.397e+01
+step:125/3250 val_loss:4.58440 train_time:27.801s step_avg:222.40ms
+step:150 meas attn.k w_norm:3.021e+01 u_norm:6.845e-01 u_cos:5.915e-01 dy:6.773e-01 y_norm:3.648e+01
+step:150 meas attn.proj w_norm:3.519e+01 u_norm:6.785e-01 u_cos:6.503e-01 dy:6.261e-01 y_norm:4.117e+01
+step:150 meas attn.q w_norm:3.008e+01 u_norm:6.847e-01 u_cos:6.301e-01 dy:6.773e-01 y_norm:3.708e+01
+step:150 meas attn.v w_norm:3.622e+01 u_norm:6.682e-01 u_cos:6.497e-01 dy:6.743e-01 y_norm:3.992e+01
+step:150 meas mlp.fc w_norm:7.110e+01 u_norm:1.386e+00 u_cos:6.339e-01 dy:1.060e+00 y_norm:5.940e+01
+step:150 meas mlp.proj w_norm:4.016e+01 u_norm:6.929e-01 u_cos:6.802e-01 dy:1.121e+00 y_norm:6.013e+01
+step:175 meas attn.k w_norm:3.279e+01 u_norm:6.853e-01 u_cos:5.913e-01 dy:6.749e-01 y_norm:3.924e+01
+step:175 meas attn.proj w_norm:3.859e+01 u_norm:6.806e-01 u_cos:6.401e-01 dy:6.584e-01 y_norm:4.710e+01
+step:175 meas attn.q w_norm:3.278e+01 u_norm:6.855e-01 u_cos:6.281e-01 dy:6.750e-01 y_norm:4.003e+01
+step:175 meas attn.v w_norm:3.968e+01 u_norm:6.702e-01 u_cos:6.417e-01 dy:6.720e-01 y_norm:4.237e+01
+step:175 meas mlp.fc w_norm:7.704e+01 u_norm:1.386e+00 u_cos:6.351e-01 dy:1.039e+00 y_norm:6.376e+01
+step:175 meas mlp.proj w_norm:4.314e+01 u_norm:6.929e-01 u_cos:6.776e-01 dy:1.185e+00 y_norm:6.845e+01
+step:200 meas attn.k w_norm:3.512e+01 u_norm:6.860e-01 u_cos:5.909e-01 dy:6.730e-01 y_norm:4.184e+01
+step:200 meas attn.proj w_norm:4.147e+01 u_norm:6.820e-01 u_cos:6.315e-01 dy:6.827e-01 y_norm:5.237e+01
+step:200 meas attn.q w_norm:3.520e+01 u_norm:6.860e-01 u_cos:6.232e-01 dy:6.730e-01 y_norm:4.282e+01
+step:200 meas attn.v w_norm:4.269e+01 u_norm:6.728e-01 u_cos:6.331e-01 dy:6.704e-01 y_norm:4.464e+01
+step:200 meas mlp.fc w_norm:8.236e+01 u_norm:1.386e+00 u_cos:6.457e-01 dy:1.022e+00 y_norm:6.743e+01
+step:200 meas mlp.proj w_norm:4.572e+01 u_norm:6.927e-01 u_cos:6.774e-01 dy:1.281e+00 y_norm:7.872e+01
+step:225 meas attn.k w_norm:3.717e+01 u_norm:6.864e-01 u_cos:5.896e-01 dy:6.708e-01 y_norm:4.414e+01
+step:225 meas attn.proj w_norm:4.389e+01 u_norm:6.832e-01 u_cos:6.238e-01 dy:7.072e-01 y_norm:5.724e+01
+step:225 meas attn.q w_norm:3.733e+01 u_norm:6.864e-01 u_cos:6.203e-01 dy:6.709e-01 y_norm:4.493e+01
+step:225 meas attn.v w_norm:4.529e+01 u_norm:6.743e-01 u_cos:6.241e-01 dy:6.677e-01 y_norm:4.616e+01
+step:225 meas mlp.fc w_norm:8.711e+01 u_norm:1.385e+00 u_cos:6.490e-01 dy:1.007e+00 y_norm:7.112e+01
+step:225 meas mlp.proj w_norm:4.797e+01 u_norm:6.927e-01 u_cos:6.766e-01 dy:1.320e+00 y_norm:8.490e+01
+step:250 meas attn.k w_norm:3.899e+01 u_norm:6.867e-01 u_cos:5.869e-01 dy:6.698e-01 y_norm:4.614e+01
+step:250 meas attn.proj w_norm:4.597e+01 u_norm:6.837e-01 u_cos:6.153e-01 dy:7.219e-01 y_norm:6.106e+01
+step:250 meas attn.q w_norm:3.920e+01 u_norm:6.865e-01 u_cos:6.158e-01 dy:6.698e-01 y_norm:4.697e+01
+step:250 meas attn.v w_norm:4.755e+01 u_norm:6.753e-01 u_cos:6.141e-01 dy:6.672e-01 y_norm:4.791e+01
+step:250 meas mlp.fc w_norm:9.135e+01 u_norm:1.385e+00 u_cos:6.504e-01 dy:9.929e-01 y_norm:7.375e+01
+step:250 meas mlp.proj w_norm:4.994e+01 u_norm:6.927e-01 u_cos:6.743e-01 dy:1.374e+00 y_norm:9.211e+01
+step:250/3250 val_loss:4.10352 train_time:48.272s step_avg:163.77ms
+step:275 meas attn.k w_norm:4.061e+01 u_norm:6.869e-01 u_cos:5.890e-01 dy:6.684e-01 y_norm:4.802e+01
+step:275 meas attn.proj w_norm:4.774e+01 u_norm:6.841e-01 u_cos:6.150e-01 dy:7.367e-01 y_norm:6.492e+01
+step:275 meas attn.q w_norm:4.087e+01 u_norm:6.867e-01 u_cos:6.163e-01 dy:6.685e-01 y_norm:4.844e+01
+step:275 meas attn.v w_norm:4.948e+01 u_norm:6.753e-01 u_cos:6.143e-01 dy:6.653e-01 y_norm:4.899e+01
+step:275 meas mlp.fc w_norm:9.511e+01 u_norm:1.385e+00 u_cos:6.533e-01 dy:9.824e-01 y_norm:7.694e+01
+step:275 meas mlp.proj w_norm:5.170e+01 u_norm:6.927e-01 u_cos:6.761e-01 dy:1.370e+00 y_norm:9.523e+01
+step:300 meas attn.k w_norm:4.208e+01 u_norm:6.871e-01 u_cos:5.946e-01 dy:6.687e-01 y_norm:4.986e+01
+step:300 meas attn.proj w_norm:4.932e+01 u_norm:6.847e-01 u_cos:6.156e-01 dy:7.467e-01 y_norm:6.774e+01
+step:300 meas attn.q w_norm:4.237e+01 u_norm:6.868e-01 u_cos:6.201e-01 dy:6.687e-01 y_norm:5.034e+01
+step:300 meas attn.v w_norm:5.122e+01 u_norm:6.770e-01 u_cos:6.140e-01 dy:6.659e-01 y_norm:5.025e+01
+step:300 meas mlp.fc w_norm:9.855e+01 u_norm:1.385e+00 u_cos:6.642e-01 dy:9.715e-01 y_norm:7.940e+01
+step:300 meas mlp.proj w_norm:5.329e+01 u_norm:6.927e-01 u_cos:6.819e-01 dy:1.389e+00 y_norm:9.938e+01
+step:325 meas attn.k w_norm:4.345e+01 u_norm:6.873e-01 u_cos:5.921e-01 dy:6.664e-01 y_norm:5.132e+01
+step:325 meas attn.proj w_norm:5.074e+01 u_norm:6.848e-01 u_cos:6.106e-01 dy:7.628e-01 y_norm:7.164e+01
+step:325 meas attn.q w_norm:4.376e+01 u_norm:6.870e-01 u_cos:6.166e-01 dy:6.664e-01 y_norm:5.191e+01
+step:325 meas attn.v w_norm:5.278e+01 u_norm:6.773e-01 u_cos:6.074e-01 dy:6.639e-01 y_norm:5.142e+01
+step:325 meas mlp.fc w_norm:1.017e+02 u_norm:1.385e+00 u_cos:6.622e-01 dy:9.584e-01 y_norm:8.039e+01
+step:325 meas mlp.proj w_norm:5.477e+01 u_norm:6.927e-01 u_cos:6.784e-01 dy:1.465e+00 y_norm:1.091e+02
+step:350 meas attn.k w_norm:4.469e+01 u_norm:6.873e-01 u_cos:5.950e-01 dy:6.669e-01 y_norm:5.289e+01
+step:350 meas attn.proj w_norm:5.198e+01 u_norm:6.850e-01 u_cos:6.113e-01 dy:7.699e-01 y_norm:7.388e+01
+step:350 meas attn.q w_norm:4.501e+01 u_norm:6.869e-01 u_cos:6.185e-01 dy:6.668e-01 y_norm:5.282e+01
+step:350 meas attn.v w_norm:5.416e+01 u_norm:6.770e-01 u_cos:6.090e-01 dy:6.638e-01 y_norm:5.222e+01
+step:350 meas mlp.fc w_norm:1.046e+02 u_norm:1.385e+00 u_cos:6.650e-01 dy:9.520e-01 y_norm:8.312e+01
+step:350 meas mlp.proj w_norm:5.609e+01 u_norm:6.927e-01 u_cos:6.819e-01 dy:1.417e+00 y_norm:1.063e+02
+step:375 meas attn.k w_norm:4.582e+01 u_norm:6.873e-01 u_cos:5.974e-01 dy:6.665e-01 y_norm:5.407e+01
+step:375 meas attn.proj w_norm:5.310e+01 u_norm:6.851e-01 u_cos:6.135e-01 dy:7.808e-01 y_norm:7.664e+01
+step:375 meas attn.q w_norm:4.615e+01 u_norm:6.871e-01 u_cos:6.200e-01 dy:6.666e-01 y_norm:5.424e+01
+step:375 meas attn.v w_norm:5.540e+01 u_norm:6.781e-01 u_cos:6.111e-01 dy:6.641e-01 y_norm:5.326e+01
+step:375 meas mlp.fc w_norm:1.072e+02 u_norm:1.385e+00 u_cos:6.723e-01 dy:9.422e-01 y_norm:8.444e+01
+step:375 meas mlp.proj w_norm:5.729e+01 u_norm:6.927e-01 u_cos:6.852e-01 dy:1.466e+00 y_norm:1.129e+02
+step:375/3250 val_loss:3.93123 train_time:68.641s step_avg:162.96ms
+step:400 meas attn.k w_norm:4.689e+01 u_norm:6.875e-01 u_cos:5.982e-01 dy:6.650e-01 y_norm:5.501e+01
+step:400 meas attn.proj w_norm:5.415e+01 u_norm:6.853e-01 u_cos:6.109e-01 dy:7.933e-01 y_norm:7.969e+01
+step:400 meas attn.q w_norm:4.722e+01 u_norm:6.870e-01 u_cos:6.196e-01 dy:6.648e-01 y_norm:5.525e+01
+step:400 meas attn.v w_norm:5.657e+01 u_norm:6.779e-01 u_cos:6.085e-01 dy:6.620e-01 y_norm:5.367e+01
+step:400 meas mlp.fc w_norm:1.097e+02 u_norm:1.385e+00 u_cos:6.725e-01 dy:9.333e-01 y_norm:8.616e+01
+step:400 meas mlp.proj w_norm:5.843e+01 u_norm:6.927e-01 u_cos:6.851e-01 dy:1.475e+00 y_norm:1.162e+02
+step:425 meas attn.k w_norm:4.788e+01 u_norm:6.875e-01 u_cos:5.974e-01 dy:6.647e-01 y_norm:5.644e+01
+step:425 meas attn.proj w_norm:5.510e+01 u_norm:6.855e-01 u_cos:6.111e-01 dy:8.018e-01 y_norm:8.200e+01
+step:425 meas attn.q w_norm:4.821e+01 u_norm:6.873e-01 u_cos:6.193e-01 dy:6.647e-01 y_norm:5.650e+01
+step:425 meas attn.v w_norm:5.764e+01 u_norm:6.783e-01 u_cos:6.087e-01 dy:6.622e-01 y_norm:5.469e+01
+step:425 meas mlp.fc w_norm:1.121e+02 u_norm:1.385e+00 u_cos:6.707e-01 dy:9.261e-01 y_norm:8.701e+01
+step:425 meas mlp.proj w_norm:5.949e+01 u_norm:6.927e-01 u_cos:6.839e-01 dy:1.507e+00 y_norm:1.208e+02
+step:450 meas attn.k w_norm:4.881e+01 u_norm:6.876e-01 u_cos:5.957e-01 dy:6.644e-01 y_norm:5.744e+01
+step:450 meas attn.proj w_norm:5.598e+01 u_norm:6.856e-01 u_cos:6.065e-01 dy:8.096e-01 y_norm:8.402e+01
+step:450 meas attn.q w_norm:4.912e+01 u_norm:6.872e-01 u_cos:6.167e-01 dy:6.643e-01 y_norm:5.744e+01
+step:450 meas attn.v w_norm:5.864e+01 u_norm:6.784e-01 u_cos:6.033e-01 dy:6.621e-01 y_norm:5.535e+01
+step:450 meas mlp.fc w_norm:1.142e+02 u_norm:1.385e+00 u_cos:6.718e-01 dy:9.193e-01 y_norm:8.828e+01
+step:450 meas mlp.proj w_norm:6.047e+01 u_norm:6.928e-01 u_cos:6.828e-01 dy:1.512e+00 y_norm:1.227e+02
+step:475 meas attn.k w_norm:4.963e+01 u_norm:6.875e-01 u_cos:5.974e-01 dy:6.646e-01 y_norm:5.844e+01
+step:475 meas attn.proj w_norm:5.676e+01 u_norm:6.858e-01 u_cos:6.070e-01 dy:8.162e-01 y_norm:8.598e+01
+step:475 meas attn.q w_norm:4.994e+01 u_norm:6.871e-01 u_cos:6.182e-01 dy:6.645e-01 y_norm:5.838e+01
+step:475 meas attn.v w_norm:5.952e+01 u_norm:6.786e-01 u_cos:6.037e-01 dy:6.621e-01 y_norm:5.590e+01
+step:475 meas mlp.fc w_norm:1.162e+02 u_norm:1.385e+00 u_cos:6.737e-01 dy:9.121e-01 y_norm:8.926e+01
+step:475 meas mlp.proj w_norm:6.135e+01 u_norm:6.928e-01 u_cos:6.851e-01 dy:1.525e+00 y_norm:1.261e+02
+step:500 meas attn.k w_norm:5.040e+01 u_norm:6.877e-01 u_cos:5.981e-01 dy:6.643e-01 y_norm:5.925e+01
+step:500 meas attn.proj w_norm:5.747e+01 u_norm:6.857e-01 u_cos:6.072e-01 dy:8.161e-01 y_norm:8.709e+01
+step:500 meas attn.q w_norm:5.070e+01 u_norm:6.872e-01 u_cos:6.184e-01 dy:6.643e-01 y_norm:5.927e+01
+step:500 meas attn.v w_norm:6.033e+01 u_norm:6.787e-01 u_cos:6.038e-01 dy:6.621e-01 y_norm:5.688e+01
+step:500 meas mlp.fc w_norm:1.180e+02 u_norm:1.385e+00 u_cos:6.751e-01 dy:9.036e-01 y_norm:8.925e+01
+step:500 meas mlp.proj w_norm:6.217e+01 u_norm:6.928e-01 u_cos:6.857e-01 dy:1.585e+00 y_norm:1.327e+02
+step:500/3250 val_loss:3.82890 train_time:89.089s step_avg:163.58ms
+step:525 meas attn.k w_norm:5.111e+01 u_norm:6.879e-01 u_cos:6.003e-01 dy:6.647e-01 y_norm:6.009e+01
+step:525 meas attn.proj w_norm:5.811e+01 u_norm:6.861e-01 u_cos:6.080e-01 dy:8.235e-01 y_norm:8.881e+01
+step:525 meas attn.q w_norm:5.141e+01 u_norm:6.876e-01 u_cos:6.196e-01 dy:6.646e-01 y_norm:5.996e+01
+step:525 meas attn.v w_norm:6.107e+01 u_norm:6.793e-01 u_cos:6.038e-01 dy:6.621e-01 y_norm:5.717e+01
+step:525 meas mlp.fc w_norm:1.196e+02 u_norm:1.385e+00 u_cos:6.793e-01 dy:8.996e-01 y_norm:9.080e+01
+step:525 meas mlp.proj w_norm:6.294e+01 u_norm:6.928e-01 u_cos:6.877e-01 dy:1.552e+00 y_norm:1.306e+02
+step:550 meas attn.k w_norm:5.177e+01 u_norm:6.877e-01 u_cos:5.990e-01 dy:6.652e-01 y_norm:6.098e+01
+step:550 meas attn.proj w_norm:5.870e+01 u_norm:6.859e-01 u_cos:6.085e-01 dy:8.264e-01 y_norm:8.983e+01
+step:550 meas attn.q w_norm:5.206e+01 u_norm:6.873e-01 u_cos:6.184e-01 dy:6.652e-01 y_norm:6.095e+01
+step:550 meas attn.v w_norm:6.175e+01 u_norm:6.791e-01 u_cos:6.049e-01 dy:6.631e-01 y_norm:5.792e+01
+step:550 meas mlp.fc w_norm:1.212e+02 u_norm:1.385e+00 u_cos:6.792e-01 dy:8.933e-01 y_norm:9.107e+01
+step:550 meas mlp.proj w_norm:6.364e+01 u_norm:6.928e-01 u_cos:6.879e-01 dy:1.593e+00 y_norm:1.357e+02
+step:575 meas attn.k w_norm:5.240e+01 u_norm:6.878e-01 u_cos:6.023e-01 dy:6.648e-01 y_norm:6.177e+01
+step:575 meas attn.proj w_norm:5.924e+01 u_norm:6.863e-01 u_cos:6.108e-01 dy:8.301e-01 y_norm:9.133e+01
+step:575 meas attn.q w_norm:5.267e+01 u_norm:6.874e-01 u_cos:6.212e-01 dy:6.648e-01 y_norm:6.160e+01
+step:575 meas attn.v w_norm:6.237e+01 u_norm:6.796e-01 u_cos:6.071e-01 dy:6.627e-01 y_norm:5.831e+01
+step:575 meas mlp.fc w_norm:1.227e+02 u_norm:1.385e+00 u_cos:6.832e-01 dy:8.876e-01 y_norm:9.163e+01
+step:575 meas mlp.proj w_norm:6.430e+01 u_norm:6.929e-01 u_cos:6.913e-01 dy:1.605e+00 y_norm:1.384e+02
+step:600 meas attn.k w_norm:5.300e+01 u_norm:6.878e-01 u_cos:5.985e-01 dy:6.648e-01 y_norm:6.218e+01
+step:600 meas attn.proj w_norm:5.976e+01 u_norm:6.860e-01 u_cos:6.053e-01 dy:8.426e-01 y_norm:9.366e+01
+step:600 meas attn.q w_norm:5.326e+01 u_norm:6.875e-01 u_cos:6.176e-01 dy:6.647e-01 y_norm:6.205e+01
+step:600 meas attn.v w_norm:6.297e+01 u_norm:6.792e-01 u_cos:6.015e-01 dy:6.621e-01 y_norm:5.854e+01
+step:600 meas mlp.fc w_norm:1.241e+02 u_norm:1.385e+00 u_cos:6.784e-01 dy:8.838e-01 y_norm:9.283e+01
+step:600 meas mlp.proj w_norm:6.493e+01 u_norm:6.928e-01 u_cos:6.871e-01 dy:1.574e+00 y_norm:1.360e+02
+step:625 meas attn.k w_norm:5.355e+01 u_norm:6.878e-01 u_cos:5.981e-01 dy:6.656e-01 y_norm:6.287e+01
+step:625 meas attn.proj w_norm:6.023e+01 u_norm:6.862e-01 u_cos:6.055e-01 dy:8.361e-01 y_norm:9.362e+01
+step:625 meas attn.q w_norm:5.380e+01 u_norm:6.875e-01 u_cos:6.172e-01 dy:6.654e-01 y_norm:6.243e+01
+step:625 meas attn.v w_norm:6.352e+01 u_norm:6.797e-01 u_cos:6.012e-01 dy:6.631e-01 y_norm:5.907e+01
+step:625 meas mlp.fc w_norm:1.254e+02 u_norm:1.385e+00 u_cos:6.799e-01 dy:8.801e-01 y_norm:9.351e+01
+step:625 meas mlp.proj w_norm:6.551e+01 u_norm:6.928e-01 u_cos:6.879e-01 dy:1.557e+00 y_norm:1.367e+02
+step:625/3250 val_loss:3.76810 train_time:109.595s step_avg:164.04ms
+step:650 meas attn.k w_norm:5.404e+01 u_norm:6.879e-01 u_cos:5.997e-01 dy:6.655e-01 y_norm:6.364e+01
+step:650 meas attn.proj w_norm:6.066e+01 u_norm:6.863e-01 u_cos:6.051e-01 dy:8.346e-01 y_norm:9.394e+01
+step:650 meas attn.q w_norm:5.429e+01 u_norm:6.876e-01 u_cos:6.180e-01 dy:6.654e-01 y_norm:6.340e+01
+step:650 meas attn.v w_norm:6.402e+01 u_norm:6.796e-01 u_cos:6.009e-01 dy:6.633e-01 y_norm:5.980e+01
+step:650 meas mlp.fc w_norm:1.265e+02 u_norm:1.385e+00 u_cos:6.795e-01 dy:8.748e-01 y_norm:9.308e+01
+step:650 meas mlp.proj w_norm:6.604e+01 u_norm:6.928e-01 u_cos:6.874e-01 dy:1.641e+00 y_norm:1.451e+02
+step:675 meas attn.k w_norm:5.451e+01 u_norm:6.878e-01 u_cos:6.005e-01 dy:6.663e-01 y_norm:6.403e+01
+step:675 meas attn.proj w_norm:6.105e+01 u_norm:6.864e-01 u_cos:6.076e-01 dy:8.389e-01 y_norm:9.502e+01
+step:675 meas attn.q w_norm:5.475e+01 u_norm:6.875e-01 u_cos:6.190e-01 dy:6.662e-01 y_norm:6.405e+01
+step:675 meas attn.v w_norm:6.447e+01 u_norm:6.797e-01 u_cos:6.037e-01 dy:6.640e-01 y_norm:6.030e+01
+step:675 meas mlp.fc w_norm:1.276e+02 u_norm:1.385e+00 u_cos:6.822e-01 dy:8.724e-01 y_norm:9.384e+01
+step:675 meas mlp.proj w_norm:6.653e+01 u_norm:6.928e-01 u_cos:6.901e-01 dy:1.655e+00 y_norm:1.474e+02
+step:700 meas attn.k w_norm:5.495e+01 u_norm:6.878e-01 u_cos:6.018e-01 dy:6.660e-01 y_norm:6.440e+01
+step:700 meas attn.proj w_norm:6.142e+01 u_norm:6.865e-01 u_cos:6.072e-01 dy:8.466e-01 y_norm:9.673e+01
+step:700 meas attn.q w_norm:5.517e+01 u_norm:6.875e-01 u_cos:6.198e-01 dy:6.659e-01 y_norm:6.425e+01
+step:700 meas attn.v w_norm:6.491e+01 u_norm:6.800e-01 u_cos:6.028e-01 dy:6.636e-01 y_norm:6.053e+01
+step:700 meas mlp.fc w_norm:1.287e+02 u_norm:1.385e+00 u_cos:6.847e-01 dy:8.673e-01 y_norm:9.423e+01
+step:700 meas mlp.proj w_norm:6.700e+01 u_norm:6.928e-01 u_cos:6.912e-01 dy:1.640e+00 y_norm:1.471e+02
+step:725 meas attn.k w_norm:5.536e+01 u_norm:6.879e-01 u_cos:6.049e-01 dy:6.665e-01 y_norm:6.516e+01
+step:725 meas attn.proj w_norm:6.174e+01 u_norm:6.863e-01 u_cos:6.100e-01 dy:8.513e-01 y_norm:9.767e+01
+step:725 meas attn.q w_norm:5.556e+01 u_norm:6.876e-01 u_cos:6.219e-01 dy:6.665e-01 y_norm:6.479e+01
+step:725 meas attn.v w_norm:6.529e+01 u_norm:6.802e-01 u_cos:6.062e-01 dy:6.643e-01 y_norm:6.093e+01
+step:725 meas mlp.fc w_norm:1.297e+02 u_norm:1.385e+00 u_cos:6.873e-01 dy:8.646e-01 y_norm:9.453e+01
+step:725 meas mlp.proj w_norm:6.743e+01 u_norm:6.928e-01 u_cos:6.931e-01 dy:1.673e+00 y_norm:1.498e+02
+step:750 meas attn.k w_norm:5.575e+01 u_norm:6.876e-01 u_cos:6.058e-01 dy:6.666e-01 y_norm:6.558e+01
+step:750 meas attn.proj w_norm:6.205e+01 u_norm:6.865e-01 u_cos:6.112e-01 dy:8.531e-01 y_norm:9.836e+01
+step:750 meas attn.q w_norm:5.594e+01 u_norm:6.873e-01 u_cos:6.229e-01 dy:6.665e-01 y_norm:6.551e+01
+step:750 meas attn.v w_norm:6.566e+01 u_norm:6.802e-01 u_cos:6.078e-01 dy:6.645e-01 y_norm:6.127e+01
+step:750 meas mlp.fc w_norm:1.306e+02 u_norm:1.385e+00 u_cos:6.891e-01 dy:8.592e-01 y_norm:9.449e+01
+step:750 meas mlp.proj w_norm:6.784e+01 u_norm:6.928e-01 u_cos:6.951e-01 dy:1.684e+00 y_norm:1.512e+02
+step:750/3250 val_loss:3.72095 train_time:129.906s step_avg:162.49ms
+step:775 meas attn.k w_norm:5.613e+01 u_norm:6.879e-01 u_cos:6.044e-01 dy:6.676e-01 y_norm:6.611e+01
+step:775 meas attn.proj w_norm:6.234e+01 u_norm:6.864e-01 u_cos:6.111e-01 dy:8.532e-01 y_norm:9.859e+01
+step:775 meas attn.q w_norm:5.631e+01 u_norm:6.876e-01 u_cos:6.209e-01 dy:6.676e-01 y_norm:6.621e+01
+step:775 meas attn.v w_norm:6.601e+01 u_norm:6.805e-01 u_cos:6.068e-01 dy:6.654e-01 y_norm:6.171e+01
+step:775 meas mlp.fc w_norm:1.315e+02 u_norm:1.385e+00 u_cos:6.896e-01 dy:8.562e-01 y_norm:9.478e+01
+step:775 meas mlp.proj w_norm:6.824e+01 u_norm:6.928e-01 u_cos:6.955e-01 dy:1.704e+00 y_norm:1.543e+02
+step:800 meas attn.k w_norm:5.649e+01 u_norm:6.879e-01 u_cos:6.055e-01 dy:6.678e-01 y_norm:6.650e+01
+step:800 meas attn.proj w_norm:6.261e+01 u_norm:6.864e-01 u_cos:6.098e-01 dy:8.572e-01 y_norm:9.981e+01
+step:800 meas attn.q w_norm:5.664e+01 u_norm:6.876e-01 u_cos:6.220e-01 dy:6.678e-01 y_norm:6.630e+01
+step:800 meas attn.v w_norm:6.634e+01 u_norm:6.800e-01 u_cos:6.056e-01 dy:6.656e-01 y_norm:6.189e+01
+step:800 meas mlp.fc w_norm:1.323e+02 u_norm:1.385e+00 u_cos:6.877e-01 dy:8.537e-01 y_norm:9.529e+01
+step:800 meas mlp.proj w_norm:6.861e+01 u_norm:6.928e-01 u_cos:6.943e-01 dy:1.696e+00 y_norm:1.548e+02
+step:825 meas attn.k w_norm:5.788e+01 u_norm:6.928e-01 u_cos:9.677e-01 dy:5.655e-01 y_norm:6.818e+01
+step:825 meas attn.proj w_norm:6.390e+01 u_norm:6.928e-01 u_cos:9.672e-01 dy:7.003e-01 y_norm:1.040e+02
+step:825 meas attn.q w_norm:5.799e+01 u_norm:6.928e-01 u_cos:9.681e-01 dy:5.682e-01 y_norm:6.782e+01
+step:825 meas attn.v w_norm:6.767e+01 u_norm:6.928e-01 u_cos:9.677e-01 dy:5.435e-01 y_norm:6.316e+01
+step:825 meas mlp.fc w_norm:1.351e+02 u_norm:1.386e+00 u_cos:9.684e-01 dy:6.763e-01 y_norm:9.716e+01
+step:825 meas mlp.proj w_norm:6.993e+01 u_norm:6.928e-01 u_cos:9.684e-01 dy:1.253e+00 y_norm:1.509e+02
+step:850 meas attn.k w_norm:6.189e+01 u_norm:6.928e-01 u_cos:8.647e-01 dy:5.694e-01 y_norm:7.032e+01
+step:850 meas attn.proj w_norm:6.776e+01 u_norm:6.928e-01 u_cos:8.638e-01 dy:7.479e-01 y_norm:1.102e+02
+step:850 meas attn.q w_norm:6.194e+01 u_norm:6.928e-01 u_cos:8.673e-01 dy:5.724e-01 y_norm:6.989e+01
+step:850 meas attn.v w_norm:7.156e+01 u_norm:6.928e-01 u_cos:8.661e-01 dy:5.538e-01 y_norm:6.457e+01
+step:850 meas mlp.fc w_norm:1.427e+02 u_norm:1.386e+00 u_cos:8.515e-01 dy:6.591e-01 y_norm:9.758e+01
+step:850 meas mlp.proj w_norm:7.357e+01 u_norm:6.928e-01 u_cos:8.566e-01 dy:1.339e+00 y_norm:1.579e+02
+step:875 meas attn.k w_norm:6.492e+01 u_norm:6.928e-01 u_cos:7.929e-01 dy:5.679e-01 y_norm:7.131e+01
+step:875 meas attn.proj w_norm:7.065e+01 u_norm:6.928e-01 u_cos:7.942e-01 dy:7.630e-01 y_norm:1.145e+02
+step:875 meas attn.q w_norm:6.490e+01 u_norm:6.928e-01 u_cos:7.974e-01 dy:5.725e-01 y_norm:7.115e+01
+step:875 meas attn.v w_norm:7.454e+01 u_norm:6.928e-01 u_cos:7.928e-01 dy:5.541e-01 y_norm:6.550e+01
+step:875 meas mlp.fc w_norm:1.481e+02 u_norm:1.386e+00 u_cos:7.710e-01 dy:6.459e-01 y_norm:9.520e+01
+step:875 meas mlp.proj w_norm:7.610e+01 u_norm:6.928e-01 u_cos:7.836e-01 dy:1.404e+00 y_norm:1.705e+02
+step:875/3250 val_loss:3.71063 train_time:184.161s step_avg:434.04ms
+step:900 meas attn.k w_norm:6.625e+01 u_norm:6.928e-01 u_cos:7.814e-01 dy:5.696e-01 y_norm:7.175e+01
+step:900 meas attn.proj w_norm:7.194e+01 u_norm:6.928e-01 u_cos:7.815e-01 dy:7.672e-01 y_norm:1.154e+02
+step:900 meas attn.q w_norm:6.616e+01 u_norm:6.928e-01 u_cos:7.866e-01 dy:5.726e-01 y_norm:7.167e+01
+step:900 meas attn.v w_norm:7.592e+01 u_norm:6.928e-01 u_cos:7.784e-01 dy:5.558e-01 y_norm:6.609e+01
+step:900 meas mlp.fc w_norm:1.503e+02 u_norm:1.386e+00 u_cos:7.553e-01 dy:6.421e-01 y_norm:9.416e+01
+step:900 meas mlp.proj w_norm:7.707e+01 u_norm:6.928e-01 u_cos:7.688e-01 dy:1.443e+00 y_norm:1.738e+02
+step:925 meas attn.k w_norm:6.692e+01 u_norm:6.928e-01 u_cos:7.792e-01 dy:5.687e-01 y_norm:7.175e+01
+step:925 meas attn.proj w_norm:7.264e+01 u_norm:6.928e-01 u_cos:7.780e-01 dy:7.681e-01 y_norm:1.153e+02
+step:925 meas attn.q w_norm:6.679e+01 u_norm:6.928e-01 u_cos:7.848e-01 dy:5.727e-01 y_norm:7.207e+01
+step:925 meas attn.v w_norm:7.669e+01 u_norm:6.928e-01 u_cos:7.743e-01 dy:5.572e-01 y_norm:6.664e+01
+step:925 meas mlp.fc w_norm:1.514e+02 u_norm:1.386e+00 u_cos:7.502e-01 dy:6.404e-01 y_norm:9.290e+01
+step:925 meas mlp.proj w_norm:7.749e+01 u_norm:6.928e-01 u_cos:7.644e-01 dy:1.488e+00 y_norm:1.804e+02
+step:950 meas attn.k w_norm:6.740e+01 u_norm:6.928e-01 u_cos:7.782e-01 dy:5.691e-01 y_norm:7.120e+01
+step:950 meas attn.proj w_norm:7.316e+01 u_norm:6.928e-01 u_cos:7.765e-01 dy:7.742e-01 y_norm:1.163e+02
+step:950 meas attn.q w_norm:6.721e+01 u_norm:6.928e-01 u_cos:7.839e-01 dy:5.725e-01 y_norm:7.132e+01
+step:950 meas attn.v w_norm:7.725e+01 u_norm:6.928e-01 u_cos:7.729e-01 dy:5.572e-01 y_norm:6.661e+01
+step:950 meas mlp.fc w_norm:1.522e+02 u_norm:1.386e+00 u_cos:7.474e-01 dy:6.378e-01 y_norm:9.258e+01
+step:950 meas mlp.proj w_norm:7.775e+01 u_norm:6.928e-01 u_cos:7.622e-01 dy:1.453e+00 y_norm:1.751e+02
+step:975 meas attn.k w_norm:6.778e+01 u_norm:6.928e-01 u_cos:7.773e-01 dy:5.696e-01 y_norm:7.107e+01
+step:975 meas attn.proj w_norm:7.362e+01 u_norm:6.928e-01 u_cos:7.753e-01 dy:7.734e-01 y_norm:1.168e+02
+step:975 meas attn.q w_norm:6.757e+01 u_norm:6.928e-01 u_cos:7.828e-01 dy:5.722e-01 y_norm:7.140e+01
+step:975 meas attn.v w_norm:7.776e+01 u_norm:6.928e-01 u_cos:7.716e-01 dy:5.560e-01 y_norm:6.677e+01
+step:975 meas mlp.fc w_norm:1.529e+02 u_norm:1.386e+00 u_cos:7.456e-01 dy:6.332e-01 y_norm:9.118e+01
+step:975 meas mlp.proj w_norm:7.796e+01 u_norm:6.928e-01 u_cos:7.610e-01 dy:1.482e+00 y_norm:1.807e+02
+step:1000 meas attn.k w_norm:6.812e+01 u_norm:6.892e-01 u_cos:7.761e-01 dy:5.619e-01 y_norm:7.097e+01
+step:1000 meas attn.proj w_norm:7.404e+01 u_norm:6.892e-01 u_cos:7.742e-01 dy:7.629e-01 y_norm:1.159e+02
+step:1000 meas attn.q w_norm:6.788e+01 u_norm:6.892e-01 u_cos:7.821e-01 dy:5.657e-01 y_norm:7.152e+01
+step:1000 meas attn.v w_norm:7.823e+01 u_norm:6.892e-01 u_cos:7.708e-01 dy:5.541e-01 y_norm:6.737e+01
+step:1000 meas mlp.fc w_norm:1.535e+02 u_norm:1.378e+00 u_cos:7.429e-01 dy:6.266e-01 y_norm:9.064e+01
+step:1000 meas mlp.proj w_norm:7.817e+01 u_norm:6.892e-01 u_cos:7.595e-01 dy:1.530e+00 y_norm:1.872e+02
+step:1000/3250 val_loss:3.65004 train_time:248.910s step_avg:517.99ms
+step:1025 meas attn.k w_norm:6.842e+01 u_norm:6.816e-01 u_cos:7.758e-01 dy:5.542e-01 y_norm:7.125e+01
+step:1025 meas attn.proj w_norm:7.445e+01 u_norm:6.816e-01 u_cos:7.741e-01 dy:7.637e-01 y_norm:1.164e+02
+step:1025 meas attn.q w_norm:6.815e+01 u_norm:6.816e-01 u_cos:7.820e-01 dy:5.600e-01 y_norm:7.198e+01
+step:1025 meas attn.v w_norm:7.869e+01 u_norm:6.816e-01 u_cos:7.703e-01 dy:5.506e-01 y_norm:6.780e+01
+step:1025 meas mlp.fc w_norm:1.542e+02 u_norm:1.363e+00 u_cos:7.423e-01 dy:6.212e-01 y_norm:9.044e+01
+step:1025 meas mlp.proj w_norm:7.837e+01 u_norm:6.816e-01 u_cos:7.591e-01 dy:1.546e+00 y_norm:1.883e+02
+step:1050 meas attn.k w_norm:6.868e+01 u_norm:6.739e-01 u_cos:7.757e-01 dy:5.499e-01 y_norm:7.059e+01
+step:1050 meas attn.proj w_norm:7.480e+01 u_norm:6.739e-01 u_cos:7.743e-01 dy:7.629e-01 y_norm:1.177e+02
+step:1050 meas attn.q w_norm:6.837e+01 u_norm:6.739e-01 u_cos:7.816e-01 dy:5.544e-01 y_norm:7.128e+01
+step:1050 meas attn.v w_norm:7.908e+01 u_norm:6.739e-01 u_cos:7.699e-01 dy:5.428e-01 y_norm:6.752e+01
+step:1050 meas mlp.fc w_norm:1.547e+02 u_norm:1.348e+00 u_cos:7.433e-01 dy:6.137e-01 y_norm:8.960e+01
+step:1050 meas mlp.proj w_norm:7.853e+01 u_norm:6.739e-01 u_cos:7.596e-01 dy:1.532e+00 y_norm:1.907e+02
+step:1075 meas attn.k w_norm:6.888e+01 u_norm:6.663e-01 u_cos:7.744e-01 dy:5.400e-01 y_norm:7.016e+01
+step:1075 meas attn.proj w_norm:7.509e+01 u_norm:6.663e-01 u_cos:7.738e-01 dy:7.466e-01 y_norm:1.180e+02
+step:1075 meas attn.q w_norm:6.855e+01 u_norm:6.663e-01 u_cos:7.806e-01 dy:5.418e-01 y_norm:7.085e+01
+step:1075 meas attn.v w_norm:7.943e+01 u_norm:6.663e-01 u_cos:7.700e-01 dy:5.330e-01 y_norm:6.751e+01
+step:1075 meas mlp.fc w_norm:1.551e+02 u_norm:1.333e+00 u_cos:7.401e-01 dy:5.967e-01 y_norm:8.852e+01
+step:1075 meas mlp.proj w_norm:7.866e+01 u_norm:6.663e-01 u_cos:7.581e-01 dy:1.488e+00 y_norm:1.875e+02
+step:1100 meas attn.k w_norm:6.903e+01 u_norm:6.587e-01 u_cos:7.749e-01 dy:5.404e-01 y_norm:7.015e+01
+step:1100 meas attn.proj w_norm:7.535e+01 u_norm:6.587e-01 u_cos:7.735e-01 dy:7.419e-01 y_norm:1.167e+02
+step:1100 meas attn.q w_norm:6.867e+01 u_norm:6.587e-01 u_cos:7.812e-01 dy:5.441e-01 y_norm:7.116e+01
+step:1100 meas attn.v w_norm:7.975e+01 u_norm:6.587e-01 u_cos:7.693e-01 dy:5.326e-01 y_norm:6.806e+01
+step:1100 meas mlp.fc w_norm:1.555e+02 u_norm:1.317e+00 u_cos:7.403e-01 dy:5.992e-01 y_norm:8.871e+01
+step:1100 meas mlp.proj w_norm:7.877e+01 u_norm:6.587e-01 u_cos:7.585e-01 dy:1.510e+00 y_norm:1.896e+02
+step:1125 meas attn.k w_norm:6.914e+01 u_norm:6.511e-01 u_cos:7.763e-01 dy:5.325e-01 y_norm:7.004e+01
+step:1125 meas attn.proj w_norm:7.556e+01 u_norm:6.511e-01 u_cos:7.746e-01 dy:7.371e-01 y_norm:1.169e+02
+step:1125 meas attn.q w_norm:6.874e+01 u_norm:6.511e-01 u_cos:7.821e-01 dy:5.368e-01 y_norm:7.077e+01
+step:1125 meas attn.v w_norm:8.002e+01 u_norm:6.511e-01 u_cos:7.706e-01 dy:5.283e-01 y_norm:6.825e+01
+step:1125 meas mlp.fc w_norm:1.559e+02 u_norm:1.302e+00 u_cos:7.424e-01 dy:5.890e-01 y_norm:8.796e+01
+step:1125 meas mlp.proj w_norm:7.885e+01 u_norm:6.511e-01 u_cos:7.594e-01 dy:1.517e+00 y_norm:1.907e+02
+step:1125/3250 val_loss:3.61904 train_time:313.559s step_avg:517.19ms
+step:1150 meas attn.k w_norm:6.922e+01 u_norm:6.435e-01 u_cos:7.756e-01 dy:5.258e-01 y_norm:6.905e+01
+step:1150 meas attn.proj w_norm:7.574e+01 u_norm:6.435e-01 u_cos:7.739e-01 dy:7.254e-01 y_norm:1.175e+02
+step:1150 meas attn.q w_norm:6.880e+01 u_norm:6.435e-01 u_cos:7.815e-01 dy:5.273e-01 y_norm:6.979e+01
+step:1150 meas attn.v w_norm:8.024e+01 u_norm:6.435e-01 u_cos:7.697e-01 dy:5.177e-01 y_norm:6.772e+01
+step:1150 meas mlp.fc w_norm:1.561e+02 u_norm:1.287e+00 u_cos:7.419e-01 dy:5.783e-01 y_norm:8.685e+01
+step:1150 meas mlp.proj w_norm:7.889e+01 u_norm:6.435e-01 u_cos:7.590e-01 dy:1.469e+00 y_norm:1.877e+02
+step:1175 meas attn.k w_norm:6.926e+01 u_norm:6.359e-01 u_cos:7.755e-01 dy:5.242e-01 y_norm:6.932e+01
+step:1175 meas attn.proj w_norm:7.588e+01 u_norm:6.359e-01 u_cos:7.741e-01 dy:7.143e-01 y_norm:1.158e+02
+step:1175 meas attn.q w_norm:6.883e+01 u_norm:6.359e-01 u_cos:7.814e-01 dy:5.266e-01 y_norm:7.023e+01
+step:1175 meas attn.v w_norm:8.044e+01 u_norm:6.359e-01 u_cos:7.700e-01 dy:5.152e-01 y_norm:6.840e+01
+step:1175 meas mlp.fc w_norm:1.563e+02 u_norm:1.272e+00 u_cos:7.411e-01 dy:5.752e-01 y_norm:8.696e+01
+step:1175 meas mlp.proj w_norm:7.892e+01 u_norm:6.359e-01 u_cos:7.588e-01 dy:1.498e+00 y_norm:1.924e+02
+step:1200 meas attn.k w_norm:6.928e+01 u_norm:6.283e-01 u_cos:7.752e-01 dy:5.155e-01 y_norm:6.927e+01
+step:1200 meas attn.proj w_norm:7.598e+01 u_norm:6.283e-01 u_cos:7.738e-01 dy:7.160e-01 y_norm:1.171e+02
+step:1200 meas attn.q w_norm:6.883e+01 u_norm:6.283e-01 u_cos:7.810e-01 dy:5.191e-01 y_norm:7.050e+01
+step:1200 meas attn.v w_norm:8.059e+01 u_norm:6.283e-01 u_cos:7.700e-01 dy:5.112e-01 y_norm:6.861e+01
+step:1200 meas mlp.fc w_norm:1.565e+02 u_norm:1.257e+00 u_cos:7.404e-01 dy:5.695e-01 y_norm:8.679e+01
+step:1200 meas mlp.proj w_norm:7.892e+01 u_norm:6.283e-01 u_cos:7.586e-01 dy:1.505e+00 y_norm:1.934e+02
+step:1225 meas attn.k w_norm:6.926e+01 u_norm:6.206e-01 u_cos:7.755e-01 dy:5.084e-01 y_norm:6.829e+01
+step:1225 meas attn.proj w_norm:7.608e+01 u_norm:6.206e-01 u_cos:7.742e-01 dy:7.012e-01 y_norm:1.172e+02
+step:1225 meas attn.q w_norm:6.881e+01 u_norm:6.206e-01 u_cos:7.812e-01 dy:5.109e-01 y_norm:6.937e+01
+step:1225 meas attn.v w_norm:8.075e+01 u_norm:6.206e-01 u_cos:7.702e-01 dy:5.014e-01 y_norm:6.822e+01
+step:1225 meas mlp.fc w_norm:1.566e+02 u_norm:1.241e+00 u_cos:7.412e-01 dy:5.559e-01 y_norm:8.534e+01
+step:1225 meas mlp.proj w_norm:7.892e+01 u_norm:6.206e-01 u_cos:7.593e-01 dy:1.468e+00 y_norm:1.931e+02
+step:1250 meas attn.k w_norm:6.922e+01 u_norm:6.130e-01 u_cos:7.760e-01 dy:5.053e-01 y_norm:6.877e+01
+step:1250 meas attn.proj w_norm:7.616e+01 u_norm:6.130e-01 u_cos:7.746e-01 dy:6.962e-01 y_norm:1.159e+02
+step:1250 meas attn.q w_norm:6.876e+01 u_norm:6.130e-01 u_cos:7.814e-01 dy:5.079e-01 y_norm:6.981e+01
+step:1250 meas attn.v w_norm:8.089e+01 u_norm:6.130e-01 u_cos:7.710e-01 dy:5.006e-01 y_norm:6.884e+01
+step:1250 meas mlp.fc w_norm:1.567e+02 u_norm:1.226e+00 u_cos:7.426e-01 dy:5.571e-01 y_norm:8.589e+01
+step:1250 meas mlp.proj w_norm:7.890e+01 u_norm:6.130e-01 u_cos:7.599e-01 dy:1.485e+00 y_norm:1.933e+02
+step:1250/3250 val_loss:3.58961 train_time:378.414s step_avg:518.84ms
+step:1275 meas attn.k w_norm:6.917e+01 u_norm:6.054e-01 u_cos:7.753e-01 dy:5.004e-01 y_norm:6.853e+01
+step:1275 meas attn.proj w_norm:7.622e+01 u_norm:6.054e-01 u_cos:7.738e-01 dy:6.836e-01 y_norm:1.151e+02
+step:1275 meas attn.q w_norm:6.869e+01 u_norm:6.054e-01 u_cos:7.810e-01 dy:5.034e-01 y_norm:6.976e+01
+step:1275 meas attn.v w_norm:8.101e+01 u_norm:6.054e-01 u_cos:7.697e-01 dy:4.951e-01 y_norm:6.898e+01
+step:1275 meas mlp.fc w_norm:1.568e+02 u_norm:1.211e+00 u_cos:7.411e-01 dy:5.512e-01 y_norm:8.525e+01
+step:1275 meas mlp.proj w_norm:7.887e+01 u_norm:6.054e-01 u_cos:7.590e-01 dy:1.499e+00 y_norm:1.975e+02
+step:1300 meas attn.k w_norm:6.910e+01 u_norm:5.978e-01 u_cos:7.751e-01 dy:4.912e-01 y_norm:6.783e+01
+step:1300 meas attn.proj w_norm:7.626e+01 u_norm:5.978e-01 u_cos:7.744e-01 dy:6.764e-01 y_norm:1.159e+02
+step:1300 meas attn.q w_norm:6.860e+01 u_norm:5.978e-01 u_cos:7.808e-01 dy:4.941e-01 y_norm:6.896e+01
+step:1300 meas attn.v w_norm:8.110e+01 u_norm:5.978e-01 u_cos:7.706e-01 dy:4.862e-01 y_norm:6.869e+01
+step:1300 meas mlp.fc w_norm:1.568e+02 u_norm:1.196e+00 u_cos:7.412e-01 dy:5.390e-01 y_norm:8.475e+01
+step:1300 meas mlp.proj w_norm:7.882e+01 u_norm:5.978e-01 u_cos:7.591e-01 dy:1.462e+00 y_norm:1.960e+02
+step:1325 meas attn.k w_norm:6.900e+01 u_norm:5.902e-01 u_cos:7.748e-01 dy:4.859e-01 y_norm:6.752e+01
+step:1325 meas attn.proj w_norm:7.628e+01 u_norm:5.902e-01 u_cos:7.737e-01 dy:6.705e-01 y_norm:1.155e+02
+step:1325 meas attn.q w_norm:6.849e+01 u_norm:5.902e-01 u_cos:7.808e-01 dy:4.886e-01 y_norm:6.875e+01
+step:1325 meas attn.v w_norm:8.116e+01 u_norm:5.902e-01 u_cos:7.698e-01 dy:4.824e-01 y_norm:6.879e+01
+step:1325 meas mlp.fc w_norm:1.567e+02 u_norm:1.180e+00 u_cos:7.402e-01 dy:5.372e-01 y_norm:8.437e+01
+step:1325 meas mlp.proj w_norm:7.876e+01 u_norm:5.902e-01 u_cos:7.588e-01 dy:1.464e+00 y_norm:1.979e+02
+step:1350 meas attn.k w_norm:6.889e+01 u_norm:5.826e-01 u_cos:7.743e-01 dy:4.791e-01 y_norm:6.724e+01
+step:1350 meas attn.proj w_norm:7.626e+01 u_norm:5.826e-01 u_cos:7.739e-01 dy:6.557e-01 y_norm:1.147e+02
+step:1350 meas attn.q w_norm:6.837e+01 u_norm:5.826e-01 u_cos:7.802e-01 dy:4.827e-01 y_norm:6.851e+01
+step:1350 meas attn.v w_norm:8.119e+01 u_norm:5.826e-01 u_cos:7.697e-01 dy:4.748e-01 y_norm:6.865e+01
+step:1350 meas mlp.fc w_norm:1.567e+02 u_norm:1.165e+00 u_cos:7.405e-01 dy:5.267e-01 y_norm:8.381e+01
+step:1350 meas mlp.proj w_norm:7.866e+01 u_norm:5.826e-01 u_cos:7.589e-01 dy:1.435e+00 y_norm:1.968e+02
+step:1375 meas attn.k w_norm:6.877e+01 u_norm:5.750e-01 u_cos:7.757e-01 dy:4.746e-01 y_norm:6.664e+01
+step:1375 meas attn.proj w_norm:7.622e+01 u_norm:5.750e-01 u_cos:7.745e-01 dy:6.491e-01 y_norm:1.143e+02
+step:1375 meas attn.q w_norm:6.823e+01 u_norm:5.750e-01 u_cos:7.814e-01 dy:4.782e-01 y_norm:6.787e+01
+step:1375 meas attn.v w_norm:8.119e+01 u_norm:5.750e-01 u_cos:7.704e-01 dy:4.705e-01 y_norm:6.843e+01
+step:1375 meas mlp.fc w_norm:1.565e+02 u_norm:1.150e+00 u_cos:7.425e-01 dy:5.252e-01 y_norm:8.320e+01
+step:1375 meas mlp.proj w_norm:7.856e+01 u_norm:5.750e-01 u_cos:7.597e-01 dy:1.437e+00 y_norm:1.970e+02
+step:1375/3250 val_loss:3.56657 train_time:443.315s step_avg:519.21ms
+step:1400 meas attn.k w_norm:6.863e+01 u_norm:5.674e-01 u_cos:7.759e-01 dy:4.698e-01 y_norm:6.651e+01
+step:1400 meas attn.proj w_norm:7.616e+01 u_norm:5.674e-01 u_cos:7.746e-01 dy:6.357e-01 y_norm:1.134e+02
+step:1400 meas attn.q w_norm:6.808e+01 u_norm:5.674e-01 u_cos:7.813e-01 dy:4.720e-01 y_norm:6.781e+01
+step:1400 meas attn.v w_norm:8.117e+01 u_norm:5.674e-01 u_cos:7.708e-01 dy:4.632e-01 y_norm:6.855e+01
+step:1400 meas mlp.fc w_norm:1.564e+02 u_norm:1.135e+00 u_cos:7.435e-01 dy:5.140e-01 y_norm:8.314e+01
+step:1400 meas mlp.proj w_norm:7.845e+01 u_norm:5.674e-01 u_cos:7.606e-01 dy:1.403e+00 y_norm:1.946e+02
+step:1425 meas attn.k w_norm:6.848e+01 u_norm:5.597e-01 u_cos:7.756e-01 dy:4.635e-01 y_norm:6.594e+01
+step:1425 meas attn.proj w_norm:7.609e+01 u_norm:5.597e-01 u_cos:7.741e-01 dy:6.284e-01 y_norm:1.136e+02
+step:1425 meas attn.q w_norm:6.790e+01 u_norm:5.597e-01 u_cos:7.812e-01 dy:4.654e-01 y_norm:6.715e+01
+step:1425 meas attn.v w_norm:8.115e+01 u_norm:5.597e-01 u_cos:7.705e-01 dy:4.557e-01 y_norm:6.825e+01
+step:1425 meas mlp.fc w_norm:1.563e+02 u_norm:1.119e+00 u_cos:7.413e-01 dy:5.049e-01 y_norm:8.212e+01
+step:1425 meas mlp.proj w_norm:7.832e+01 u_norm:5.597e-01 u_cos:7.596e-01 dy:1.382e+00 y_norm:1.959e+02
+step:1450 meas attn.k w_norm:6.831e+01 u_norm:5.521e-01 u_cos:7.764e-01 dy:4.556e-01 y_norm:6.562e+01
+step:1450 meas attn.proj w_norm:7.601e+01 u_norm:5.521e-01 u_cos:7.741e-01 dy:6.189e-01 y_norm:1.135e+02
+step:1450 meas attn.q w_norm:6.773e+01 u_norm:5.521e-01 u_cos:7.820e-01 dy:4.577e-01 y_norm:6.691e+01
+step:1450 meas attn.v w_norm:8.112e+01 u_norm:5.521e-01 u_cos:7.704e-01 dy:4.507e-01 y_norm:6.821e+01
+step:1450 meas mlp.fc w_norm:1.561e+02 u_norm:1.104e+00 u_cos:7.424e-01 dy:4.999e-01 y_norm:8.200e+01
+step:1450 meas mlp.proj w_norm:7.819e+01 u_norm:5.521e-01 u_cos:7.597e-01 dy:1.349e+00 y_norm:1.918e+02
+step:1475 meas attn.k w_norm:6.814e+01 u_norm:5.445e-01 u_cos:7.766e-01 dy:4.533e-01 y_norm:6.575e+01
+step:1475 meas attn.proj w_norm:7.589e+01 u_norm:5.445e-01 u_cos:7.746e-01 dy:6.055e-01 y_norm:1.113e+02
+step:1475 meas attn.q w_norm:6.756e+01 u_norm:5.445e-01 u_cos:7.820e-01 dy:4.545e-01 y_norm:6.691e+01
+step:1475 meas attn.v w_norm:8.104e+01 u_norm:5.445e-01 u_cos:7.707e-01 dy:4.447e-01 y_norm:6.830e+01
+step:1475 meas mlp.fc w_norm:1.558e+02 u_norm:1.089e+00 u_cos:7.427e-01 dy:4.936e-01 y_norm:8.173e+01
+step:1475 meas mlp.proj w_norm:7.801e+01 u_norm:5.445e-01 u_cos:7.600e-01 dy:1.353e+00 y_norm:1.945e+02
+step:1500 meas attn.k w_norm:6.797e+01 u_norm:5.369e-01 u_cos:7.762e-01 dy:4.463e-01 y_norm:6.501e+01
+step:1500 meas attn.proj w_norm:7.573e+01 u_norm:5.369e-01 u_cos:7.743e-01 dy:5.943e-01 y_norm:1.110e+02
+step:1500 meas attn.q w_norm:6.738e+01 u_norm:5.369e-01 u_cos:7.819e-01 dy:4.484e-01 y_norm:6.624e+01
+step:1500 meas attn.v w_norm:8.091e+01 u_norm:5.369e-01 u_cos:7.708e-01 dy:4.380e-01 y_norm:6.771e+01
+step:1500 meas mlp.fc w_norm:1.554e+02 u_norm:1.074e+00 u_cos:7.422e-01 dy:4.882e-01 y_norm:8.082e+01
+step:1500 meas mlp.proj w_norm:7.781e+01 u_norm:5.369e-01 u_cos:7.597e-01 dy:1.313e+00 y_norm:1.898e+02
+step:1500/3250 val_loss:3.54088 train_time:508.041s step_avg:517.80ms
+step:1525 meas attn.k w_norm:6.778e+01 u_norm:5.293e-01 u_cos:7.770e-01 dy:4.406e-01 y_norm:6.474e+01
+step:1525 meas attn.proj w_norm:7.555e+01 u_norm:5.293e-01 u_cos:7.748e-01 dy:5.858e-01 y_norm:1.103e+02
+step:1525 meas attn.q w_norm:6.720e+01 u_norm:5.293e-01 u_cos:7.823e-01 dy:4.413e-01 y_norm:6.604e+01
+step:1525 meas attn.v w_norm:8.076e+01 u_norm:5.293e-01 u_cos:7.708e-01 dy:4.329e-01 y_norm:6.759e+01
+step:1525 meas mlp.fc w_norm:1.551e+02 u_norm:1.059e+00 u_cos:7.443e-01 dy:4.833e-01 y_norm:8.059e+01
+step:1525 meas mlp.proj w_norm:7.760e+01 u_norm:5.293e-01 u_cos:7.608e-01 dy:1.277e+00 y_norm:1.863e+02
+step:1550 meas attn.k w_norm:6.760e+01 u_norm:5.217e-01 u_cos:7.774e-01 dy:4.341e-01 y_norm:6.506e+01
+step:1550 meas attn.proj w_norm:7.535e+01 u_norm:5.217e-01 u_cos:7.750e-01 dy:5.777e-01 y_norm:1.087e+02
+step:1550 meas attn.q w_norm:6.700e+01 u_norm:5.217e-01 u_cos:7.826e-01 dy:4.372e-01 y_norm:6.650e+01
+step:1550 meas attn.v w_norm:8.059e+01 u_norm:5.217e-01 u_cos:7.716e-01 dy:4.310e-01 y_norm:6.794e+01
+step:1550 meas mlp.fc w_norm:1.547e+02 u_norm:1.043e+00 u_cos:7.431e-01 dy:4.784e-01 y_norm:8.072e+01
+step:1550 meas mlp.proj w_norm:7.739e+01 u_norm:5.217e-01 u_cos:7.603e-01 dy:1.311e+00 y_norm:1.903e+02
+step:1575 meas attn.k w_norm:6.740e+01 u_norm:5.141e-01 u_cos:7.774e-01 dy:4.262e-01 y_norm:6.498e+01
+step:1575 meas attn.proj w_norm:7.512e+01 u_norm:5.141e-01 u_cos:7.749e-01 dy:5.571e-01 y_norm:1.064e+02
+step:1575 meas attn.q w_norm:6.680e+01 u_norm:5.141e-01 u_cos:7.824e-01 dy:4.299e-01 y_norm:6.642e+01
+step:1575 meas attn.v w_norm:8.039e+01 u_norm:5.141e-01 u_cos:7.712e-01 dy:4.234e-01 y_norm:6.791e+01
+step:1575 meas mlp.fc w_norm:1.542e+02 u_norm:1.028e+00 u_cos:7.446e-01 dy:4.690e-01 y_norm:8.010e+01
+step:1575 meas mlp.proj w_norm:7.715e+01 u_norm:5.141e-01 u_cos:7.610e-01 dy:1.296e+00 y_norm:1.918e+02
+step:1600 meas attn.k w_norm:6.720e+01 u_norm:5.064e-01 u_cos:7.772e-01 dy:4.246e-01 y_norm:6.455e+01
+step:1600 meas attn.proj w_norm:7.489e+01 u_norm:5.064e-01 u_cos:7.751e-01 dy:5.516e-01 y_norm:1.064e+02
+step:1600 meas attn.q w_norm:6.659e+01 u_norm:5.064e-01 u_cos:7.820e-01 dy:4.258e-01 y_norm:6.592e+01
+step:1600 meas attn.v w_norm:8.019e+01 u_norm:5.064e-01 u_cos:7.713e-01 dy:4.164e-01 y_norm:6.741e+01
+step:1600 meas mlp.fc w_norm:1.538e+02 u_norm:1.013e+00 u_cos:7.455e-01 dy:4.649e-01 y_norm:7.967e+01
+step:1600 meas mlp.proj w_norm:7.692e+01 u_norm:5.064e-01 u_cos:7.613e-01 dy:1.240e+00 y_norm:1.856e+02
+step:1625 meas attn.k w_norm:6.698e+01 u_norm:4.988e-01 u_cos:7.782e-01 dy:4.177e-01 y_norm:6.398e+01
+step:1625 meas attn.proj w_norm:7.463e+01 u_norm:4.988e-01 u_cos:7.755e-01 dy:5.397e-01 y_norm:1.054e+02
+step:1625 meas attn.q w_norm:6.638e+01 u_norm:4.988e-01 u_cos:7.830e-01 dy:4.193e-01 y_norm:6.532e+01
+step:1625 meas attn.v w_norm:7.996e+01 u_norm:4.988e-01 u_cos:7.720e-01 dy:4.095e-01 y_norm:6.704e+01
+step:1625 meas mlp.fc w_norm:1.533e+02 u_norm:9.977e-01 u_cos:7.471e-01 dy:4.574e-01 y_norm:7.908e+01
+step:1625 meas mlp.proj w_norm:7.665e+01 u_norm:4.988e-01 u_cos:7.622e-01 dy:1.217e+00 y_norm:1.844e+02
+step:1625/3250 val_loss:3.52101 train_time:572.871s step_avg:518.65ms
+step:1650 meas attn.k w_norm:6.676e+01 u_norm:4.912e-01 u_cos:7.778e-01 dy:4.119e-01 y_norm:6.404e+01
+step:1650 meas attn.proj w_norm:7.436e+01 u_norm:4.912e-01 u_cos:7.752e-01 dy:5.263e-01 y_norm:1.036e+02
+step:1650 meas attn.q w_norm:6.615e+01 u_norm:4.912e-01 u_cos:7.827e-01 dy:4.132e-01 y_norm:6.545e+01
+step:1650 meas attn.v w_norm:7.972e+01 u_norm:4.912e-01 u_cos:7.717e-01 dy:4.050e-01 y_norm:6.719e+01
+step:1650 meas mlp.fc w_norm:1.528e+02 u_norm:9.824e-01 u_cos:7.455e-01 dy:4.512e-01 y_norm:7.891e+01
+step:1650 meas mlp.proj w_norm:7.638e+01 u_norm:4.912e-01 u_cos:7.616e-01 dy:1.196e+00 y_norm:1.841e+02
+step:1675 meas attn.k w_norm:6.654e+01 u_norm:4.836e-01 u_cos:7.783e-01 dy:4.043e-01 y_norm:6.348e+01
+step:1675 meas attn.proj w_norm:7.410e+01 u_norm:4.836e-01 u_cos:7.760e-01 dy:5.195e-01 y_norm:1.036e+02
+step:1675 meas attn.q w_norm:6.592e+01 u_norm:4.836e-01 u_cos:7.831e-01 dy:4.071e-01 y_norm:6.483e+01
+step:1675 meas attn.v w_norm:7.949e+01 u_norm:4.836e-01 u_cos:7.727e-01 dy:3.983e-01 y_norm:6.677e+01
+step:1675 meas mlp.fc w_norm:1.523e+02 u_norm:9.672e-01 u_cos:7.467e-01 dy:4.440e-01 y_norm:7.822e+01
+step:1675 meas mlp.proj w_norm:7.611e+01 u_norm:4.836e-01 u_cos:7.627e-01 dy:1.187e+00 y_norm:1.839e+02
+step:1700 meas attn.k w_norm:6.631e+01 u_norm:4.760e-01 u_cos:7.778e-01 dy:3.975e-01 y_norm:6.371e+01
+step:1700 meas attn.proj w_norm:7.385e+01 u_norm:4.760e-01 u_cos:7.760e-01 dy:5.086e-01 y_norm:1.021e+02
+step:1700 meas attn.q w_norm:6.568e+01 u_norm:4.760e-01 u_cos:7.829e-01 dy:4.006e-01 y_norm:6.531e+01
+step:1700 meas attn.v w_norm:7.927e+01 u_norm:4.760e-01 u_cos:7.727e-01 dy:3.945e-01 y_norm:6.695e+01
+step:1700 meas mlp.fc w_norm:1.518e+02 u_norm:9.520e-01 u_cos:7.468e-01 dy:4.389e-01 y_norm:7.855e+01
+step:1700 meas mlp.proj w_norm:7.585e+01 u_norm:4.760e-01 u_cos:7.628e-01 dy:1.170e+00 y_norm:1.826e+02
+step:1725 meas attn.k w_norm:6.608e+01 u_norm:4.684e-01 u_cos:7.780e-01 dy:3.921e-01 y_norm:6.282e+01
+step:1725 meas attn.proj w_norm:7.361e+01 u_norm:4.684e-01 u_cos:7.763e-01 dy:5.037e-01 y_norm:1.033e+02
+step:1725 meas attn.q w_norm:6.543e+01 u_norm:4.684e-01 u_cos:7.828e-01 dy:3.934e-01 y_norm:6.410e+01
+step:1725 meas attn.v w_norm:7.906e+01 u_norm:4.684e-01 u_cos:7.730e-01 dy:3.855e-01 y_norm:6.606e+01
+step:1725 meas mlp.fc w_norm:1.513e+02 u_norm:9.368e-01 u_cos:7.475e-01 dy:4.310e-01 y_norm:7.758e+01
+step:1725 meas mlp.proj w_norm:7.561e+01 u_norm:4.684e-01 u_cos:7.628e-01 dy:1.119e+00 y_norm:1.767e+02
+step:1750 meas attn.k w_norm:6.584e+01 u_norm:4.608e-01 u_cos:7.785e-01 dy:3.840e-01 y_norm:6.238e+01
+step:1750 meas attn.proj w_norm:7.338e+01 u_norm:4.608e-01 u_cos:7.762e-01 dy:4.915e-01 y_norm:1.022e+02
+step:1750 meas attn.q w_norm:6.519e+01 u_norm:4.608e-01 u_cos:7.832e-01 dy:3.859e-01 y_norm:6.359e+01
+step:1750 meas attn.v w_norm:7.884e+01 u_norm:4.608e-01 u_cos:7.728e-01 dy:3.796e-01 y_norm:6.586e+01
+step:1750 meas mlp.fc w_norm:1.509e+02 u_norm:9.215e-01 u_cos:7.474e-01 dy:4.228e-01 y_norm:7.714e+01
+step:1750 meas mlp.proj w_norm:7.536e+01 u_norm:4.608e-01 u_cos:7.624e-01 dy:1.088e+00 y_norm:1.753e+02
+step:1750/3250 val_loss:3.50154 train_time:637.735s step_avg:518.91ms
+step:1775 meas attn.k w_norm:6.559e+01 u_norm:4.532e-01 u_cos:7.793e-01 dy:3.791e-01 y_norm:6.211e+01
+step:1775 meas attn.proj w_norm:7.313e+01 u_norm:4.532e-01 u_cos:7.769e-01 dy:4.810e-01 y_norm:1.008e+02
+step:1775 meas attn.q w_norm:6.494e+01 u_norm:4.532e-01 u_cos:7.835e-01 dy:3.804e-01 y_norm:6.335e+01
+step:1775 meas attn.v w_norm:7.862e+01 u_norm:4.532e-01 u_cos:7.734e-01 dy:3.749e-01 y_norm:6.578e+01
+step:1775 meas mlp.fc w_norm:1.504e+02 u_norm:9.063e-01 u_cos:7.494e-01 dy:4.175e-01 y_norm:7.673e+01
+step:1775 meas mlp.proj w_norm:7.510e+01 u_norm:4.532e-01 u_cos:7.642e-01 dy:1.081e+00 y_norm:1.774e+02
+step:1800 meas attn.k w_norm:6.535e+01 u_norm:4.455e-01 u_cos:7.788e-01 dy:3.752e-01 y_norm:6.246e+01
+step:1800 meas attn.proj w_norm:7.288e+01 u_norm:4.455e-01 u_cos:7.766e-01 dy:4.663e-01 y_norm:9.855e+01
+step:1800 meas attn.q w_norm:6.468e+01 u_norm:4.455e-01 u_cos:7.833e-01 dy:3.764e-01 y_norm:6.390e+01
+step:1800 meas attn.v w_norm:7.840e+01 u_norm:4.455e-01 u_cos:7.732e-01 dy:3.703e-01 y_norm:6.624e+01
+step:1800 meas mlp.fc w_norm:1.499e+02 u_norm:8.911e-01 u_cos:7.490e-01 dy:4.130e-01 y_norm:7.726e+01
+step:1800 meas mlp.proj w_norm:7.483e+01 u_norm:4.455e-01 u_cos:7.636e-01 dy:1.080e+00 y_norm:1.771e+02
+step:1825 meas attn.k w_norm:6.510e+01 u_norm:4.379e-01 u_cos:7.791e-01 dy:3.688e-01 y_norm:6.151e+01
+step:1825 meas attn.proj w_norm:7.262e+01 u_norm:4.379e-01 u_cos:7.770e-01 dy:4.656e-01 y_norm:9.971e+01
+step:1825 meas attn.q w_norm:6.443e+01 u_norm:4.379e-01 u_cos:7.835e-01 dy:3.703e-01 y_norm:6.269e+01
+step:1825 meas attn.v w_norm:7.816e+01 u_norm:4.379e-01 u_cos:7.734e-01 dy:3.622e-01 y_norm:6.524e+01
+step:1825 meas mlp.fc w_norm:1.494e+02 u_norm:8.758e-01 u_cos:7.510e-01 dy:4.087e-01 y_norm:7.637e+01
+step:1825 meas mlp.proj w_norm:7.456e+01 u_norm:4.379e-01 u_cos:7.644e-01 dy:1.062e+00 y_norm:1.778e+02
+step:1850 meas attn.k w_norm:6.485e+01 u_norm:4.303e-01 u_cos:7.791e-01 dy:3.640e-01 y_norm:6.185e+01
+step:1850 meas attn.proj w_norm:7.234e+01 u_norm:4.303e-01 u_cos:7.770e-01 dy:4.486e-01 y_norm:9.707e+01
+step:1850 meas attn.q w_norm:6.417e+01 u_norm:4.303e-01 u_cos:7.836e-01 dy:3.651e-01 y_norm:6.326e+01
+step:1850 meas attn.v w_norm:7.789e+01 u_norm:4.303e-01 u_cos:7.737e-01 dy:3.575e-01 y_norm:6.559e+01
+step:1850 meas mlp.fc w_norm:1.489e+02 u_norm:8.606e-01 u_cos:7.497e-01 dy:4.013e-01 y_norm:7.659e+01
+step:1850 meas mlp.proj w_norm:7.428e+01 u_norm:4.303e-01 u_cos:7.639e-01 dy:1.038e+00 y_norm:1.727e+02
+step:1875 meas attn.k w_norm:6.460e+01 u_norm:4.227e-01 u_cos:7.794e-01 dy:3.577e-01 y_norm:6.163e+01
+step:1875 meas attn.proj w_norm:7.205e+01 u_norm:4.227e-01 u_cos:7.771e-01 dy:4.388e-01 y_norm:9.618e+01
+step:1875 meas attn.q w_norm:6.391e+01 u_norm:4.227e-01 u_cos:7.838e-01 dy:3.595e-01 y_norm:6.315e+01
+step:1875 meas attn.v w_norm:7.762e+01 u_norm:4.227e-01 u_cos:7.737e-01 dy:3.524e-01 y_norm:6.549e+01
+step:1875 meas mlp.fc w_norm:1.483e+02 u_norm:8.454e-01 u_cos:7.510e-01 dy:3.949e-01 y_norm:7.628e+01
+step:1875 meas mlp.proj w_norm:7.400e+01 u_norm:4.227e-01 u_cos:7.645e-01 dy:1.004e+00 y_norm:1.707e+02
+step:1875/3250 val_loss:3.48118 train_time:702.347s step_avg:516.89ms
+step:1900 meas attn.k w_norm:6.435e+01 u_norm:4.151e-01 u_cos:7.793e-01 dy:3.501e-01 y_norm:6.119e+01
+step:1900 meas attn.proj w_norm:7.177e+01 u_norm:4.151e-01 u_cos:7.773e-01 dy:4.320e-01 y_norm:9.620e+01
+step:1900 meas attn.q w_norm:6.365e+01 u_norm:4.151e-01 u_cos:7.838e-01 dy:3.513e-01 y_norm:6.239e+01
+step:1900 meas attn.v w_norm:7.735e+01 u_norm:4.151e-01 u_cos:7.741e-01 dy:3.451e-01 y_norm:6.490e+01
+step:1900 meas mlp.fc w_norm:1.478e+02 u_norm:8.302e-01 u_cos:7.507e-01 dy:3.868e-01 y_norm:7.570e+01
+step:1900 meas mlp.proj w_norm:7.371e+01 u_norm:4.151e-01 u_cos:7.646e-01 dy:9.724e-01 y_norm:1.665e+02
+step:1925 meas attn.k w_norm:6.409e+01 u_norm:4.075e-01 u_cos:7.801e-01 dy:3.464e-01 y_norm:6.135e+01
+step:1925 meas attn.proj w_norm:7.148e+01 u_norm:4.075e-01 u_cos:7.776e-01 dy:4.196e-01 y_norm:9.437e+01
+step:1925 meas attn.q w_norm:6.339e+01 u_norm:4.075e-01 u_cos:7.843e-01 dy:3.467e-01 y_norm:6.269e+01
+step:1925 meas attn.v w_norm:7.708e+01 u_norm:4.075e-01 u_cos:7.743e-01 dy:3.404e-01 y_norm:6.508e+01
+step:1925 meas mlp.fc w_norm:1.472e+02 u_norm:8.149e-01 u_cos:7.526e-01 dy:3.819e-01 y_norm:7.586e+01
+step:1925 meas mlp.proj w_norm:7.342e+01 u_norm:4.075e-01 u_cos:7.655e-01 dy:9.764e-01 y_norm:1.691e+02
+step:1950 meas attn.k w_norm:6.382e+01 u_norm:3.999e-01 u_cos:7.804e-01 dy:3.398e-01 y_norm:6.093e+01
+step:1950 meas attn.proj w_norm:7.119e+01 u_norm:3.999e-01 u_cos:7.780e-01 dy:4.103e-01 y_norm:9.335e+01
+step:1950 meas attn.q w_norm:6.313e+01 u_norm:3.999e-01 u_cos:7.846e-01 dy:3.417e-01 y_norm:6.222e+01
+step:1950 meas attn.v w_norm:7.680e+01 u_norm:3.999e-01 u_cos:7.750e-01 dy:3.352e-01 y_norm:6.467e+01
+step:1950 meas mlp.fc w_norm:1.466e+02 u_norm:7.997e-01 u_cos:7.530e-01 dy:3.781e-01 y_norm:7.550e+01
+step:1950 meas mlp.proj w_norm:7.312e+01 u_norm:3.999e-01 u_cos:7.656e-01 dy:9.336e-01 y_norm:1.635e+02
+step:1975 meas attn.k w_norm:6.356e+01 u_norm:3.922e-01 u_cos:7.797e-01 dy:3.341e-01 y_norm:6.082e+01
+step:1975 meas attn.proj w_norm:7.089e+01 u_norm:3.922e-01 u_cos:7.778e-01 dy:3.989e-01 y_norm:9.221e+01
+step:1975 meas attn.q w_norm:6.285e+01 u_norm:3.922e-01 u_cos:7.841e-01 dy:3.357e-01 y_norm:6.197e+01
+step:1975 meas attn.v w_norm:7.651e+01 u_norm:3.922e-01 u_cos:7.745e-01 dy:3.287e-01 y_norm:6.470e+01
+step:1975 meas mlp.fc w_norm:1.461e+02 u_norm:7.845e-01 u_cos:7.521e-01 dy:3.685e-01 y_norm:7.488e+01
+step:1975 meas mlp.proj w_norm:7.282e+01 u_norm:3.922e-01 u_cos:7.658e-01 dy:9.365e-01 y_norm:1.677e+02
+step:2000 meas attn.k w_norm:6.328e+01 u_norm:3.846e-01 u_cos:7.811e-01 dy:3.253e-01 y_norm:6.011e+01
+step:2000 meas attn.proj w_norm:7.060e+01 u_norm:3.846e-01 u_cos:7.785e-01 dy:3.924e-01 y_norm:9.256e+01
+step:2000 meas attn.q w_norm:6.257e+01 u_norm:3.846e-01 u_cos:7.847e-01 dy:3.267e-01 y_norm:6.114e+01
+step:2000 meas attn.v w_norm:7.623e+01 u_norm:3.846e-01 u_cos:7.757e-01 dy:3.201e-01 y_norm:6.400e+01
+step:2000 meas mlp.fc w_norm:1.455e+02 u_norm:7.693e-01 u_cos:7.550e-01 dy:3.609e-01 y_norm:7.470e+01
+step:2000 meas mlp.proj w_norm:7.252e+01 u_norm:3.846e-01 u_cos:7.668e-01 dy:8.975e-01 y_norm:1.642e+02
+step:2000/3250 val_loss:3.46248 train_time:767.148s step_avg:518.41ms
+step:2025 meas attn.k w_norm:6.302e+01 u_norm:3.770e-01 u_cos:7.807e-01 dy:3.221e-01 y_norm:6.008e+01
+step:2025 meas attn.proj w_norm:7.030e+01 u_norm:3.770e-01 u_cos:7.784e-01 dy:3.816e-01 y_norm:9.132e+01
+step:2025 meas attn.q w_norm:6.229e+01 u_norm:3.770e-01 u_cos:7.846e-01 dy:3.224e-01 y_norm:6.117e+01
+step:2025 meas attn.v w_norm:7.594e+01 u_norm:3.770e-01 u_cos:7.751e-01 dy:3.140e-01 y_norm:6.381e+01
+step:2025 meas mlp.fc w_norm:1.449e+02 u_norm:7.540e-01 u_cos:7.547e-01 dy:3.549e-01 y_norm:7.472e+01
+step:2025 meas mlp.proj w_norm:7.222e+01 u_norm:3.770e-01 u_cos:7.668e-01 dy:8.673e-01 y_norm:1.593e+02
+step:2050 meas attn.k w_norm:6.276e+01 u_norm:3.694e-01 u_cos:7.810e-01 dy:3.160e-01 y_norm:6.013e+01
+step:2050 meas attn.proj w_norm:7.000e+01 u_norm:3.694e-01 u_cos:7.788e-01 dy:3.702e-01 y_norm:8.960e+01
+step:2050 meas attn.q w_norm:6.202e+01 u_norm:3.694e-01 u_cos:7.848e-01 dy:3.170e-01 y_norm:6.134e+01
+step:2050 meas attn.v w_norm:7.565e+01 u_norm:3.694e-01 u_cos:7.759e-01 dy:3.099e-01 y_norm:6.404e+01
+step:2050 meas mlp.fc w_norm:1.443e+02 u_norm:7.388e-01 u_cos:7.548e-01 dy:3.516e-01 y_norm:7.446e+01
+step:2050 meas mlp.proj w_norm:7.192e+01 u_norm:3.694e-01 u_cos:7.670e-01 dy:8.718e-01 y_norm:1.635e+02
+step:2075 meas attn.k w_norm:6.250e+01 u_norm:3.618e-01 u_cos:7.821e-01 dy:3.109e-01 y_norm:5.985e+01
+step:2075 meas attn.proj w_norm:6.969e+01 u_norm:3.618e-01 u_cos:7.796e-01 dy:3.586e-01 y_norm:8.812e+01
+step:2075 meas attn.q w_norm:6.174e+01 u_norm:3.618e-01 u_cos:7.857e-01 dy:3.109e-01 y_norm:6.092e+01
+step:2075 meas attn.v w_norm:7.534e+01 u_norm:3.618e-01 u_cos:7.764e-01 dy:3.044e-01 y_norm:6.378e+01
+step:2075 meas mlp.fc w_norm:1.438e+02 u_norm:7.236e-01 u_cos:7.581e-01 dy:3.456e-01 y_norm:7.406e+01
+step:2075 meas mlp.proj w_norm:7.161e+01 u_norm:3.618e-01 u_cos:7.685e-01 dy:8.475e-01 y_norm:1.612e+02
+step:2100 meas attn.k w_norm:6.223e+01 u_norm:3.542e-01 u_cos:7.818e-01 dy:3.031e-01 y_norm:5.969e+01
+step:2100 meas attn.proj w_norm:6.937e+01 u_norm:3.542e-01 u_cos:7.793e-01 dy:3.526e-01 y_norm:8.778e+01
+step:2100 meas attn.q w_norm:6.147e+01 u_norm:3.542e-01 u_cos:7.857e-01 dy:3.044e-01 y_norm:6.080e+01
+step:2100 meas attn.v w_norm:7.503e+01 u_norm:3.542e-01 u_cos:7.766e-01 dy:2.985e-01 y_norm:6.363e+01
+step:2100 meas mlp.fc w_norm:1.432e+02 u_norm:7.084e-01 u_cos:7.559e-01 dy:3.367e-01 y_norm:7.405e+01
+step:2100 meas mlp.proj w_norm:7.130e+01 u_norm:3.542e-01 u_cos:7.677e-01 dy:8.157e-01 y_norm:1.576e+02
+step:2125 meas attn.k w_norm:6.196e+01 u_norm:3.466e-01 u_cos:7.818e-01 dy:2.944e-01 y_norm:5.912e+01
+step:2125 meas attn.proj w_norm:6.905e+01 u_norm:3.466e-01 u_cos:7.794e-01 dy:3.453e-01 y_norm:8.785e+01
+step:2125 meas attn.q w_norm:6.120e+01 u_norm:3.466e-01 u_cos:7.855e-01 dy:2.952e-01 y_norm:5.988e+01
+step:2125 meas attn.v w_norm:7.472e+01 u_norm:3.466e-01 u_cos:7.766e-01 dy:2.901e-01 y_norm:6.278e+01
+step:2125 meas mlp.fc w_norm:1.426e+02 u_norm:6.931e-01 u_cos:7.569e-01 dy:3.287e-01 y_norm:7.310e+01
+step:2125 meas mlp.proj w_norm:7.099e+01 u_norm:3.466e-01 u_cos:7.682e-01 dy:7.978e-01 y_norm:1.559e+02
+step:2125/3250 val_loss:3.44427 train_time:831.978s step_avg:518.64ms
+step:2150 meas attn.k w_norm:6.169e+01 u_norm:3.389e-01 u_cos:7.821e-01 dy:2.904e-01 y_norm:5.933e+01
+step:2150 meas attn.proj w_norm:6.874e+01 u_norm:3.389e-01 u_cos:7.799e-01 dy:3.323e-01 y_norm:8.569e+01
+step:2150 meas attn.q w_norm:6.092e+01 u_norm:3.389e-01 u_cos:7.857e-01 dy:2.916e-01 y_norm:6.041e+01
+step:2150 meas attn.v w_norm:7.441e+01 u_norm:3.389e-01 u_cos:7.769e-01 dy:2.853e-01 y_norm:6.324e+01
+step:2150 meas mlp.fc w_norm:1.420e+02 u_norm:6.779e-01 u_cos:7.584e-01 dy:3.240e-01 y_norm:7.320e+01
+step:2150 meas mlp.proj w_norm:7.068e+01 u_norm:3.389e-01 u_cos:7.691e-01 dy:7.806e-01 y_norm:1.566e+02
+step:2175 meas attn.k w_norm:6.142e+01 u_norm:3.313e-01 u_cos:7.826e-01 dy:2.847e-01 y_norm:5.929e+01
+step:2175 meas attn.proj w_norm:6.842e+01 u_norm:3.313e-01 u_cos:7.803e-01 dy:3.235e-01 y_norm:8.444e+01
+step:2175 meas attn.q w_norm:6.065e+01 u_norm:3.313e-01 u_cos:7.858e-01 dy:2.854e-01 y_norm:6.048e+01
+step:2175 meas attn.v w_norm:7.410e+01 u_norm:3.313e-01 u_cos:7.776e-01 dy:2.809e-01 y_norm:6.310e+01
+step:2175 meas mlp.fc w_norm:1.414e+02 u_norm:6.627e-01 u_cos:7.598e-01 dy:3.174e-01 y_norm:7.337e+01
+step:2175 meas mlp.proj w_norm:7.036e+01 u_norm:3.313e-01 u_cos:7.698e-01 dy:7.620e-01 y_norm:1.542e+02
+step:2200 meas attn.k w_norm:6.115e+01 u_norm:3.237e-01 u_cos:7.823e-01 dy:2.802e-01 y_norm:5.868e+01
+step:2200 meas attn.proj w_norm:6.810e+01 u_norm:3.237e-01 u_cos:7.801e-01 dy:3.194e-01 y_norm:8.494e+01
+step:2200 meas attn.q w_norm:6.038e+01 u_norm:3.237e-01 u_cos:7.856e-01 dy:2.802e-01 y_norm:5.974e+01
+step:2200 meas attn.v w_norm:7.378e+01 u_norm:3.237e-01 u_cos:7.776e-01 dy:2.736e-01 y_norm:6.233e+01
+step:2200 meas mlp.fc w_norm:1.408e+02 u_norm:6.474e-01 u_cos:7.591e-01 dy:3.121e-01 y_norm:7.277e+01
+step:2200 meas mlp.proj w_norm:7.006e+01 u_norm:3.237e-01 u_cos:7.695e-01 dy:7.364e-01 y_norm:1.504e+02
+step:2225 meas attn.k w_norm:6.088e+01 u_norm:3.161e-01 u_cos:7.827e-01 dy:2.723e-01 y_norm:5.841e+01
+step:2225 meas attn.proj w_norm:6.778e+01 u_norm:3.161e-01 u_cos:7.806e-01 dy:3.084e-01 y_norm:8.373e+01
+step:2225 meas attn.q w_norm:6.010e+01 u_norm:3.161e-01 u_cos:7.862e-01 dy:2.728e-01 y_norm:5.935e+01
+step:2225 meas attn.v w_norm:7.347e+01 u_norm:3.161e-01 u_cos:7.777e-01 dy:2.668e-01 y_norm:6.203e+01
+step:2225 meas mlp.fc w_norm:1.401e+02 u_norm:6.322e-01 u_cos:7.602e-01 dy:3.040e-01 y_norm:7.246e+01
+step:2225 meas mlp.proj w_norm:6.974e+01 u_norm:3.161e-01 u_cos:7.700e-01 dy:7.033e-01 y_norm:1.465e+02
+step:2250 meas attn.k w_norm:6.061e+01 u_norm:3.085e-01 u_cos:7.834e-01 dy:2.676e-01 y_norm:5.837e+01
+step:2250 meas attn.proj w_norm:6.745e+01 u_norm:3.085e-01 u_cos:7.808e-01 dy:2.972e-01 y_norm:8.215e+01
+step:2250 meas attn.q w_norm:5.983e+01 u_norm:3.085e-01 u_cos:7.869e-01 dy:2.679e-01 y_norm:5.921e+01
+step:2250 meas attn.v w_norm:7.314e+01 u_norm:3.085e-01 u_cos:7.782e-01 dy:2.618e-01 y_norm:6.207e+01
+step:2250 meas mlp.fc w_norm:1.395e+02 u_norm:6.170e-01 u_cos:7.611e-01 dy:2.996e-01 y_norm:7.217e+01
+step:2250 meas mlp.proj w_norm:6.942e+01 u_norm:3.085e-01 u_cos:7.708e-01 dy:6.982e-01 y_norm:1.494e+02
+step:2250/3250 val_loss:3.42636 train_time:896.700s step_avg:517.77ms
+step:2275 meas attn.k w_norm:6.034e+01 u_norm:3.009e-01 u_cos:7.835e-01 dy:2.609e-01 y_norm:5.849e+01
+step:2275 meas attn.proj w_norm:6.712e+01 u_norm:3.009e-01 u_cos:7.814e-01 dy:2.880e-01 y_norm:8.109e+01
+step:2275 meas attn.q w_norm:5.956e+01 u_norm:3.009e-01 u_cos:7.868e-01 dy:2.613e-01 y_norm:5.966e+01
+step:2275 meas attn.v w_norm:7.282e+01 u_norm:3.009e-01 u_cos:7.787e-01 dy:2.556e-01 y_norm:6.198e+01
+step:2275 meas mlp.fc w_norm:1.389e+02 u_norm:6.018e-01 u_cos:7.618e-01 dy:2.913e-01 y_norm:7.221e+01
+step:2275 meas mlp.proj w_norm:6.910e+01 u_norm:3.009e-01 u_cos:7.712e-01 dy:6.828e-01 y_norm:1.486e+02
+step:2300 meas attn.k w_norm:6.007e+01 u_norm:2.933e-01 u_cos:7.838e-01 dy:2.549e-01 y_norm:5.816e+01
+step:2300 meas attn.proj w_norm:6.680e+01 u_norm:2.933e-01 u_cos:7.815e-01 dy:2.818e-01 y_norm:8.059e+01
+step:2300 meas attn.q w_norm:5.929e+01 u_norm:2.933e-01 u_cos:7.870e-01 dy:2.556e-01 y_norm:5.902e+01
+step:2300 meas attn.v w_norm:7.250e+01 u_norm:2.933e-01 u_cos:7.792e-01 dy:2.498e-01 y_norm:6.176e+01
+step:2300 meas mlp.fc w_norm:1.383e+02 u_norm:5.865e-01 u_cos:7.632e-01 dy:2.856e-01 y_norm:7.193e+01
+step:2300 meas mlp.proj w_norm:6.879e+01 u_norm:2.933e-01 u_cos:7.718e-01 dy:6.663e-01 y_norm:1.473e+02
+step:2325 meas attn.k w_norm:5.980e+01 u_norm:2.857e-01 u_cos:7.842e-01 dy:2.485e-01 y_norm:5.766e+01
+step:2325 meas attn.proj w_norm:6.648e+01 u_norm:2.857e-01 u_cos:7.817e-01 dy:2.728e-01 y_norm:7.997e+01
+step:2325 meas attn.q w_norm:5.902e+01 u_norm:2.857e-01 u_cos:7.872e-01 dy:2.487e-01 y_norm:5.846e+01
+step:2325 meas attn.v w_norm:7.218e+01 u_norm:2.857e-01 u_cos:7.793e-01 dy:2.433e-01 y_norm:6.124e+01
+step:2325 meas mlp.fc w_norm:1.377e+02 u_norm:5.713e-01 u_cos:7.631e-01 dy:2.792e-01 y_norm:7.160e+01
+step:2325 meas mlp.proj w_norm:6.847e+01 u_norm:2.857e-01 u_cos:7.719e-01 dy:6.319e-01 y_norm:1.421e+02
+step:2350 meas attn.k w_norm:5.954e+01 u_norm:2.780e-01 u_cos:7.847e-01 dy:2.420e-01 y_norm:5.784e+01
+step:2350 meas attn.proj w_norm:6.615e+01 u_norm:2.780e-01 u_cos:7.823e-01 dy:2.638e-01 y_norm:7.861e+01
+step:2350 meas attn.q w_norm:5.875e+01 u_norm:2.780e-01 u_cos:7.878e-01 dy:2.424e-01 y_norm:5.865e+01
+step:2350 meas attn.v w_norm:7.186e+01 u_norm:2.780e-01 u_cos:7.800e-01 dy:2.381e-01 y_norm:6.136e+01
+step:2350 meas mlp.fc w_norm:1.370e+02 u_norm:5.561e-01 u_cos:7.643e-01 dy:2.732e-01 y_norm:7.168e+01
+step:2350 meas mlp.proj w_norm:6.815e+01 u_norm:2.780e-01 u_cos:7.728e-01 dy:6.193e-01 y_norm:1.413e+02
+step:2375 meas attn.k w_norm:5.927e+01 u_norm:2.704e-01 u_cos:7.849e-01 dy:2.354e-01 y_norm:5.734e+01
+step:2375 meas attn.proj w_norm:6.582e+01 u_norm:2.704e-01 u_cos:7.826e-01 dy:2.542e-01 y_norm:7.798e+01
+step:2375 meas attn.q w_norm:5.848e+01 u_norm:2.704e-01 u_cos:7.875e-01 dy:2.358e-01 y_norm:5.829e+01
+step:2375 meas attn.v w_norm:7.153e+01 u_norm:2.704e-01 u_cos:7.800e-01 dy:2.308e-01 y_norm:6.082e+01
+step:2375 meas mlp.fc w_norm:1.364e+02 u_norm:5.409e-01 u_cos:7.659e-01 dy:2.637e-01 y_norm:7.090e+01
+step:2375 meas mlp.proj w_norm:6.783e+01 u_norm:2.704e-01 u_cos:7.734e-01 dy:5.983e-01 y_norm:1.420e+02
+step:2375/3250 val_loss:3.40947 train_time:961.543s step_avg:518.74ms
+step:2400 meas attn.k w_norm:5.900e+01 u_norm:2.628e-01 u_cos:7.853e-01 dy:2.299e-01 y_norm:5.744e+01
+step:2400 meas attn.proj w_norm:6.550e+01 u_norm:2.628e-01 u_cos:7.828e-01 dy:2.478e-01 y_norm:7.697e+01
+step:2400 meas attn.q w_norm:5.821e+01 u_norm:2.628e-01 u_cos:7.883e-01 dy:2.307e-01 y_norm:5.830e+01
+step:2400 meas attn.v w_norm:7.121e+01 u_norm:2.628e-01 u_cos:7.806e-01 dy:2.265e-01 y_norm:6.094e+01
+step:2400 meas mlp.fc w_norm:1.358e+02 u_norm:5.256e-01 u_cos:7.659e-01 dy:2.605e-01 y_norm:7.122e+01
+step:2400 meas mlp.proj w_norm:6.752e+01 u_norm:2.628e-01 u_cos:7.739e-01 dy:5.846e-01 y_norm:1.390e+02
+step:2425 meas attn.k w_norm:5.874e+01 u_norm:2.552e-01 u_cos:7.849e-01 dy:2.233e-01 y_norm:5.695e+01
+step:2425 meas attn.proj w_norm:6.519e+01 u_norm:2.552e-01 u_cos:7.829e-01 dy:2.402e-01 y_norm:7.708e+01
+step:2425 meas attn.q w_norm:5.794e+01 u_norm:2.552e-01 u_cos:7.877e-01 dy:2.237e-01 y_norm:5.770e+01
+step:2425 meas attn.v w_norm:7.090e+01 u_norm:2.552e-01 u_cos:7.806e-01 dy:2.185e-01 y_norm:6.033e+01
+step:2425 meas mlp.fc w_norm:1.352e+02 u_norm:5.104e-01 u_cos:7.663e-01 dy:2.518e-01 y_norm:7.068e+01
+step:2425 meas mlp.proj w_norm:6.722e+01 u_norm:2.552e-01 u_cos:7.741e-01 dy:5.515e-01 y_norm:1.363e+02
+step:2450 meas attn.k w_norm:5.848e+01 u_norm:2.476e-01 u_cos:7.857e-01 dy:2.167e-01 y_norm:5.705e+01
+step:2450 meas attn.proj w_norm:6.487e+01 u_norm:2.476e-01 u_cos:7.834e-01 dy:2.305e-01 y_norm:7.564e+01
+step:2450 meas attn.q w_norm:5.767e+01 u_norm:2.476e-01 u_cos:7.883e-01 dy:2.174e-01 y_norm:5.799e+01
+step:2450 meas attn.v w_norm:7.059e+01 u_norm:2.476e-01 u_cos:7.813e-01 dy:2.123e-01 y_norm:6.054e+01
+step:2450 meas mlp.fc w_norm:1.346e+02 u_norm:4.952e-01 u_cos:7.674e-01 dy:2.435e-01 y_norm:7.076e+01
+step:2450 meas mlp.proj w_norm:6.691e+01 u_norm:2.476e-01 u_cos:7.748e-01 dy:5.459e-01 y_norm:1.377e+02
+step:2475 meas attn.k w_norm:5.822e+01 u_norm:2.400e-01 u_cos:7.866e-01 dy:2.121e-01 y_norm:5.691e+01
+step:2475 meas attn.proj w_norm:6.456e+01 u_norm:2.400e-01 u_cos:7.841e-01 dy:2.223e-01 y_norm:7.465e+01
+step:2475 meas attn.q w_norm:5.741e+01 u_norm:2.400e-01 u_cos:7.891e-01 dy:2.123e-01 y_norm:5.777e+01
+step:2475 meas attn.v w_norm:7.028e+01 u_norm:2.400e-01 u_cos:7.818e-01 dy:2.070e-01 y_norm:6.040e+01
+step:2475 meas mlp.fc w_norm:1.340e+02 u_norm:4.799e-01 u_cos:7.693e-01 dy:2.382e-01 y_norm:7.079e+01
+step:2475 meas mlp.proj w_norm:6.661e+01 u_norm:2.400e-01 u_cos:7.759e-01 dy:5.233e-01 y_norm:1.354e+02
+step:2500 meas attn.k w_norm:5.796e+01 u_norm:2.324e-01 u_cos:7.864e-01 dy:2.043e-01 y_norm:5.632e+01
+step:2500 meas attn.proj w_norm:6.424e+01 u_norm:2.324e-01 u_cos:7.842e-01 dy:2.144e-01 y_norm:7.446e+01
+step:2500 meas attn.q w_norm:5.715e+01 u_norm:2.324e-01 u_cos:7.889e-01 dy:2.040e-01 y_norm:5.694e+01
+step:2500 meas attn.v w_norm:6.996e+01 u_norm:2.324e-01 u_cos:7.820e-01 dy:1.997e-01 y_norm:5.973e+01
+step:2500 meas mlp.fc w_norm:1.334e+02 u_norm:4.647e-01 u_cos:7.698e-01 dy:2.305e-01 y_norm:7.012e+01
+step:2500 meas mlp.proj w_norm:6.630e+01 u_norm:2.324e-01 u_cos:7.762e-01 dy:4.959e-01 y_norm:1.318e+02
+step:2500/3250 val_loss:3.39050 train_time:1026.339s step_avg:518.37ms
+step:2525 meas attn.k w_norm:5.770e+01 u_norm:2.247e-01 u_cos:7.875e-01 dy:1.994e-01 y_norm:5.610e+01
+step:2525 meas attn.proj w_norm:6.393e+01 u_norm:2.247e-01 u_cos:7.852e-01 dy:2.080e-01 y_norm:7.359e+01
+step:2525 meas attn.q w_norm:5.689e+01 u_norm:2.247e-01 u_cos:7.898e-01 dy:1.998e-01 y_norm:5.684e+01
+step:2525 meas attn.v w_norm:6.965e+01 u_norm:2.247e-01 u_cos:7.834e-01 dy:1.947e-01 y_norm:5.950e+01
+step:2525 meas mlp.fc w_norm:1.328e+02 u_norm:4.495e-01 u_cos:7.718e-01 dy:2.247e-01 y_norm:6.990e+01
+step:2525 meas mlp.proj w_norm:6.600e+01 u_norm:2.247e-01 u_cos:7.774e-01 dy:4.850e-01 y_norm:1.320e+02
+step:2550 meas attn.k w_norm:5.745e+01 u_norm:2.171e-01 u_cos:7.871e-01 dy:1.919e-01 y_norm:5.631e+01
+step:2550 meas attn.proj w_norm:6.361e+01 u_norm:2.171e-01 u_cos:7.849e-01 dy:1.983e-01 y_norm:7.242e+01
+step:2550 meas attn.q w_norm:5.663e+01 u_norm:2.171e-01 u_cos:7.896e-01 dy:1.922e-01 y_norm:5.708e+01
+step:2550 meas attn.v w_norm:6.934e+01 u_norm:2.171e-01 u_cos:7.830e-01 dy:1.876e-01 y_norm:5.966e+01
+step:2550 meas mlp.fc w_norm:1.322e+02 u_norm:4.343e-01 u_cos:7.713e-01 dy:2.167e-01 y_norm:7.004e+01
+step:2550 meas mlp.proj w_norm:6.569e+01 u_norm:2.171e-01 u_cos:7.772e-01 dy:4.650e-01 y_norm:1.317e+02
+step:2575 meas attn.k w_norm:5.720e+01 u_norm:2.095e-01 u_cos:7.877e-01 dy:1.864e-01 y_norm:5.592e+01
+step:2575 meas attn.proj w_norm:6.331e+01 u_norm:2.095e-01 u_cos:7.853e-01 dy:1.924e-01 y_norm:7.215e+01
+step:2575 meas attn.q w_norm:5.638e+01 u_norm:2.095e-01 u_cos:7.898e-01 dy:1.858e-01 y_norm:5.652e+01
+step:2575 meas attn.v w_norm:6.903e+01 u_norm:2.095e-01 u_cos:7.834e-01 dy:1.812e-01 y_norm:5.916e+01
+step:2575 meas mlp.fc w_norm:1.317e+02 u_norm:4.190e-01 u_cos:7.719e-01 dy:2.115e-01 y_norm:6.969e+01
+step:2575 meas mlp.proj w_norm:6.540e+01 u_norm:2.095e-01 u_cos:7.777e-01 dy:4.514e-01 y_norm:1.292e+02
+step:2600 meas attn.k w_norm:5.695e+01 u_norm:2.019e-01 u_cos:7.884e-01 dy:1.796e-01 y_norm:5.601e+01
+step:2600 meas attn.proj w_norm:6.301e+01 u_norm:2.019e-01 u_cos:7.861e-01 dy:1.843e-01 y_norm:7.099e+01
+step:2600 meas attn.q w_norm:5.613e+01 u_norm:2.019e-01 u_cos:7.904e-01 dy:1.795e-01 y_norm:5.685e+01
+step:2600 meas attn.v w_norm:6.874e+01 u_norm:2.019e-01 u_cos:7.841e-01 dy:1.753e-01 y_norm:5.918e+01
+step:2600 meas mlp.fc w_norm:1.311e+02 u_norm:4.038e-01 u_cos:7.738e-01 dy:2.051e-01 y_norm:6.970e+01
+step:2600 meas mlp.proj w_norm:6.511e+01 u_norm:2.019e-01 u_cos:7.786e-01 dy:4.412e-01 y_norm:1.303e+02
+step:2625 meas attn.k w_norm:5.670e+01 u_norm:1.943e-01 u_cos:7.884e-01 dy:1.723e-01 y_norm:5.587e+01
+step:2625 meas attn.proj w_norm:6.271e+01 u_norm:1.943e-01 u_cos:7.859e-01 dy:1.762e-01 y_norm:7.026e+01
+step:2625 meas attn.q w_norm:5.588e+01 u_norm:1.943e-01 u_cos:7.905e-01 dy:1.725e-01 y_norm:5.649e+01
+step:2625 meas attn.v w_norm:6.844e+01 u_norm:1.943e-01 u_cos:7.841e-01 dy:1.687e-01 y_norm:5.900e+01
+step:2625 meas mlp.fc w_norm:1.305e+02 u_norm:3.886e-01 u_cos:7.737e-01 dy:1.965e-01 y_norm:6.948e+01
+step:2625 meas mlp.proj w_norm:6.482e+01 u_norm:1.943e-01 u_cos:7.787e-01 dy:4.219e-01 y_norm:1.281e+02
+step:2625/3250 val_loss:3.37191 train_time:1090.931s step_avg:516.74ms
+step:2650 meas attn.k w_norm:5.647e+01 u_norm:1.867e-01 u_cos:7.886e-01 dy:1.662e-01 y_norm:5.556e+01
+step:2650 meas attn.proj w_norm:6.242e+01 u_norm:1.867e-01 u_cos:7.864e-01 dy:1.675e-01 y_norm:6.986e+01
+step:2650 meas attn.q w_norm:5.564e+01 u_norm:1.867e-01 u_cos:7.908e-01 dy:1.663e-01 y_norm:5.628e+01
+step:2650 meas attn.v w_norm:6.815e+01 u_norm:1.867e-01 u_cos:7.847e-01 dy:1.612e-01 y_norm:5.865e+01
+step:2650 meas mlp.fc w_norm:1.300e+02 u_norm:3.734e-01 u_cos:7.743e-01 dy:1.884e-01 y_norm:6.909e+01
+step:2650 meas mlp.proj w_norm:6.454e+01 u_norm:1.867e-01 u_cos:7.793e-01 dy:3.985e-01 y_norm:1.282e+02
+step:2675 meas attn.k w_norm:5.623e+01 u_norm:1.791e-01 u_cos:7.892e-01 dy:1.606e-01 y_norm:5.545e+01
+step:2675 meas attn.proj w_norm:6.213e+01 u_norm:1.791e-01 u_cos:7.868e-01 dy:1.607e-01 y_norm:6.904e+01
+step:2675 meas attn.q w_norm:5.541e+01 u_norm:1.791e-01 u_cos:7.911e-01 dy:1.608e-01 y_norm:5.613e+01
+step:2675 meas attn.v w_norm:6.786e+01 u_norm:1.791e-01 u_cos:7.850e-01 dy:1.563e-01 y_norm:5.866e+01
+step:2675 meas mlp.fc w_norm:1.294e+02 u_norm:3.581e-01 u_cos:7.758e-01 dy:1.831e-01 y_norm:6.913e+01
+step:2675 meas mlp.proj w_norm:6.426e+01 u_norm:1.791e-01 u_cos:7.802e-01 dy:3.830e-01 y_norm:1.260e+02
+step:2700 meas attn.k w_norm:5.600e+01 u_norm:1.715e-01 u_cos:7.895e-01 dy:1.527e-01 y_norm:5.549e+01
+step:2700 meas attn.proj w_norm:6.185e+01 u_norm:1.715e-01 u_cos:7.873e-01 dy:1.523e-01 y_norm:6.801e+01
+step:2700 meas attn.q w_norm:5.517e+01 u_norm:1.715e-01 u_cos:7.913e-01 dy:1.528e-01 y_norm:5.621e+01
+step:2700 meas attn.v w_norm:6.758e+01 u_norm:1.715e-01 u_cos:7.858e-01 dy:1.494e-01 y_norm:5.858e+01
+step:2700 meas mlp.fc w_norm:1.289e+02 u_norm:3.429e-01 u_cos:7.770e-01 dy:1.750e-01 y_norm:6.905e+01
+step:2700 meas mlp.proj w_norm:6.398e+01 u_norm:1.715e-01 u_cos:7.809e-01 dy:3.703e-01 y_norm:1.262e+02
+step:2725 meas attn.k w_norm:5.578e+01 u_norm:1.638e-01 u_cos:7.899e-01 dy:1.466e-01 y_norm:5.519e+01
+step:2725 meas attn.proj w_norm:6.157e+01 u_norm:1.638e-01 u_cos:7.877e-01 dy:1.458e-01 y_norm:6.775e+01
+step:2725 meas attn.q w_norm:5.494e+01 u_norm:1.638e-01 u_cos:7.916e-01 dy:1.469e-01 y_norm:5.574e+01
+step:2725 meas attn.v w_norm:6.729e+01 u_norm:1.638e-01 u_cos:7.862e-01 dy:1.429e-01 y_norm:5.814e+01
+step:2725 meas mlp.fc w_norm:1.283e+02 u_norm:3.277e-01 u_cos:7.776e-01 dy:1.674e-01 y_norm:6.877e+01
+step:2725 meas mlp.proj w_norm:6.372e+01 u_norm:1.638e-01 u_cos:7.815e-01 dy:3.499e-01 y_norm:1.240e+02
+step:2750 meas attn.k w_norm:5.556e+01 u_norm:1.562e-01 u_cos:7.906e-01 dy:1.408e-01 y_norm:5.507e+01
+step:2750 meas attn.proj w_norm:6.130e+01 u_norm:1.562e-01 u_cos:7.883e-01 dy:1.394e-01 y_norm:6.717e+01
+step:2750 meas attn.q w_norm:5.472e+01 u_norm:1.562e-01 u_cos:7.920e-01 dy:1.408e-01 y_norm:5.569e+01
+step:2750 meas attn.v w_norm:6.702e+01 u_norm:1.562e-01 u_cos:7.867e-01 dy:1.368e-01 y_norm:5.801e+01
+step:2750 meas mlp.fc w_norm:1.278e+02 u_norm:3.125e-01 u_cos:7.790e-01 dy:1.614e-01 y_norm:6.860e+01
+step:2750 meas mlp.proj w_norm:6.345e+01 u_norm:1.562e-01 u_cos:7.824e-01 dy:3.351e-01 y_norm:1.230e+02
+step:2750/3250 val_loss:3.35436 train_time:1155.628s step_avg:517.57ms
+step:2775 meas attn.k w_norm:5.534e+01 u_norm:1.486e-01 u_cos:7.912e-01 dy:1.334e-01 y_norm:5.482e+01
+step:2775 meas attn.proj w_norm:6.103e+01 u_norm:1.486e-01 u_cos:7.889e-01 dy:1.321e-01 y_norm:6.696e+01
+step:2775 meas attn.q w_norm:5.450e+01 u_norm:1.486e-01 u_cos:7.927e-01 dy:1.333e-01 y_norm:5.524e+01
+step:2775 meas attn.v w_norm:6.676e+01 u_norm:1.486e-01 u_cos:7.873e-01 dy:1.297e-01 y_norm:5.754e+01
+step:2775 meas mlp.fc w_norm:1.273e+02 u_norm:2.972e-01 u_cos:7.805e-01 dy:1.531e-01 y_norm:6.803e+01
+step:2775 meas mlp.proj w_norm:6.320e+01 u_norm:1.486e-01 u_cos:7.833e-01 dy:3.144e-01 y_norm:1.217e+02
+step:2800 meas attn.k w_norm:5.513e+01 u_norm:1.410e-01 u_cos:7.914e-01 dy:1.282e-01 y_norm:5.467e+01
+step:2800 meas attn.proj w_norm:6.077e+01 u_norm:1.410e-01 u_cos:7.893e-01 dy:1.249e-01 y_norm:6.609e+01
+step:2800 meas attn.q w_norm:5.429e+01 u_norm:1.410e-01 u_cos:7.927e-01 dy:1.281e-01 y_norm:5.518e+01
+step:2800 meas attn.v w_norm:6.650e+01 u_norm:1.410e-01 u_cos:7.878e-01 dy:1.245e-01 y_norm:5.769e+01
+step:2800 meas mlp.fc w_norm:1.268e+02 u_norm:2.820e-01 u_cos:7.805e-01 dy:1.472e-01 y_norm:6.824e+01
+step:2800 meas mlp.proj w_norm:6.295e+01 u_norm:1.410e-01 u_cos:7.835e-01 dy:2.972e-01 y_norm:1.200e+02
+step:2825 meas attn.k w_norm:5.493e+01 u_norm:1.334e-01 u_cos:7.923e-01 dy:1.202e-01 y_norm:5.468e+01
+step:2825 meas attn.proj w_norm:6.053e+01 u_norm:1.334e-01 u_cos:7.904e-01 dy:1.172e-01 y_norm:6.539e+01
+step:2825 meas attn.q w_norm:5.408e+01 u_norm:1.334e-01 u_cos:7.937e-01 dy:1.201e-01 y_norm:5.525e+01
+step:2825 meas attn.v w_norm:6.625e+01 u_norm:1.334e-01 u_cos:7.891e-01 dy:1.168e-01 y_norm:5.744e+01
+step:2825 meas mlp.fc w_norm:1.263e+02 u_norm:2.668e-01 u_cos:7.830e-01 dy:1.381e-01 y_norm:6.797e+01
+step:2825 meas mlp.proj w_norm:6.271e+01 u_norm:1.334e-01 u_cos:7.854e-01 dy:2.818e-01 y_norm:1.203e+02
+step:2850 meas attn.k w_norm:5.473e+01 u_norm:1.258e-01 u_cos:7.921e-01 dy:1.145e-01 y_norm:5.452e+01
+step:2850 meas attn.proj w_norm:6.029e+01 u_norm:1.258e-01 u_cos:7.903e-01 dy:1.114e-01 y_norm:6.509e+01
+step:2850 meas attn.q w_norm:5.388e+01 u_norm:1.258e-01 u_cos:7.934e-01 dy:1.142e-01 y_norm:5.500e+01
+step:2850 meas attn.v w_norm:6.601e+01 u_norm:1.258e-01 u_cos:7.887e-01 dy:1.113e-01 y_norm:5.727e+01
+step:2850 meas mlp.fc w_norm:1.259e+02 u_norm:2.515e-01 u_cos:7.834e-01 dy:1.325e-01 y_norm:6.775e+01
+step:2850 meas mlp.proj w_norm:6.248e+01 u_norm:1.258e-01 u_cos:7.856e-01 dy:2.659e-01 y_norm:1.176e+02
+step:2875 meas attn.k w_norm:5.454e+01 u_norm:1.182e-01 u_cos:7.925e-01 dy:1.065e-01 y_norm:5.439e+01
+step:2875 meas attn.proj w_norm:6.005e+01 u_norm:1.182e-01 u_cos:7.909e-01 dy:1.031e-01 y_norm:6.455e+01
+step:2875 meas attn.q w_norm:5.369e+01 u_norm:1.182e-01 u_cos:7.937e-01 dy:1.067e-01 y_norm:5.490e+01
+step:2875 meas attn.v w_norm:6.577e+01 u_norm:1.182e-01 u_cos:7.896e-01 dy:1.039e-01 y_norm:5.713e+01
+step:2875 meas mlp.fc w_norm:1.254e+02 u_norm:2.363e-01 u_cos:7.841e-01 dy:1.232e-01 y_norm:6.784e+01
+step:2875 meas mlp.proj w_norm:6.225e+01 u_norm:1.182e-01 u_cos:7.861e-01 dy:2.486e-01 y_norm:1.187e+02
+step:2875/3250 val_loss:3.33609 train_time:1220.411s step_avg:518.27ms
+step:2900 meas attn.k w_norm:5.436e+01 u_norm:1.105e-01 u_cos:7.930e-01 dy:1.004e-01 y_norm:5.458e+01
+step:2900 meas attn.proj w_norm:5.982e+01 u_norm:1.105e-01 u_cos:7.914e-01 dy:9.610e-02 y_norm:6.348e+01
+step:2900 meas attn.q w_norm:5.350e+01 u_norm:1.105e-01 u_cos:7.941e-01 dy:1.004e-01 y_norm:5.521e+01
+step:2900 meas attn.v w_norm:6.554e+01 u_norm:1.105e-01 u_cos:7.901e-01 dy:9.763e-02 y_norm:5.731e+01
+step:2900 meas mlp.fc w_norm:1.250e+02 u_norm:2.211e-01 u_cos:7.853e-01 dy:1.160e-01 y_norm:6.793e+01
+step:2900 meas mlp.proj w_norm:6.203e+01 u_norm:1.105e-01 u_cos:7.872e-01 dy:2.349e-01 y_norm:1.182e+02
+step:2925 meas attn.k w_norm:5.418e+01 u_norm:1.029e-01 u_cos:7.936e-01 dy:9.387e-02 y_norm:5.432e+01
+step:2925 meas attn.proj w_norm:5.960e+01 u_norm:1.029e-01 u_cos:7.919e-01 dy:8.964e-02 y_norm:6.331e+01
+step:2925 meas attn.q w_norm:5.332e+01 u_norm:1.029e-01 u_cos:7.946e-01 dy:9.355e-02 y_norm:5.485e+01
+step:2925 meas attn.v w_norm:6.532e+01 u_norm:1.029e-01 u_cos:7.905e-01 dy:9.134e-02 y_norm:5.701e+01
+step:2925 meas mlp.fc w_norm:1.246e+02 u_norm:2.059e-01 u_cos:7.865e-01 dy:1.088e-01 y_norm:6.786e+01
+step:2925 meas mlp.proj w_norm:6.183e+01 u_norm:1.029e-01 u_cos:7.879e-01 dy:2.218e-01 y_norm:1.193e+02
+step:2925/3250 val_loss:3.32912 train_time:1246.313s step_avg:518.02ms
+step:2950 meas attn.k w_norm:5.402e+01 u_norm:9.532e-02 u_cos:7.940e-01 dy:8.641e-02 y_norm:5.430e+01
+step:2950 meas attn.proj w_norm:5.939e+01 u_norm:9.532e-02 u_cos:7.925e-01 dy:8.196e-02 y_norm:6.280e+01
+step:2950 meas attn.q w_norm:5.315e+01 u_norm:9.532e-02 u_cos:7.948e-01 dy:8.629e-02 y_norm:5.476e+01
+step:2950 meas attn.v w_norm:6.511e+01 u_norm:9.532e-02 u_cos:7.914e-01 dy:8.394e-02 y_norm:5.698e+01
+step:2950 meas mlp.fc w_norm:1.242e+02 u_norm:1.906e-01 u_cos:7.874e-01 dy:1.006e-01 y_norm:6.780e+01
+step:2950 meas mlp.proj w_norm:6.163e+01 u_norm:9.532e-02 u_cos:7.888e-01 dy:1.985e-01 y_norm:1.162e+02
+step:2950/3250 val_loss:3.32571 train_time:1259.252s step_avg:517.58ms
+step:2975 meas attn.k w_norm:5.386e+01 u_norm:8.771e-02 u_cos:7.944e-01 dy:7.971e-02 y_norm:5.419e+01
+step:2975 meas attn.proj w_norm:5.919e+01 u_norm:8.771e-02 u_cos:7.929e-01 dy:7.530e-02 y_norm:6.264e+01
+step:2975 meas attn.q w_norm:5.299e+01 u_norm:8.771e-02 u_cos:7.952e-01 dy:7.983e-02 y_norm:5.469e+01
+step:2975 meas attn.v w_norm:6.491e+01 u_norm:8.771e-02 u_cos:7.917e-01 dy:7.746e-02 y_norm:5.682e+01
+step:2975 meas mlp.fc w_norm:1.238e+02 u_norm:1.754e-01 u_cos:7.885e-01 dy:9.243e-02 y_norm:6.760e+01
+step:2975 meas mlp.proj w_norm:6.144e+01 u_norm:8.771e-02 u_cos:7.896e-01 dy:1.825e-01 y_norm:1.157e+02
+step:2975/3250 val_loss:3.32246 train_time:1272.192s step_avg:517.60ms
+step:3000 meas attn.k w_norm:5.371e+01 u_norm:8.009e-02 u_cos:7.947e-01 dy:7.274e-02 y_norm:5.403e+01
+step:3000 meas attn.proj w_norm:5.901e+01 u_norm:8.009e-02 u_cos:7.936e-01 dy:6.957e-02 y_norm:6.229e+01
+step:3000 meas attn.q w_norm:5.284e+01 u_norm:8.009e-02 u_cos:7.955e-01 dy:7.275e-02 y_norm:5.446e+01
+step:3000 meas attn.v w_norm:6.473e+01 u_norm:8.009e-02 u_cos:7.926e-01 dy:7.113e-02 y_norm:5.658e+01
+step:3000 meas mlp.fc w_norm:1.235e+02 u_norm:1.602e-01 u_cos:7.897e-01 dy:8.490e-02 y_norm:6.736e+01
+step:3000 meas mlp.proj w_norm:6.127e+01 u_norm:8.009e-02 u_cos:7.908e-01 dy:1.711e-01 y_norm:1.158e+02
+step:3000/3250 val_loss:3.31890 train_time:1285.169s step_avg:519.09ms
+step:3025 meas attn.k w_norm:5.358e+01 u_norm:7.248e-02 u_cos:7.950e-01 dy:6.583e-02 y_norm:5.399e+01
+step:3025 meas attn.proj w_norm:5.884e+01 u_norm:7.248e-02 u_cos:7.939e-01 dy:6.218e-02 y_norm:6.182e+01
+step:3025 meas attn.q w_norm:5.270e+01 u_norm:7.248e-02 u_cos:7.958e-01 dy:6.593e-02 y_norm:5.446e+01
+step:3025 meas attn.v w_norm:6.456e+01 u_norm:7.248e-02 u_cos:7.930e-01 dy:6.392e-02 y_norm:5.647e+01
+step:3025 meas mlp.fc w_norm:1.232e+02 u_norm:1.450e-01 u_cos:7.904e-01 dy:7.621e-02 y_norm:6.723e+01
+step:3025 meas mlp.proj w_norm:6.111e+01 u_norm:7.248e-02 u_cos:7.916e-01 dy:1.520e-01 y_norm:1.146e+02
+step:3025/3250 val_loss:3.31516 train_time:1298.098s step_avg:517.16ms
+step:3050 meas attn.k w_norm:5.345e+01 u_norm:6.487e-02 u_cos:7.958e-01 dy:5.865e-02 y_norm:5.381e+01
+step:3050 meas attn.proj w_norm:5.868e+01 u_norm:6.487e-02 u_cos:7.948e-01 dy:5.607e-02 y_norm:6.197e+01
+step:3050 meas attn.q w_norm:5.258e+01 u_norm:6.487e-02 u_cos:7.964e-01 dy:5.855e-02 y_norm:5.408e+01
+step:3050 meas attn.v w_norm:6.440e+01 u_norm:6.487e-02 u_cos:7.938e-01 dy:5.730e-02 y_norm:5.628e+01
+step:3050 meas mlp.fc w_norm:1.229e+02 u_norm:1.297e-01 u_cos:7.916e-01 dy:6.830e-02 y_norm:6.705e+01
+step:3050 meas mlp.proj w_norm:6.096e+01 u_norm:6.487e-02 u_cos:7.926e-01 dy:1.361e-01 y_norm:1.121e+02
+step:3050/3250 val_loss:3.31218 train_time:1311.155s step_avg:522.27ms
+step:3075 meas attn.k w_norm:5.333e+01 u_norm:5.725e-02 u_cos:7.960e-01 dy:5.144e-02 y_norm:5.402e+01
+step:3075 meas attn.proj w_norm:5.854e+01 u_norm:5.725e-02 u_cos:7.954e-01 dy:4.899e-02 y_norm:6.128e+01
+step:3075 meas attn.q w_norm:5.246e+01 u_norm:5.725e-02 u_cos:7.967e-01 dy:5.136e-02 y_norm:5.456e+01
+step:3075 meas attn.v w_norm:6.426e+01 u_norm:5.725e-02 u_cos:7.944e-01 dy:5.057e-02 y_norm:5.653e+01
+step:3075 meas mlp.fc w_norm:1.226e+02 u_norm:1.145e-01 u_cos:7.925e-01 dy:6.044e-02 y_norm:6.742e+01
+step:3075 meas mlp.proj w_norm:6.082e+01 u_norm:5.725e-02 u_cos:7.935e-01 dy:1.214e-01 y_norm:1.139e+02
+step:3075/3250 val_loss:3.30897 train_time:1324.134s step_avg:519.15ms
+step:3100 meas attn.k w_norm:5.323e+01 u_norm:4.964e-02 u_cos:7.966e-01 dy:4.421e-02 y_norm:5.401e+01
+step:3100 meas attn.proj w_norm:5.841e+01 u_norm:4.964e-02 u_cos:7.964e-01 dy:4.168e-02 y_norm:6.094e+01
+step:3100 meas attn.q w_norm:5.235e+01 u_norm:4.964e-02 u_cos:7.971e-01 dy:4.447e-02 y_norm:5.447e+01
+step:3100 meas attn.v w_norm:6.413e+01 u_norm:4.964e-02 u_cos:7.955e-01 dy:4.314e-02 y_norm:5.644e+01
+step:3100 meas mlp.fc w_norm:1.224e+02 u_norm:9.928e-02 u_cos:7.941e-01 dy:5.162e-02 y_norm:6.727e+01
+step:3100 meas mlp.proj w_norm:6.070e+01 u_norm:4.964e-02 u_cos:7.948e-01 dy:1.027e-01 y_norm:1.124e+02
+step:3100/3250 val_loss:3.30606 train_time:1337.068s step_avg:517.39ms
+step:3125 meas attn.k w_norm:5.314e+01 u_norm:4.203e-02 u_cos:7.971e-01 dy:3.682e-02 y_norm:5.371e+01
+step:3125 meas attn.proj w_norm:5.829e+01 u_norm:4.203e-02 u_cos:7.969e-01 dy:3.480e-02 y_norm:6.072e+01
+step:3125 meas attn.q w_norm:5.226e+01 u_norm:4.203e-02 u_cos:7.976e-01 dy:3.698e-02 y_norm:5.402e+01
+step:3125 meas attn.v w_norm:6.401e+01 u_norm:4.203e-02 u_cos:7.961e-01 dy:3.619e-02 y_norm:5.606e+01
+step:3125 meas mlp.fc w_norm:1.221e+02 u_norm:8.405e-02 u_cos:7.951e-01 dy:4.308e-02 y_norm:6.692e+01
+step:3125 meas mlp.proj w_norm:6.059e+01 u_norm:4.203e-02 u_cos:7.959e-01 dy:8.589e-02 y_norm:1.115e+02
+step:3125/3250 val_loss:3.30331 train_time:1350.031s step_avg:518.49ms
+step:3150 meas attn.k w_norm:5.306e+01 u_norm:3.441e-02 u_cos:7.976e-01 dy:2.995e-02 y_norm:5.377e+01
+step:3150 meas attn.proj w_norm:5.820e+01 u_norm:3.441e-02 u_cos:7.976e-01 dy:2.825e-02 y_norm:6.040e+01
+step:3150 meas attn.q w_norm:5.218e+01 u_norm:3.441e-02 u_cos:7.981e-01 dy:2.990e-02 y_norm:5.425e+01
+step:3150 meas attn.v w_norm:6.392e+01 u_norm:3.441e-02 u_cos:7.969e-01 dy:2.935e-02 y_norm:5.620e+01
+step:3150 meas mlp.fc w_norm:1.220e+02 u_norm:6.883e-02 u_cos:7.969e-01 dy:3.499e-02 y_norm:6.701e+01
+step:3150 meas mlp.proj w_norm:6.050e+01 u_norm:3.441e-02 u_cos:7.976e-01 dy:7.117e-02 y_norm:1.124e+02
+step:3150/3250 val_loss:3.30071 train_time:1362.972s step_avg:517.67ms
+step:3175 meas attn.k w_norm:5.299e+01 u_norm:2.680e-02 u_cos:7.981e-01 dy:2.235e-02 y_norm:5.367e+01
+step:3175 meas attn.proj w_norm:5.812e+01 u_norm:2.680e-02 u_cos:7.988e-01 dy:2.119e-02 y_norm:6.046e+01
+step:3175 meas attn.q w_norm:5.211e+01 u_norm:2.680e-02 u_cos:7.985e-01 dy:2.245e-02 y_norm:5.408e+01
+step:3175 meas attn.v w_norm:6.384e+01 u_norm:2.680e-02 u_cos:7.981e-01 dy:2.202e-02 y_norm:5.615e+01
+step:3175 meas mlp.fc w_norm:1.218e+02 u_norm:5.360e-02 u_cos:7.985e-01 dy:2.622e-02 y_norm:6.694e+01
+step:3175 meas mlp.proj w_norm:6.042e+01 u_norm:2.680e-02 u_cos:7.992e-01 dy:5.258e-02 y_norm:1.117e+02
+step:3175/3250 val_loss:3.29845 train_time:1375.913s step_avg:517.62ms
+step:3200 meas attn.k w_norm:5.294e+01 u_norm:1.919e-02 u_cos:7.987e-01 dy:1.517e-02 y_norm:5.379e+01
+step:3200 meas attn.proj w_norm:5.806e+01 u_norm:1.919e-02 u_cos:7.999e-01 dy:1.435e-02 y_norm:6.025e+01
+step:3200 meas attn.q w_norm:5.206e+01 u_norm:1.919e-02 u_cos:7.992e-01 dy:1.516e-02 y_norm:5.429e+01
+step:3200 meas attn.v w_norm:6.378e+01 u_norm:1.919e-02 u_cos:7.993e-01 dy:1.497e-02 y_norm:5.622e+01
+step:3200 meas mlp.fc w_norm:1.217e+02 u_norm:3.837e-02 u_cos:8.003e-01 dy:1.785e-02 y_norm:6.704e+01
+step:3200 meas mlp.proj w_norm:6.037e+01 u_norm:1.919e-02 u_cos:8.009e-01 dy:3.628e-02 y_norm:1.115e+02
+step:3200/3250 val_loss:3.29658 train_time:1388.874s step_avg:518.45ms
+step:3225 meas attn.k w_norm:5.291e+01 u_norm:1.157e-02 u_cos:8.001e-01 dy:7.725e-03 y_norm:5.365e+01
+step:3225 meas attn.proj w_norm:5.802e+01 u_norm:1.157e-02 u_cos:8.018e-01 dy:7.437e-03 y_norm:6.030e+01
+step:3225 meas attn.q w_norm:5.203e+01 u_norm:1.157e-02 u_cos:8.002e-01 dy:7.758e-03 y_norm:5.397e+01
+step:3225 meas attn.v w_norm:6.374e+01 u_norm:1.157e-02 u_cos:8.015e-01 dy:7.698e-03 y_norm:5.597e+01
+step:3225 meas mlp.fc w_norm:1.216e+02 u_norm:2.314e-02 u_cos:8.033e-01 dy:9.141e-03 y_norm:6.677e+01
+step:3225 meas mlp.proj w_norm:6.033e+01 u_norm:1.157e-02 u_cos:8.041e-01 dy:1.890e-02 y_norm:1.109e+02
+step:3225/3250 val_loss:3.29515 train_time:1401.804s step_avg:517.20ms
+step:3250 meas attn.k w_norm:5.289e+01 u_norm:3.959e-03 u_cos:8.014e-01 dy:3.017e-04 y_norm:5.368e+01
+step:3250 meas attn.proj w_norm:5.800e+01 u_norm:3.959e-03 u_cos:8.039e-01 dy:2.914e-04 y_norm:6.029e+01
+step:3250 meas attn.q w_norm:5.201e+01 u_norm:3.959e-03 u_cos:8.010e-01 dy:3.028e-04 y_norm:5.412e+01
+step:3250 meas attn.v w_norm:6.372e+01 u_norm:3.959e-03 u_cos:8.038e-01 dy:3.033e-04 y_norm:5.609e+01
+step:3250 meas mlp.fc w_norm:1.216e+02 u_norm:7.918e-03 u_cos:8.063e-01 dy:3.570e-04 y_norm:6.680e+01
+step:3250 meas mlp.proj w_norm:6.031e+01 u_norm:3.959e-03 u_cos:8.074e-01 dy:7.582e-04 y_norm:1.112e+02
+step:3250/3250 val_loss:3.29453 train_time:1414.927s step_avg:524.92ms

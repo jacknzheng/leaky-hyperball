@@ -1,0 +1,32 @@
+# Projected versus constrained tangential Muon — 2026-11-27
+
+Authorized initial comparison: two seed-0 runs, peak matrix LR 0.0275, 3250 updates each. No LR sweep or new baseline runs in this stage.
+
+Source architecture/data loader: local modded-nanogpt commit ed11f6ad1d72f695f2e827ab3baeaaaf06dc5f98 and the existing radial-run checkpoint harness. 12 layers, width 768, sequence length 1024, 524288 training tokens/update, 10485760 fixed validation tokens. Both runs use the actual nonzero initialization from tuned MuonH (including the source code's nonzero output-head initialization, despite its stale zero-head comment); attn.proj x1.25, mlp.fc x1.5, mlp.proj x3. Auxiliary AdamW LR 0.910/0.0064/0.0195, beta=(0.8,0.95), epsilon=1e-10, decay=.001, cooldown=.85. Matrix cooldown=1.0, momentum=.95. Match all random seeds and data order between arms.
+
+For both arms use the same converged FP32 polar factor, computed by 32 monotone Newton–Schulz quintic iterations (15/8,-5/4,3/8). This approximates the mathematical msign from the referenced discussion, rather than the baseline's 12-step BF16 approximation. No rectangular post-scale: the unscaled spectral budget is 1. Let g be the raw gradient of MEAN token loss, B=.95 B+.05 g, M=.05 g+.95 B (the repository's Nesterov interpolation).
+
+Projected: U=polar(M), D=U-<U,W>W/||W||F².
+Constrained: minimize ||M-lambda W||_* with a bracketed scalar secant solve, then select a tangent nuclear-norm subgradient. Opposite-sign endpoint polar factors are convexly mixed, so kinks and rank-deficient optima do not require a nonexistent derivative root. A polar-residual dual upper estimate checks convergence to normalized gap <=1e-4. There is no silent projected/clipped fallback on solver failure. The solver uses Frobenius-scaled M/W internally and stores its scalar warm start.
+
+Common rotation: c=sqrt(min(rows,columns)); theta=lr*||D||F/c. Rotate the unit weight by cos(theta) W_hat - sin(theta) D/||D||F, using sinc for zero updates. Renormalize only for floating-point drift. Radius: r_new=r exp(-lr <g,W>/alpha), alpha=1. Both settings were proposed and accepted as starting defaults. No extra matrix weight decay. Store momentum separately without mutating raw gradients.
+
+Log per matrix every 25 updates, first and last updates: raw mean-token gradient norm, pre/post weight norm, signed/raw radial gradient and its magnitude, signed/radial Muon proposal and its magnitude, <g,W>, log-radius change, actual radius change, tangent norm, intended/actual angle and both divided by LR, tangency residual, tangent/proposal spectral norms, gradient alignment, dual gap estimate, number of dual evaluations. Also whole-model gradient and weight norms, loss, training time, segment wall time. Logging includes exact SVD spectral audits at this cadence. Compare intended and measured angle; angle/LR equals ||D||F/c, not necessarily a constant through training.
+
+Numerical tests before launch: square/rectangular matrices, zero/low-rank gradients, rank-deficient weights, pure radial gradients, nonsmooth diagonal example D=diag(.5,1), constrained objective compared with independent scalar nuclear-norm minimization, and rotation/radius checks in FP32/FP64.
+
+Evaluation gate: do not reject for noisy early loss; complete 3250 updates unless divergence, failed numerical checks, or resource limits intervene. The original +.004 gate requires matched baseline steps AND seed/recipe; historical official averages are reference values, not a matched rejection gate for these two runs. No such matched baseline is being fabricated or silently added to this two-run stage. Performance claims from a single seed remain exploratory.
+
+Start with the first 10 full-batch updates on the actual training leases, preserving checkpoints for continuation. Measure constrained runtime and forecast remaining allowance before proceeding. Record failed/incomplete attempts. Checkpoint every 500 steps and on segment completion, including full Adam state, rank-local momentum/scalar warm starts, RNG state, data manifest and source hashes. Preserve outputs and release each lease after completion or a blocker.
+
+## Startup issues retained in the record
+
+The first projected attempt exited before training because the validation shard had not finished staging; the launcher now verifies every staged file's byte length against its header and requires all 20 shards before launching. The first constrained attempt computed the step-0 validation but stopped before a completed update on a false-positive spectral audit. A GPU diagnostic found default FP32 CUDA SVD reporting ~1.0004 for a polar factor whose FP64 audit and FP32 `gesvd` driver both report ~1.000001; the Gram-matrix residual supported the latter. Logged production spectral audits now explicitly use `gesvd`. These failed attempts are not optimizer-performance results.
+
+## Full-batch ten-update checks
+
+Both repaired pilots completed and checkpointed step 10. Both began with exactly the same validation loss, 10.9853477478. At step 10, projected loss was 6.4572901726 and constrained loss was 6.4594116211; these are startup values, not evidence of final performance. Across 144 sampled matrices per arm, maximum angle error was 7.45e-9 radians. Projected direction spectral norms reached 1.2253225; constrained directions remained at or below 0.99999899. Maximum logged constrained dual-gap estimate was 9.9411e-5. Steady steps in this short pilot took medians 0.209s projected and 0.340s constrained (8 H100s each), excluding compilation and infrequent diagnostics. Both resumed from their own step-10 checkpoint with identical source hashes and dataset manifests; no baseline or sweep was launched.
+
+Historical reference only: at step 3250, the repository's ten tuned Muon logs average 3.278659 (sample SD .00134345), and ten tuned MuonH logs average 3.278635 (sample SD .00125161). These are not paired seed-0 controls for this experiment and must not be used as a matched statistical rejection test.
+
+The unit spectral bound refers to the tangential direction D. The complete finite parameter displacement also contains the curvature of the spherical rotation and the independently learned radius; it is not claimed to have unit spectral norm. Exported CSV tables additionally derive the actual displacement's signed radial projection as r_post*cos(actual_angle)-r_pre, its absolute size, and its tangential size as r_post*sin(actual_angle).

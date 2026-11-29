@@ -1,0 +1,8 @@
+{
+  "status": "completed",
+  "arm": "both",
+  "steps": 24,
+  "final_validation_loss": 4.297263145446777,
+  "elapsed_seconds": 2.0429088749806397,
+  "evidence": "synthetic CPU smoke only"
+}

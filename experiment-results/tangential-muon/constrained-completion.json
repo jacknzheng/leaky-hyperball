@@ -1,0 +1,12 @@
+{
+  "last": "step:3250/3250 val_loss:3.29703 train_time:1138.218s step_avg:310.78ms",
+  "val": {
+    "step": 3250,
+    "val_loss": 3.2970292568206787,
+    "training_seconds": 1138.217737254,
+    "segment_wall_seconds": 1180.997908541,
+    "seed": 0,
+    "mode": "constrained"
+  },
+  "exit": "0"
+}

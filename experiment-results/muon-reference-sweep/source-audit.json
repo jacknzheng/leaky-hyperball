@@ -1,0 +1,18 @@
+{
+  "source_sha256": "4114f6bff01334cc8c7f5233ea477be08fe401547bc4681a57938ef1eddee169",
+  "unchanged_functions_classes": [
+    "_load_data_shard",
+    "distributed_data_generator",
+    "RMSNorm",
+    "Linear",
+    "Rotary",
+    "CausalSelfAttention",
+    "MLP",
+    "Block",
+    "GPT",
+    "zeropower_via_newtonschulz5",
+    "muon_update",
+    "print0"
+  ],
+  "source_repo_commit": "ed11f6ad1d72f695f2e827ab3baeaaaf06dc5f98"
+}

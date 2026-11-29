@@ -1,0 +1,41 @@
+{
+  "final_validation_covariance": 3.3064942359924316,
+  "final_validation_muon": 3.2774789333343506,
+  "covariance_first_norms": {
+    "run": "Normalized covariance Muon",
+    "step": 976,
+    "weight_norm": 734.294593801425,
+    "update_norm": 43.35846903342939,
+    "optimizer_only_update_norm": 43.461798224799026
+  },
+  "covariance_last_norms": {
+    "run": "Normalized covariance Muon",
+    "step": 3226,
+    "weight_norm": 5568.0511291762405,
+    "update_norm": 2.4209816218213107,
+    "optimizer_only_update_norm": 2.4201139441261708
+  },
+  "baseline_last_norms": {
+    "run": "Standard Muon",
+    "step": 3250,
+    "weight_norm": 552.3905382969901,
+    "update_norm": 0.003482435955137311,
+    "optimizer_only_update_norm": 0.0034700923926881872
+  },
+  "baseline_last_plotted_norms": {
+    "run": "Standard Muon",
+    "step": 3225,
+    "weight_norm": 552.4858987814356,
+    "update_norm": 0.09054602446418139,
+    "optimizer_only_update_norm": 0.09024148687010186
+  },
+  "covariance_max_weight_norm": {
+    "run": "Normalized covariance Muon",
+    "step": 2951,
+    "weight_norm": 5606.065066537734,
+    "update_norm": 25.2885139641143,
+    "optimizer_only_update_norm": 25.305550093348998
+  },
+  "scope": "Combined Frobenius norms across the same 72 Muon matrices; excludes AdamW parameters",
+  "caveat": "Covariance last norm sample is step 3226; baseline has step 3250. Baseline update norm reconstructed, excludes parameter rounding."
+}

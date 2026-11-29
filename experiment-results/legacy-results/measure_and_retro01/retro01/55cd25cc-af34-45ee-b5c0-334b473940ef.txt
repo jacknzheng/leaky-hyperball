@@ -1,0 +1,1352 @@
+"""
+train_leaky.py
+
+modded-nanogpt's train_gpt_simple_muonh.py (track 3, MuonH record) with RETROACTIVE RESIDUAL
+RETENTION added to MuonH. Each weight is W = R + C: R lives on the Hyperball sphere, C is a store.
+A Hyperball step throws away the residual E = X - normalize(X) = c * R_new (one number c per matrix).
+On the NEXT batch, the gradient decides how much of that residual to put into C:
+    lam = clip(-ETA_H * cos(g, E), LAM_MIN, LAM_MAX),   C += lam * E
+lam = 0 always is plain MuonH; lam = 1 always is plain Muon with no weight decay.
+Env vars: MODE ("retro" as above, or "gain": same rule but W = s * R with one number s per matrix
+and no stored snapshots), ETA_H, LAM_MIN, LAM_MAX, LAM_FIXED (skip the gradient rule, use this lam),
+DATA_DIR, LOG_DIR, SEED, RUN_NAME.
+
+This file descends from the [NanoGPT speedrun](https://github.com/KellerJordan/modded-nanogpt).
+It was prepared as a simplified version of the speedrun for use in neural net optimization research.
+
+Differs from `train_gpt_simple.py` only in the init and the optimizer: the matrix-parameter
+Muon update is replaced by MuonH (the same Newton-Schulz orthogonalised direction, applied
+via a hyperball projection that preserves the Frobenius norm of every hidden 2D weight
+matrix at every step), and the residual-side projections / mlp.fc are initialised with
+per-module multipliers on the default Kaiming init so MuonH has non-zero matrices to operate
+on from step 0.
+"""
+
+import os
+import sys
+with open(sys.argv[0]) as f:
+    code = f.read() # read the code of this file ASAP, for logging
+import uuid
+import time
+from pathlib import Path
+
+import torch
+from torch import Tensor, nn
+from torch.optim import AdamW
+import torch.nn.functional as F
+import torch.distributed as dist
+
+
+########################################
+#              Dataloader              #
+########################################
+
+def _load_data_shard(file: Path):
+    header = torch.from_file(str(file), False, 256, dtype=torch.int32) # header is 256 int32
+    assert header[0] == 20240520, "magic number mismatch in the data .bin file"
+    assert header[1] == 1, "unsupported version"
+    num_tokens = int(header[2]) # number of tokens (claimed)
+    with file.open("rb", buffering=0) as f:
+        tokens = torch.empty(num_tokens, dtype=torch.uint16, pin_memory=True)
+        f.seek(256 * 4)
+        nbytes = f.readinto(tokens.numpy()) # avoid bytes->array copy
+        assert nbytes == 2 * num_tokens, "number of tokens read does not match header"
+    return tokens
+
+def distributed_data_generator(filename_pattern: str, batch_size: int, seq_len=1024):
+    files = sorted(Path(os.environ.get("DATA_DIR", "data/fineweb10B")).glob(filename_pattern))
+    assert batch_size % dist.get_world_size() == 0
+    local_batch_size = batch_size // dist.get_world_size()
+    file_iter = iter(files)
+    tokens, pos = _load_data_shard(next(file_iter)), 0
+    while True:
+        if pos + batch_size + 1 >= len(tokens):
+            tokens, pos = _load_data_shard(next(file_iter)), 0
+        buf = tokens[pos + dist.get_rank() * local_batch_size:][:local_batch_size + 1]
+        inputs = buf[:-1].to(device="cuda", dtype=torch.int32, non_blocking=True)
+        targets = buf[1:].to(device="cuda", dtype=torch.int64, non_blocking=True)
+        pos += batch_size
+        yield inputs.view(-1, seq_len), targets.view(-1, seq_len)
+
+
+########################################
+#             Architecture             #
+########################################
+
+class RMSNorm(nn.Module):
+    def __init__(self, dim):
+        super().__init__()
+        self.gains = nn.Parameter(torch.ones(dim))
+
+    def forward(self, x):
+        return F.rms_norm(x, (x.size(-1),), weight=self.gains.type_as(x))
+
+class Linear(nn.Linear):
+    def __init__(self, in_features, out_features):
+        super().__init__(in_features, out_features, bias=True)
+
+    def forward(self, x):
+        return F.linear(x, self.weight.type_as(x), self.bias.type_as(x))
+
+class Rotary(nn.Module):
+    def __init__(self, dim: int):
+        super().__init__()
+        # half-truncate RoPE (w/ base freq tuning)
+        angular_freq = (1 / 1024) ** torch.linspace(0, 1, steps=dim//4, dtype=torch.float32)
+        self.register_buffer("angular_freq", torch.cat([angular_freq, angular_freq.new_zeros(dim//4)]))
+
+    def forward(self, x_BTHD: Tensor):
+        pos = torch.arange(x_BTHD.size(1), dtype=torch.float32, device=x_BTHD.device)
+        theta = torch.outer(pos, self.angular_freq)[None, :, None, :]
+        cos, sin = theta.cos(), theta.sin()
+        x1, x2 = x_BTHD.to(dtype=torch.float32).chunk(2, dim=-1)
+        y1 = x1 * cos + x2 * sin
+        y2 = x1 * (-sin) + x2 * cos
+        return torch.cat((y1, y2), 3).type_as(x_BTHD)
+
+class CausalSelfAttention(nn.Module):
+    def __init__(self, dim: int, head_dim=128):
+        super().__init__()
+        self.num_heads = dim // head_dim
+        self.head_dim = head_dim
+        hdim = self.num_heads * self.head_dim
+        self.q = Linear(dim, hdim)
+        self.k = Linear(dim, hdim)
+        self.v = Linear(dim, hdim)
+        self.proj = Linear(hdim, dim)
+        self.rotary = Rotary(head_dim)
+
+    def forward(self, x: Tensor):
+        B, T = x.size(0), x.size(1)
+        q = self.q(x).view(B, T, self.num_heads, self.head_dim)
+        k = self.k(x).view(B, T, self.num_heads, self.head_dim)
+        v = self.v(x).view(B, T, self.num_heads, self.head_dim)
+        q, k = F.rms_norm(q, (q.size(-1),)), F.rms_norm(k, (k.size(-1),))
+        q, k = self.rotary(q), self.rotary(k)
+        y = F.scaled_dot_product_attention(q.transpose(1, 2), k.transpose(1, 2),
+                                           v.transpose(1, 2), scale=0.12, is_causal=True).transpose(1, 2)
+        y = y.contiguous().view(B, T, self.num_heads * self.head_dim)
+        y = self.proj(y)
+        return y
+
+class MLP(nn.Module):
+    def __init__(self, dim: int):
+        super().__init__()
+        hdim = 4 * dim
+        self.fc = Linear(dim, hdim)
+        self.proj = Linear(hdim, dim)
+
+    def forward(self, x: Tensor):
+        x = self.fc(x)
+        x = x.relu().square()
+        x = self.proj(x)
+        return x
+
+class Block(nn.Module):
+    def __init__(self, dim: int):
+        super().__init__()
+        self.attn = CausalSelfAttention(dim)
+        self.mlp = MLP(dim)
+        self.norm1 = RMSNorm(dim)
+        self.norm2 = RMSNorm(dim)
+
+    def forward(self, x: Tensor):
+        x = x + self.attn(self.norm1(x))
+        x = x + self.mlp(self.norm2(x))
+        return x
+
+class GPT(nn.Module):
+    def __init__(self, vocab_size: int, num_layers: int, model_dim: int):
+        super().__init__()
+        self.embed = nn.Embedding(vocab_size, model_dim).bfloat16()
+        self.blocks = nn.ModuleList([Block(model_dim) for _ in range(num_layers)])
+        self.proj = Linear(model_dim, vocab_size)
+        self.norm1 = RMSNorm(model_dim)
+        self.norm2 = RMSNorm(model_dim)
+
+    def forward(self, inputs: Tensor, targets: Tensor):
+        x = self.norm1(self.embed(inputs))
+        for block in self.blocks:
+            x = block(x)
+        logits = self.proj(self.norm2(x)).float()
+        logits = 15 * logits * (logits.square() + 15**2).rsqrt()
+        return F.cross_entropy(logits.view(targets.numel(), -1), targets.view(-1), reduction="sum")
+
+
+########################################
+#              Optimizer               #
+########################################
+
+def zeropower_via_newtonschulz5(G: Tensor) -> Tensor:
+    assert G.ndim >= 2
+    X = G.bfloat16()
+    if G.size(-2) > G.size(-1):
+        X = X.mT
+
+    # Ensure spectral norm is at most 1
+    X = X / (X.norm(dim=(-2, -1), keepdim=True) + 1e-7)
+    # Perform the NS iterations, not optimizing for wallclock speed
+    a, b, c = 2, -1.5, 0.5
+    for _ in range(12):
+        A = X @ X.mT
+        B = b * A + c * A @ A
+        X = a * X + B @ X
+
+    if G.size(-2) > G.size(-1):
+        X = X.mT
+    return X
+
+@torch.compile
+def muon_update(grad, momentum, mu=0.95, nesterov=True):
+    momentum.lerp_(grad, 1 - mu)
+    update = grad.lerp_(momentum, mu) if nesterov else momentum
+    update = zeropower_via_newtonschulz5(update)
+    update *= max(1, grad.size(-2) / grad.size(-1))**0.5
+    return update
+
+def scale_invariant_update_(param: Tensor, update: Tensor, lr: float, eps: float = 1e-10) -> None:
+    """Hyperball-constrained step: take a Muon-orthogonalised update of size lr * ||param||,
+    then renormalise back onto the Frobenius sphere of the parameter's initial radius. Preserves
+    ||param|| exactly across training; the invariant lets us drop weight decay on hidden
+    matrices entirely (the constraint already prevents norm growth)."""
+    p_norm = param.norm()
+    u_norm = update.norm()
+    new_param = param - lr * update * p_norm / torch.clamp(u_norm, min=eps)
+    new_norm = torch.clamp(new_param.norm(), min=eps)
+    param.copy_(new_param / new_norm * p_norm)
+
+mode = os.environ.get("MODE", "retro")
+eta_h = float(os.environ.get("ETA_H", "100"))
+lam_min, lam_max = float(os.environ.get("LAM_MIN", "0")), float(os.environ.get("LAM_MAX", "1"))
+lam_fixed = float(os.environ["LAM_FIXED"]) if "LAM_FIXED" in os.environ else None
+assert mode in ("retro", "gain")
+
+# Per-matrix measurements (W = R + C is the weight the model uses, r = the fixed length of R):
+#   lam     fraction of the last residual that was kept
+#   c       this step's residual size: E = c * R_new
+#   cos_gE  cosine between this batch's gradient and the last residual (<0 = keeping it lowers the loss)
+#   W_norm  ||W|| / r
+#   C_norm  ||C|| / r
+#   dphi    angle (radians) that W turned this step: the effective angular learning rate
+STAT_NAMES = ["lam", "c", "cos_gE", "W_norm", "C_norm", "dphi"]
+
+class MuonH(torch.optim.Optimizer):
+    """MuonH: same Newton-Schulz orthogonalised direction as Muon, applied via a Frobenius-
+    norm-preserving hyperball projection. Used here for ALL hidden 2D weight matrices —
+    q, k, v, mlp.fc, attn.proj, mlp.proj — under non-zero (Kaiming-derived) init."""
+    def __init__(self, params, lr=0.014, mu=0.95):
+        assert isinstance(params, list) and len(params) >= 1 and isinstance(params[0], torch.nn.Parameter)
+        params = sorted(params, key=lambda x: x.size(), reverse=True)
+        defaults = dict(lr=lr, mu=mu)
+        super().__init__(params, defaults)
+        # running sums of STAT_NAMES, one row per matrix (same order as the sorted params)
+        self.stats = torch.zeros(len(params), len(STAT_NAMES), device=params[0].device)
+
+    @torch.no_grad()
+    def step(self):
+        world_size = dist.get_world_size()
+        rank = dist.get_rank()
+        for group in self.param_groups:
+            params = group["params"]
+            params_pad = params + [torch.empty_like(params[-1])] * (world_size - len(params) % world_size)
+            for base_i in range(0, len(params), world_size):
+                if base_i + rank < len(params):
+                    p = params[base_i + rank]
+                    state = self.state[p]
+                    if len(state) == 0:
+                        state["momentum"] = torch.zeros_like(p)
+                        state["R"] = p.clone()        # the part kept on the sphere; p itself holds W = R + C
+                        state["c"] = p.new_zeros(())  # last step's residual size: E = c * R
+                        state["s"] = p.new_ones(())   # gain mode only: W = s * R
+                    g, R, c = p.grad, state["R"], state["c"]
+                    r = R.norm()
+                    W_old = p.clone()  # only for the dphi measurement
+
+                    # 1) retroactive retention: this batch's gradient decides how much of the LAST
+                    #    residual E = c * R to keep (R already is last step's renormalised result)
+                    cos_gE = torch.sign(c) * (g * R).sum() / (g.norm() * r)
+                    lam = (-eta_h * cos_gE).clamp(lam_min, lam_max) if lam_fixed is None else p.new_tensor(lam_fixed)
+
+                    # 2) ordinary MuonH step on R
+                    update = muon_update(g, state["momentum"], mu=group["mu"])  # overwrites g in place
+                    u_hat = update.float() / update.float().norm()
+                    X = R - group["lr"] * r * u_hat
+                    x_norm = X.norm()
+                    Q = X * (r / x_norm)
+                    if mode == "retro":  # C += lam * E, then W follows R's move
+                        p.add_(lam * c * R).add_(Q - R)
+                    else:                # control: the same rule moves one number per matrix instead
+                        state["s"] += lam * c
+                        p.copy_(Q * state["s"])
+                    state["R"], state["c"] = Q, x_norm / r - 1
+
+                    p_norm = p.norm()
+                    self.stats[base_i + rank] += torch.stack([lam, c, cos_gE, p_norm / r, (p - Q).norm() / r,
+                                                              (p / p_norm - W_old / W_old.norm()).norm()])
+                dist.all_gather(params_pad[base_i:base_i + world_size], params_pad[base_i + rank])
+
+
+########################################
+#                Setup                 #
+########################################
+
+# torchrun sets these env variables
+device = torch.device("cuda", int(os.environ["LOCAL_RANK"]))
+torch.cuda.set_device(device)
+dist.init_process_group(backend="nccl", device_id=device)
+dist.barrier()
+# this code can be run equivalently with 1, 2, 4, or 8 gpus.
+assert 8 % dist.get_world_size() == 0
+
+# logging setup
+log_dir = os.environ.get("LOG_DIR", "logs")
+if dist.get_rank() == 0:
+    import wandb
+    os.makedirs(log_dir, exist_ok=True)
+    run_id = uuid.uuid4()
+    logfile = f"{log_dir}/{run_id}.txt"
+    print(logfile)
+    wandb.init(project="leaky-hyperball", name=os.environ.get("RUN_NAME", "leaky"), dir=log_dir)
+def print0(s, console=False, log=True):
+    if dist.get_rank() == 0:
+        if console:
+            print(s)
+        if log:
+            with open(logfile, "a") as f:
+                print(s, file=f)
+
+# we begin by logging this file itself
+print0(code)
+print0("="*100)
+print0(f"Running PyTorch {torch.version.__version__} compiled for CUDA {torch.version.cuda}"
+       + f" on {torch.cuda.get_device_name(device)} with world_size {dist.get_world_size()}")
+print0("="*100)
+
+val_tokens = 20 * 524288
+batch_size = 8 * 64 * 1024
+mbs = 64
+val_inputs, val_targets = next(distributed_data_generator("fineweb_val_*.bin", val_tokens))
+
+model = GPT(vocab_size=50304, num_layers=12, model_dim=768).cuda()
+for name, p in model.blocks.named_parameters():
+    if p.ndim == 2:
+        p.kind = name.split(".", 1)[1].removesuffix(".weight")  # "0.attn.q.weight" -> "attn.q"
+model.compile(dynamic=False)
+
+
+num_trials = int(sys.argv[-1]) if len(sys.argv) > 1 else 1
+
+for trial in range(num_trials):
+    seed = int(os.environ.get("SEED", "0")) + trial
+    torch.manual_seed(seed)
+    print0(f"seed:{seed} mode:{mode} eta_h:{eta_h} lam_min:{lam_min} lam_max:{lam_max} lam_fixed:{lam_fixed}", console=True)
+
+
+    ########################################
+    #       Init & Optim Hyperparams       #
+    ########################################
+
+    # we want to minimize this while still reaching 3.28 val loss
+    train_steps = 3325
+
+    # initialize model parameters. Per-module multipliers on the default nn.Linear Kaiming-uniform
+    # init (std = 1/sqrt(3*fan_in), so ~0.0208 for fan_in=768 and ~0.0104 for fan_in=3072):
+    #   - attn.proj.weight (fan_in=768):  default × 1.25 → std ≈ 0.026
+    #   - mlp.proj.weight  (fan_in=3072): default × 3.0  → std ≈ 0.031
+    #   - mlp.fc.weight    (fan_in=768):  default × 1.5  → std ≈ 0.031
+    # qkv weights keep their default init. The vocab head (proj.weight) and all "proj" biases are
+    # zeroed so initial logits are 0.
+    for name, p in model.named_parameters():
+        w = p.data
+        if name.endswith("weight"):
+            if "embed" in name:
+                w.normal_()  # default torch init
+            else:
+                w.normal_(std=0.33**0.5 / w.size(-1)**0.5)  # default torch init
+        elif name.endswith("bias"):
+            w.zero_()
+        elif name.endswith("gains"):
+            w.normal_(mean=1, std=0)
+        else:
+            raise Exception(f"Uninitialized parameter: {name}")
+        if name.endswith(".attn.proj.weight"):
+            w.mul_(1.25)
+        elif name.endswith(".mlp.proj.weight"):
+            w.mul_(3.0)
+        elif name.endswith(".mlp.fc.weight"):
+            w.mul_(1.5)
+
+    # create the optimizer(s)
+    optimizer1 = AdamW([dict(params=[model.embed.weight], lr=0.3),
+                        dict(params=[model.proj.weight], lr=1/320),
+                        dict(params=[p for p in model.parameters() if p.ndim < 2], lr=0.01)],
+                       betas=(0.8, 0.95), eps=1e-10, weight_decay=0, fused=True)
+    optimizer2 = MuonH([p for p in model.blocks.parameters() if p.ndim == 2], lr=0.018)
+    optimizers = [optimizer1, optimizer2]
+    assert set(p for opt in optimizers for group in opt.param_groups
+               for p in group["params"]) == set(model.parameters())
+    for opt in optimizers:
+        for group in opt.param_groups:
+            group["initial_lr"] = group["lr"]
+    for group in optimizer1.param_groups:
+        group["cooldown_frac"] = 0.4
+    for group in optimizer2.param_groups:
+        group["cooldown_frac"] = 1.0
+
+    # learning rate schedule: stable then decay. The h (MuonH) groups use full linear cooldown
+    # over the entire run (cooldown_frac=1.0); the aux (AdamW) group uses a shorter cooldown
+    # (cooldown_frac=0.4) to keep the embed/head learning longer before tapering.
+    def set_hparams(step):
+        progress = step / train_steps
+        assert 0 <= progress < 1
+        for opt in optimizers:
+            for group in opt.param_groups:
+                if progress < 1 - group["cooldown_frac"]:
+                    eta = 1.0
+                else:
+                    eta = (1 - progress) / group["cooldown_frac"]
+                group["lr"] = group["initial_lr"] * eta
+
+
+    ########################################
+    #        Training and Validation       #
+    ########################################
+
+    muon_params = optimizer2.param_groups[0]["params"]
+    kinds = sorted(set(p.kind for p in muon_params))
+    history = []  # one [num_matrices, len(STAT_NAMES)] tensor of window means per 25 steps
+    train_loader = distributed_data_generator("fineweb_train_*.bin", batch_size)
+    for p in model.parameters():
+        dist.broadcast(p.detach(), 0)
+    # start the clock
+    training_time = 0
+    last_val_step = 0
+    dist.barrier()
+    t0 = time.perf_counter()
+    for step in range(train_steps + 1):
+
+        # --------------- VALIDATION SECTION -----------------
+        if step == train_steps or step % 125 == 0:
+            # stop the clock
+            dist.barrier()
+            time_since_last_val = time.perf_counter() - t0
+            step_avg = time_since_last_val / (step - last_val_step) if step > 0 else float("nan")
+            last_val_step = step
+            training_time += time_since_last_val
+            model.eval()
+            val_loss = 0
+            with torch.no_grad():
+                assert len(val_inputs) % mbs == 0
+                for i in range(len(val_inputs) // mbs):
+                    val_loss += model(val_inputs[i*mbs:(i+1)*mbs], val_targets[i*mbs:(i+1)*mbs])
+            dist.all_reduce(val_loss, op=dist.ReduceOp.SUM)
+            val_loss /= val_tokens
+            print0(f"step:{step}/{train_steps} val_loss:{val_loss:.5f} train_time:{training_time:.3f}s"
+                   + f" step_avg:{1000*step_avg:.2f}ms", console=True)
+            # mean RMSNorm gain per block input: the volume knobs the model can already turn
+            gain1 = torch.stack([b.norm1.gains.mean() for b in model.blocks]).mean().item()
+            gain2 = torch.stack([b.norm2.gains.mean() for b in model.blocks]).mean().item()
+            print0(f"step:{step} gains norm1:{gain1:.4f} norm2:{gain2:.4f}", console=True)
+            if dist.get_rank() == 0:
+                wandb.log(dict(objective=val_loss.item(), val_loss=val_loss.item(), gain1=gain1, gain2=gain2), step=step)
+                if history:
+                    torch.save(dict(stats=torch.stack(history), kinds=[p.kind for p in muon_params],
+                                    names=STAT_NAMES), f"{log_dir}/{run_id}_meas.pt")
+            model.train()
+            # start the clock again
+            dist.barrier()
+            t0 = time.perf_counter()
+
+        if step == train_steps:
+            break
+
+        # --------------- TRAINING SECTION -----------------
+        inputs, targets = next(train_loader)
+        # accumulate across microbatches in case we are running with fewer than 8 gpus
+        assert len(inputs) % mbs == 0
+        for i in range(len(inputs) // mbs):
+            model(inputs[i*mbs:(i+1)*mbs], targets[i*mbs:(i+1)*mbs]).backward()
+        for name, p in model.named_parameters():
+            assert p.grad is not None, name
+            dist.all_reduce(p.grad, op=dist.ReduceOp.SUM)
+        # set optimization hyperparameters and take a step
+        set_hparams(step)
+        for opt in optimizers:
+            opt.step()
+        model.zero_grad(set_to_none=True)
+        # every 25 steps: report the measurements, averaged over those steps and over the 12 layers
+        if (step + 1) % 25 == 0:
+            dist.all_reduce(optimizer2.stats, op=dist.ReduceOp.SUM)  # each matrix is measured on one rank
+            window = optimizer2.stats / 25
+            history.append(window.cpu())
+            for kind in kinds:
+                rows = window[[i for i, p in enumerate(muon_params) if p.kind == kind]]
+                means = dict(zip(STAT_NAMES, rows.mean(0).tolist()))
+                print0(f"step:{step+1} meas {kind} " + " ".join(f"{k}:{v:.3e}" for k, v in means.items()), console=True)
+                if dist.get_rank() == 0:
+                    wandb.log({f"{kind}/{k}": v for k, v in means.items()}, step=step + 1)
+            optimizer2.stats.zero_()
+        approx_training_time = training_time + (time.perf_counter() - t0)
+        print0(f"step:{step+1}/{train_steps} train_time:{approx_training_time:.3f}s"
+               + f" step_avg:{1000*approx_training_time/(step + 1):.2f}ms", console=True, log=False)
+
+dist.destroy_process_group()
+
+====================================================================================================
+Running PyTorch 2.11.0+cu128 compiled for CUDA 12.8 on NVIDIA H100 80GB HBM3 with world_size 8
+====================================================================================================
+seed:0 mode:retro eta_h:100.0 lam_min:0.0 lam_max:1.0 lam_fixed:None
+step:0/3325 val_loss:10.98535 train_time:0.000s step_avg:nanms
+step:0 gains norm1:1.0000 norm2:1.0000
+step:25 meas attn.k lam:6.012e-04 c:2.020e-03 cos_gE:6.657e-04 W_norm:1.000e+00 C_norm:1.110e-05 dphi:1.776e-02
+step:25 meas attn.proj lam:4.188e-01 c:1.891e-03 cos_gE:-5.347e-03 W_norm:1.006e+00 C_norm:6.402e-03 dphi:1.765e-02
+step:25 meas attn.q lam:9.638e-03 c:1.330e-03 cos_gE:7.400e-04 W_norm:1.000e+00 C_norm:1.686e-04 dphi:1.785e-02
+step:25 meas attn.v lam:4.274e-01 c:2.070e-03 cos_gE:-5.585e-03 W_norm:1.007e+00 C_norm:7.326e-03 dphi:1.760e-02
+step:25 meas mlp.fc lam:8.575e-02 c:2.365e-03 cos_gE:1.586e-03 W_norm:1.002e+00 C_norm:1.690e-03 dphi:1.763e-02
+step:25 meas mlp.proj lam:2.574e-02 c:2.130e-03 cos_gE:7.973e-04 W_norm:1.000e+00 C_norm:3.279e-04 dphi:1.769e-02
+step:50 meas attn.k lam:2.760e-02 c:1.539e-03 cos_gE:2.440e-03 W_norm:1.000e+00 C_norm:4.555e-05 dphi:1.770e-02
+step:50 meas attn.proj lam:8.821e-01 c:4.463e-03 cos_gE:-1.694e-02 W_norm:1.079e+00 C_norm:8.003e-02 dphi:1.596e-02
+step:50 meas attn.q lam:3.038e-01 c:1.178e-04 cos_gE:-1.412e-03 W_norm:9.988e-01 C_norm:1.641e-03 dphi:1.778e-02
+step:50 meas attn.v lam:8.645e-01 c:4.928e-03 cos_gE:-1.544e-02 W_norm:1.087e+00 C_norm:8.834e-02 dphi:1.573e-02
+step:50 meas mlp.fc lam:6.903e-02 c:5.443e-03 cos_gE:5.496e-03 W_norm:1.008e+00 C_norm:8.567e-03 dphi:1.675e-02
+step:50 meas mlp.proj lam:2.672e-02 c:5.259e-03 cos_gE:1.860e-03 W_norm:1.003e+00 C_norm:2.578e-03 dphi:1.690e-02
+step:75 meas attn.k lam:1.426e-01 c:3.331e-04 cos_gE:-4.887e-04 W_norm:9.989e-01 C_norm:1.632e-03 dphi:1.765e-02
+step:75 meas attn.proj lam:6.549e-01 c:4.661e-03 cos_gE:-8.290e-03 W_norm:1.164e+00 C_norm:1.699e-01 dphi:1.466e-02
+step:75 meas attn.q lam:2.393e-01 c:-1.522e-04 cos_gE:-1.506e-03 W_norm:9.922e-01 C_norm:8.359e-03 dphi:1.778e-02
+step:75 meas attn.v lam:5.758e-01 c:5.204e-03 cos_gE:-6.377e-03 W_norm:1.174e+00 C_norm:1.808e-01 dphi:1.440e-02
+step:75 meas mlp.fc lam:9.815e-02 c:4.822e-03 cos_gE:3.693e-03 W_norm:1.017e+00 C_norm:1.753e-02 dphi:1.669e-02
+step:75 meas mlp.proj lam:4.380e-02 c:4.938e-03 cos_gE:1.282e-03 W_norm:1.006e+00 C_norm:6.268e-03 dphi:1.682e-02
+step:100 meas attn.k lam:6.335e-02 c:1.476e-03 cos_gE:5.617e-04 W_norm:9.998e-01 C_norm:3.707e-03 dphi:1.744e-02
+step:100 meas attn.proj lam:5.290e-01 c:4.878e-03 cos_gE:-5.462e-03 W_norm:1.220e+00 C_norm:2.339e-01 dphi:1.384e-02
+step:100 meas attn.q lam:8.134e-02 c:1.140e-03 cos_gE:1.067e-03 W_norm:9.928e-01 C_norm:8.974e-03 dphi:1.760e-02
+step:100 meas attn.v lam:4.521e-01 c:5.410e-03 cos_gE:-3.976e-03 W_norm:1.227e+00 C_norm:2.426e-01 dphi:1.363e-02
+step:100 meas mlp.fc lam:1.151e-01 c:3.964e-03 cos_gE:2.909e-03 W_norm:1.028e+00 C_norm:2.951e-02 dphi:1.660e-02
+step:100 meas mlp.proj lam:5.761e-02 c:4.334e-03 cos_gE:1.020e-03 W_norm:1.012e+00 C_norm:1.257e-02 dphi:1.675e-02
+step:125 meas attn.k lam:7.413e-02 c:1.977e-03 cos_gE:4.915e-04 W_norm:1.003e+00 C_norm:5.913e-03 dphi:1.721e-02
+step:125 meas attn.proj lam:4.303e-01 c:4.876e-03 cos_gE:-4.258e-03 W_norm:1.260e+00 C_norm:2.855e-01 dphi:1.329e-02
+step:125 meas attn.q lam:8.548e-02 c:1.758e-03 cos_gE:4.858e-04 W_norm:9.964e-01 C_norm:8.066e-03 dphi:1.735e-02
+step:125 meas attn.v lam:3.474e-01 c:5.333e-03 cos_gE:-2.838e-03 W_norm:1.262e+00 C_norm:2.897e-01 dphi:1.316e-02
+step:125 meas mlp.fc lam:1.250e-01 c:3.609e-03 cos_gE:2.352e-03 W_norm:1.037e+00 C_norm:4.096e-02 dphi:1.640e-02
+step:125 meas mlp.proj lam:5.964e-02 c:4.094e-03 cos_gE:8.029e-04 W_norm:1.018e+00 C_norm:1.935e-02 dphi:1.658e-02
+step:125/3325 val_loss:4.83972 train_time:23.442s step_avg:187.54ms
+step:125 gains norm1:1.1076 norm2:0.8715
+step:150 meas attn.k lam:6.771e-02 c:2.134e-03 cos_gE:4.867e-04 W_norm:1.006e+00 C_norm:8.713e-03 dphi:1.700e-02
+step:150 meas attn.proj lam:4.045e-01 c:4.703e-03 cos_gE:-4.069e-03 W_norm:1.292e+00 C_norm:3.300e-01 dphi:1.289e-02
+step:150 meas attn.q lam:1.045e-01 c:2.010e-03 cos_gE:3.674e-04 W_norm:1.001e+00 C_norm:8.426e-03 dphi:1.710e-02
+step:150 meas attn.v lam:3.261e-01 c:5.100e-03 cos_gE:-2.533e-03 W_norm:1.289e+00 C_norm:3.293e-01 dphi:1.283e-02
+step:150 meas mlp.fc lam:1.796e-01 c:3.366e-03 cos_gE:2.321e-03 W_norm:1.047e+00 C_norm:5.239e-02 dphi:1.618e-02
+step:150 meas mlp.proj lam:8.265e-02 c:3.885e-03 cos_gE:7.953e-04 W_norm:1.024e+00 C_norm:2.624e-02 dphi:1.641e-02
+step:175 meas attn.k lam:8.365e-02 c:2.184e-03 cos_gE:4.879e-04 W_norm:1.010e+00 C_norm:1.164e-02 dphi:1.680e-02
+step:175 meas attn.proj lam:3.726e-01 c:4.514e-03 cos_gE:-3.932e-03 W_norm:1.320e+00 C_norm:3.700e-01 dphi:1.255e-02
+step:175 meas attn.q lam:1.137e-01 c:2.151e-03 cos_gE:2.672e-04 W_norm:1.006e+00 C_norm:1.084e-02 dphi:1.686e-02
+step:175 meas attn.v lam:2.897e-01 c:4.862e-03 cos_gE:-2.269e-03 W_norm:1.311e+00 C_norm:3.633e-01 dphi:1.258e-02
+step:175 meas mlp.fc lam:1.830e-01 c:3.254e-03 cos_gE:2.126e-03 W_norm:1.057e+00 C_norm:6.404e-02 dphi:1.593e-02
+step:175 meas mlp.proj lam:8.543e-02 c:3.758e-03 cos_gE:7.618e-04 W_norm:1.030e+00 C_norm:3.287e-02 dphi:1.621e-02
+step:200 meas attn.k lam:7.294e-02 c:2.333e-03 cos_gE:3.914e-04 W_norm:1.014e+00 C_norm:1.539e-02 dphi:1.658e-02
+step:200 meas attn.proj lam:3.521e-01 c:4.438e-03 cos_gE:-2.809e-03 W_norm:1.345e+00 C_norm:4.068e-01 dphi:1.226e-02
+step:200 meas attn.q lam:1.284e-01 c:2.326e-03 cos_gE:1.931e-04 W_norm:1.013e+00 C_norm:1.563e-02 dphi:1.659e-02
+step:200 meas attn.v lam:2.616e-01 c:4.762e-03 cos_gE:-1.492e-03 W_norm:1.328e+00 C_norm:3.932e-01 dphi:1.236e-02
+step:200 meas mlp.fc lam:1.918e-01 c:3.302e-03 cos_gE:1.623e-03 W_norm:1.068e+00 C_norm:7.758e-02 dphi:1.563e-02
+step:200 meas mlp.proj lam:7.500e-02 c:3.773e-03 cos_gE:5.780e-04 W_norm:1.035e+00 C_norm:4.026e-02 dphi:1.599e-02
+step:225 meas attn.k lam:6.900e-02 c:2.502e-03 cos_gE:4.007e-04 W_norm:1.017e+00 C_norm:1.892e-02 dphi:1.637e-02
+step:225 meas attn.proj lam:3.271e-01 c:4.265e-03 cos_gE:-2.086e-03 W_norm:1.362e+00 C_norm:4.373e-01 dphi:1.205e-02
+step:225 meas attn.q lam:1.021e-01 c:2.530e-03 cos_gE:4.090e-04 W_norm:1.019e+00 C_norm:2.127e-02 dphi:1.634e-02
+step:225 meas attn.v lam:2.257e-01 c:4.590e-03 cos_gE:-1.050e-03 W_norm:1.339e+00 C_norm:4.174e-01 dphi:1.220e-02
+step:225 meas mlp.fc lam:1.989e-01 c:3.379e-03 cos_gE:1.511e-03 W_norm:1.080e+00 C_norm:9.221e-02 dphi:1.532e-02
+step:225 meas mlp.proj lam:8.341e-02 c:3.805e-03 cos_gE:5.493e-04 W_norm:1.041e+00 C_norm:4.784e-02 dphi:1.576e-02
+step:250 meas attn.k lam:8.454e-02 c:2.536e-03 cos_gE:3.608e-04 W_norm:1.020e+00 C_norm:2.297e-02 dphi:1.618e-02
+step:250 meas attn.proj lam:3.074e-01 c:4.029e-03 cos_gE:-1.586e-03 W_norm:1.376e+00 C_norm:4.639e-01 dphi:1.189e-02
+step:250 meas attn.q lam:1.263e-01 c:2.549e-03 cos_gE:2.786e-04 W_norm:1.025e+00 C_norm:2.807e-02 dphi:1.610e-02
+step:250 meas attn.v lam:2.025e-01 c:4.345e-03 cos_gE:-8.049e-04 W_norm:1.345e+00 C_norm:4.364e-01 dphi:1.211e-02
+step:250 meas mlp.fc lam:2.226e-01 c:3.374e-03 cos_gE:1.214e-03 W_norm:1.091e+00 C_norm:1.065e-01 dphi:1.503e-02
+step:250 meas mlp.proj lam:9.871e-02 c:3.733e-03 cos_gE:4.242e-04 W_norm:1.047e+00 C_norm:5.519e-02 dphi:1.556e-02
+step:250/3325 val_loss:4.19769 train_time:42.281s step_avg:150.71ms
+step:250 gains norm1:1.1649 norm2:0.7834
+step:275 meas attn.k lam:7.158e-02 c:2.519e-03 cos_gE:3.694e-04 W_norm:1.023e+00 C_norm:2.716e-02 dphi:1.600e-02
+step:275 meas attn.proj lam:2.949e-01 c:3.840e-03 cos_gE:-1.417e-03 W_norm:1.388e+00 C_norm:4.879e-01 dphi:1.174e-02
+step:275 meas attn.q lam:1.415e-01 c:2.538e-03 cos_gE:2.595e-04 W_norm:1.030e+00 C_norm:3.431e-02 dphi:1.589e-02
+step:275 meas attn.v lam:2.037e-01 c:4.163e-03 cos_gE:-7.059e-04 W_norm:1.350e+00 C_norm:4.529e-01 dphi:1.201e-02
+step:275 meas mlp.fc lam:2.423e-01 c:3.324e-03 cos_gE:1.129e-03 W_norm:1.103e+00 C_norm:1.217e-01 dphi:1.476e-02
+step:275 meas mlp.proj lam:1.300e-01 c:3.649e-03 cos_gE:4.105e-04 W_norm:1.054e+00 C_norm:6.378e-02 dphi:1.534e-02
+step:300 meas attn.k lam:6.463e-02 c:2.482e-03 cos_gE:4.093e-04 W_norm:1.026e+00 C_norm:3.063e-02 dphi:1.583e-02
+step:300 meas attn.proj lam:2.695e-01 c:3.699e-03 cos_gE:-8.914e-04 W_norm:1.398e+00 C_norm:5.087e-01 dphi:1.159e-02
+step:300 meas attn.q lam:7.395e-02 c:2.532e-03 cos_gE:4.338e-04 W_norm:1.036e+00 C_norm:4.078e-02 dphi:1.567e-02
+step:300 meas attn.v lam:1.698e-01 c:4.012e-03 cos_gE:-4.766e-04 W_norm:1.354e+00 C_norm:4.678e-01 dphi:1.191e-02
+step:300 meas mlp.fc lam:1.523e-01 c:3.311e-03 cos_gE:1.124e-03 W_norm:1.114e+00 C_norm:1.357e-01 dphi:1.449e-02
+step:300 meas mlp.proj lam:6.323e-02 c:3.609e-03 cos_gE:4.082e-04 W_norm:1.060e+00 C_norm:7.221e-02 dphi:1.512e-02
+step:325 meas attn.k lam:5.981e-02 c:2.489e-03 cos_gE:3.977e-04 W_norm:1.028e+00 C_norm:3.396e-02 dphi:1.566e-02
+step:325 meas attn.proj lam:2.651e-01 c:3.566e-03 cos_gE:-9.541e-04 W_norm:1.405e+00 C_norm:5.268e-01 dphi:1.147e-02
+step:325 meas attn.q lam:1.420e-01 c:2.527e-03 cos_gE:3.225e-04 W_norm:1.040e+00 C_norm:4.641e-02 dphi:1.548e-02
+step:325 meas attn.v lam:1.811e-01 c:3.880e-03 cos_gE:-5.235e-04 W_norm:1.356e+00 C_norm:4.800e-01 dphi:1.183e-02
+step:325 meas mlp.fc lam:2.233e-01 c:3.283e-03 cos_gE:1.165e-03 W_norm:1.121e+00 C_norm:1.467e-01 dphi:1.428e-02
+step:325 meas mlp.proj lam:1.104e-01 c:3.571e-03 cos_gE:4.284e-04 W_norm:1.064e+00 C_norm:7.830e-02 dphi:1.495e-02
+step:350 meas attn.k lam:6.220e-02 c:2.445e-03 cos_gE:3.776e-04 W_norm:1.030e+00 C_norm:3.693e-02 dphi:1.550e-02
+step:350 meas attn.proj lam:2.499e-01 c:3.398e-03 cos_gE:-6.258e-04 W_norm:1.412e+00 C_norm:5.434e-01 dphi:1.135e-02
+step:350 meas attn.q lam:1.016e-01 c:2.474e-03 cos_gE:3.888e-04 W_norm:1.045e+00 C_norm:5.290e-02 dphi:1.528e-02
+step:350 meas attn.v lam:1.541e-01 c:3.708e-03 cos_gE:-3.573e-04 W_norm:1.358e+00 C_norm:4.913e-01 dphi:1.175e-02
+step:350 meas mlp.fc lam:1.524e-01 c:3.199e-03 cos_gE:1.131e-03 W_norm:1.130e+00 C_norm:1.586e-01 dphi:1.406e-02
+step:350 meas mlp.proj lam:7.408e-02 c:3.463e-03 cos_gE:4.542e-04 W_norm:1.069e+00 C_norm:8.517e-02 dphi:1.477e-02
+step:375 meas attn.k lam:6.369e-02 c:2.427e-03 cos_gE:3.912e-04 W_norm:1.032e+00 C_norm:4.003e-02 dphi:1.534e-02
+step:375 meas attn.proj lam:2.551e-01 c:3.315e-03 cos_gE:-5.410e-04 W_norm:1.419e+00 C_norm:5.581e-01 dphi:1.123e-02
+step:375 meas attn.q lam:1.490e-01 c:2.458e-03 cos_gE:3.404e-04 W_norm:1.050e+00 C_norm:5.892e-02 dphi:1.509e-02
+step:375 meas attn.v lam:1.647e-01 c:3.625e-03 cos_gE:-3.414e-04 W_norm:1.360e+00 C_norm:5.013e-01 dphi:1.166e-02
+step:375 meas mlp.fc lam:1.971e-01 c:3.182e-03 cos_gE:1.394e-03 W_norm:1.137e+00 C_norm:1.695e-01 dphi:1.385e-02
+step:375 meas mlp.proj lam:8.984e-02 c:3.434e-03 cos_gE:5.723e-04 W_norm:1.073e+00 C_norm:9.113e-02 dphi:1.460e-02
+step:375/3325 val_loss:3.98102 train_time:60.948s step_avg:149.34ms
+step:375 gains norm1:1.1918 norm2:0.7484
+step:400 meas attn.k lam:6.667e-02 c:2.417e-03 cos_gE:3.046e-04 W_norm:1.034e+00 C_norm:4.318e-02 dphi:1.518e-02
+step:400 meas attn.proj lam:2.382e-01 c:3.218e-03 cos_gE:-2.676e-04 W_norm:1.424e+00 C_norm:5.718e-01 dphi:1.111e-02
+step:400 meas attn.q lam:1.271e-01 c:2.437e-03 cos_gE:3.776e-04 W_norm:1.056e+00 C_norm:6.627e-02 dphi:1.487e-02
+step:400 meas attn.v lam:1.472e-01 c:3.533e-03 cos_gE:-2.512e-04 W_norm:1.361e+00 C_norm:5.101e-01 dphi:1.157e-02
+step:400 meas mlp.fc lam:2.049e-01 c:3.140e-03 cos_gE:1.251e-03 W_norm:1.146e+00 C_norm:1.821e-01 dphi:1.363e-02
+step:400 meas mlp.proj lam:9.736e-02 c:3.380e-03 cos_gE:5.196e-04 W_norm:1.077e+00 C_norm:9.781e-02 dphi:1.442e-02
+step:425 meas attn.k lam:4.381e-02 c:2.370e-03 cos_gE:4.832e-04 W_norm:1.036e+00 C_norm:4.572e-02 dphi:1.503e-02
+step:425 meas attn.proj lam:2.336e-01 c:3.128e-03 cos_gE:-6.866e-06 W_norm:1.431e+00 C_norm:5.851e-01 dphi:1.099e-02
+step:425 meas attn.q lam:1.243e-01 c:2.414e-03 cos_gE:4.467e-04 W_norm:1.060e+00 C_norm:7.226e-02 dphi:1.469e-02
+step:425 meas attn.v lam:1.516e-01 c:3.438e-03 cos_gE:-5.943e-05 W_norm:1.364e+00 C_norm:5.193e-01 dphi:1.147e-02
+step:425 meas mlp.fc lam:2.331e-01 c:3.096e-03 cos_gE:1.034e-03 W_norm:1.155e+00 C_norm:1.941e-01 dphi:1.341e-02
+step:425 meas mlp.proj lam:1.200e-01 c:3.331e-03 cos_gE:3.892e-04 W_norm:1.082e+00 C_norm:1.048e-01 dphi:1.423e-02
+step:450 meas attn.k lam:7.084e-02 c:2.346e-03 cos_gE:4.288e-04 W_norm:1.038e+00 C_norm:4.842e-02 dphi:1.488e-02
+step:450 meas attn.proj lam:2.437e-01 c:3.039e-03 cos_gE:-1.441e-04 W_norm:1.436e+00 C_norm:5.969e-01 dphi:1.088e-02
+step:450 meas attn.q lam:1.344e-01 c:2.368e-03 cos_gE:4.445e-04 W_norm:1.064e+00 C_norm:7.826e-02 dphi:1.451e-02
+step:450 meas attn.v lam:1.580e-01 c:3.353e-03 cos_gE:-1.652e-04 W_norm:1.366e+00 C_norm:5.271e-01 dphi:1.138e-02
+step:450 meas mlp.fc lam:1.769e-01 c:3.041e-03 cos_gE:1.401e-03 W_norm:1.163e+00 C_norm:2.049e-01 dphi:1.321e-02
+step:450 meas mlp.proj lam:8.807e-02 c:3.266e-03 cos_gE:5.977e-04 W_norm:1.087e+00 C_norm:1.110e-01 dphi:1.407e-02
+step:475 meas attn.k lam:6.218e-02 c:2.304e-03 cos_gE:4.375e-04 W_norm:1.040e+00 C_norm:5.128e-02 dphi:1.473e-02
+step:475 meas attn.proj lam:2.113e-01 c:2.916e-03 cos_gE:6.064e-05 W_norm:1.440e+00 C_norm:6.077e-01 dphi:1.078e-02
+step:475 meas attn.q lam:1.250e-01 c:2.317e-03 cos_gE:5.418e-04 W_norm:1.068e+00 C_norm:8.410e-02 dphi:1.433e-02
+step:475 meas attn.v lam:1.302e-01 c:3.231e-03 cos_gE:-8.563e-05 W_norm:1.368e+00 C_norm:5.344e-01 dphi:1.129e-02
+step:475 meas mlp.fc lam:1.558e-01 c:2.963e-03 cos_gE:1.408e-03 W_norm:1.168e+00 C_norm:2.138e-01 dphi:1.305e-02
+step:475 meas mlp.proj lam:7.549e-02 c:3.182e-03 cos_gE:6.187e-04 W_norm:1.089e+00 C_norm:1.161e-01 dphi:1.392e-02
+step:500 meas attn.k lam:6.325e-02 c:2.261e-03 cos_gE:4.789e-04 W_norm:1.041e+00 C_norm:5.402e-02 dphi:1.458e-02
+step:500 meas attn.proj lam:1.836e-01 c:2.840e-03 cos_gE:1.962e-04 W_norm:1.443e+00 C_norm:6.172e-01 dphi:1.067e-02
+step:500 meas attn.q lam:1.075e-01 c:2.285e-03 cos_gE:6.001e-04 W_norm:1.072e+00 C_norm:8.945e-02 dphi:1.416e-02
+step:500 meas attn.v lam:1.032e-01 c:3.150e-03 cos_gE:-5.248e-05 W_norm:1.368e+00 C_norm:5.404e-01 dphi:1.120e-02
+step:500 meas mlp.fc lam:1.284e-01 c:2.922e-03 cos_gE:1.335e-03 W_norm:1.172e+00 C_norm:2.216e-01 dphi:1.289e-02
+step:500 meas mlp.proj lam:6.599e-02 c:3.137e-03 cos_gE:5.816e-04 W_norm:1.092e+00 C_norm:1.207e-01 dphi:1.377e-02
+step:500/3325 val_loss:3.86904 train_time:79.717s step_avg:150.15ms
+step:500 gains norm1:1.2119 norm2:0.7276
+step:525 meas attn.k lam:6.187e-02 c:2.223e-03 cos_gE:3.971e-04 W_norm:1.043e+00 C_norm:5.667e-02 dphi:1.443e-02
+step:525 meas attn.proj lam:2.408e-01 c:2.753e-03 cos_gE:3.650e-04 W_norm:1.448e+00 C_norm:6.269e-01 dphi:1.057e-02
+step:525 meas attn.q lam:1.284e-01 c:2.241e-03 cos_gE:5.287e-04 W_norm:1.076e+00 C_norm:9.489e-02 dphi:1.399e-02
+step:525 meas attn.v lam:1.589e-01 c:3.062e-03 cos_gE:2.125e-05 W_norm:1.370e+00 C_norm:5.470e-01 dphi:1.111e-02
+step:525 meas mlp.fc lam:1.979e-01 c:2.857e-03 cos_gE:1.426e-03 W_norm:1.178e+00 C_norm:2.303e-01 dphi:1.272e-02
+step:525 meas mlp.proj lam:9.930e-02 c:3.066e-03 cos_gE:6.267e-04 W_norm:1.095e+00 C_norm:1.257e-01 dphi:1.362e-02
+step:550 meas attn.k lam:6.467e-02 c:2.199e-03 cos_gE:4.968e-04 W_norm:1.045e+00 C_norm:5.932e-02 dphi:1.428e-02
+step:550 meas attn.proj lam:2.053e-01 c:2.683e-03 cos_gE:6.071e-04 W_norm:1.453e+00 C_norm:6.361e-01 dphi:1.045e-02
+step:550 meas attn.q lam:8.947e-02 c:2.203e-03 cos_gE:6.179e-04 W_norm:1.078e+00 C_norm:9.910e-02 dphi:1.384e-02
+step:550 meas attn.v lam:1.239e-01 c:2.989e-03 cos_gE:1.168e-04 W_norm:1.372e+00 C_norm:5.530e-01 dphi:1.101e-02
+step:550 meas mlp.fc lam:1.102e-01 c:2.816e-03 cos_gE:1.254e-03 W_norm:1.181e+00 C_norm:2.373e-01 dphi:1.257e-02
+step:550 meas mlp.proj lam:5.446e-02 c:3.017e-03 cos_gE:5.586e-04 W_norm:1.097e+00 C_norm:1.297e-01 dphi:1.348e-02
+step:575 meas attn.k lam:5.359e-02 c:2.171e-03 cos_gE:5.066e-04 W_norm:1.046e+00 C_norm:6.154e-02 dphi:1.413e-02
+step:575 meas attn.proj lam:1.943e-01 c:2.622e-03 cos_gE:6.498e-04 W_norm:1.456e+00 C_norm:6.441e-01 dphi:1.035e-02
+step:575 meas attn.q lam:1.339e-01 c:2.185e-03 cos_gE:6.532e-04 W_norm:1.081e+00 C_norm:1.039e-01 dphi:1.368e-02
+step:575 meas attn.v lam:1.256e-01 c:2.924e-03 cos_gE:1.542e-04 W_norm:1.374e+00 C_norm:5.585e-01 dphi:1.092e-02
+step:575 meas mlp.fc lam:2.191e-01 c:2.780e-03 cos_gE:1.335e-03 W_norm:1.186e+00 C_norm:2.449e-01 dphi:1.241e-02
+step:575 meas mlp.proj lam:1.234e-01 c:2.981e-03 cos_gE:5.939e-04 W_norm:1.100e+00 C_norm:1.343e-01 dphi:1.332e-02
+step:600 meas attn.k lam:5.652e-02 c:2.140e-03 cos_gE:4.572e-04 W_norm:1.047e+00 C_norm:6.381e-02 dphi:1.399e-02
+step:600 meas attn.proj lam:2.416e-01 c:2.567e-03 cos_gE:5.095e-04 W_norm:1.461e+00 C_norm:6.528e-01 dphi:1.024e-02
+step:600 meas attn.q lam:1.351e-01 c:2.154e-03 cos_gE:5.586e-04 W_norm:1.085e+00 C_norm:1.092e-01 dphi:1.351e-02
+step:600 meas attn.v lam:1.514e-01 c:2.877e-03 cos_gE:4.225e-05 W_norm:1.377e+00 C_norm:5.646e-01 dphi:1.081e-02
+step:600 meas mlp.fc lam:1.885e-01 c:2.724e-03 cos_gE:1.589e-03 W_norm:1.195e+00 C_norm:2.558e-01 dphi:1.221e-02
+step:600 meas mlp.proj lam:1.005e-01 c:2.921e-03 cos_gE:7.497e-04 W_norm:1.106e+00 C_norm:1.413e-01 dphi:1.314e-02
+step:625 meas attn.k lam:6.992e-02 c:2.100e-03 cos_gE:5.855e-04 W_norm:1.049e+00 C_norm:6.614e-02 dphi:1.385e-02
+step:625 meas attn.proj lam:2.102e-01 c:2.492e-03 cos_gE:6.543e-04 W_norm:1.465e+00 C_norm:6.606e-01 dphi:1.013e-02
+step:625 meas attn.q lam:1.091e-01 c:2.111e-03 cos_gE:8.421e-04 W_norm:1.088e+00 C_norm:1.140e-01 dphi:1.335e-02
+step:625 meas attn.v lam:1.310e-01 c:2.796e-03 cos_gE:1.385e-04 W_norm:1.379e+00 C_norm:5.699e-01 dphi:1.071e-02
+step:625 meas mlp.fc lam:1.296e-01 c:2.674e-03 cos_gE:1.633e-03 W_norm:1.198e+00 C_norm:2.616e-01 dphi:1.207e-02
+step:625 meas mlp.proj lam:6.567e-02 c:2.864e-03 cos_gE:7.799e-04 W_norm:1.107e+00 C_norm:1.446e-01 dphi:1.301e-02
+step:625/3325 val_loss:3.79532 train_time:98.587s step_avg:150.96ms
+step:625 gains norm1:1.2279 norm2:0.7150
+step:650 meas attn.k lam:6.240e-02 c:2.048e-03 cos_gE:5.010e-04 W_norm:1.051e+00 C_norm:6.866e-02 dphi:1.370e-02
+step:650 meas attn.proj lam:1.978e-01 c:2.415e-03 cos_gE:8.255e-04 W_norm:1.469e+00 C_norm:6.679e-01 dphi:1.002e-02
+step:650 meas attn.q lam:1.358e-01 c:2.058e-03 cos_gE:6.632e-04 W_norm:1.091e+00 C_norm:1.185e-01 dphi:1.320e-02
+step:650 meas attn.v lam:1.269e-01 c:2.710e-03 cos_gE:1.501e-04 W_norm:1.381e+00 C_norm:5.749e-01 dphi:1.061e-02
+step:650 meas mlp.fc lam:1.334e-01 c:2.605e-03 cos_gE:1.557e-03 W_norm:1.201e+00 C_norm:2.680e-01 dphi:1.194e-02
+step:650 meas mlp.proj lam:6.422e-02 c:2.792e-03 cos_gE:7.567e-04 W_norm:1.109e+00 C_norm:1.483e-01 dphi:1.288e-02
+step:675 meas attn.k lam:7.335e-02 c:2.026e-03 cos_gE:5.383e-04 W_norm:1.053e+00 C_norm:7.124e-02 dphi:1.355e-02
+step:675 meas attn.proj lam:2.075e-01 c:2.370e-03 cos_gE:8.859e-04 W_norm:1.472e+00 C_norm:6.749e-01 dphi:9.915e-03
+step:675 meas attn.q lam:1.389e-01 c:2.029e-03 cos_gE:6.529e-04 W_norm:1.094e+00 C_norm:1.233e-01 dphi:1.304e-02
+step:675 meas attn.v lam:1.256e-01 c:2.676e-03 cos_gE:2.419e-04 W_norm:1.383e+00 C_norm:5.797e-01 dphi:1.051e-02
+step:675 meas mlp.fc lam:2.075e-01 c:2.572e-03 cos_gE:1.462e-03 W_norm:1.206e+00 C_norm:2.751e-01 dphi:1.178e-02
+step:675 meas mlp.proj lam:1.204e-01 c:2.758e-03 cos_gE:6.779e-04 W_norm:1.112e+00 C_norm:1.527e-01 dphi:1.273e-02
+step:700 meas attn.k lam:6.266e-02 c:1.979e-03 cos_gE:6.535e-04 W_norm:1.054e+00 C_norm:7.341e-02 dphi:1.341e-02
+step:700 meas attn.proj lam:1.567e-01 c:2.289e-03 cos_gE:9.312e-04 W_norm:1.475e+00 C_norm:6.809e-01 dphi:9.813e-03
+step:700 meas attn.q lam:9.528e-02 c:1.982e-03 cos_gE:9.120e-04 W_norm:1.097e+00 C_norm:1.276e-01 dphi:1.289e-02
+step:700 meas attn.v lam:1.019e-01 c:2.584e-03 cos_gE:2.194e-04 W_norm:1.384e+00 C_norm:5.838e-01 dphi:1.041e-02
+step:700 meas mlp.fc lam:1.168e-01 c:2.504e-03 cos_gE:1.566e-03 W_norm:1.210e+00 C_norm:2.817e-01 dphi:1.163e-02
+step:700 meas mlp.proj lam:5.178e-02 c:2.686e-03 cos_gE:7.482e-04 W_norm:1.115e+00 C_norm:1.568e-01 dphi:1.258e-02
+step:725 meas attn.k lam:6.882e-02 c:1.953e-03 cos_gE:5.374e-04 W_norm:1.056e+00 C_norm:7.583e-02 dphi:1.326e-02
+step:725 meas attn.proj lam:1.749e-01 c:2.250e-03 cos_gE:1.106e-03 W_norm:1.477e+00 C_norm:6.867e-01 dphi:9.715e-03
+step:725 meas attn.q lam:1.158e-01 c:1.953e-03 cos_gE:8.242e-04 W_norm:1.100e+00 C_norm:1.316e-01 dphi:1.274e-02
+step:725 meas attn.v lam:1.170e-01 c:2.537e-03 cos_gE:3.107e-04 W_norm:1.386e+00 C_norm:5.881e-01 dphi:1.032e-02
+step:725 meas mlp.fc lam:1.680e-01 c:2.461e-03 cos_gE:1.632e-03 W_norm:1.214e+00 C_norm:2.877e-01 dphi:1.150e-02
+step:725 meas mlp.proj lam:9.068e-02 c:2.639e-03 cos_gE:8.056e-04 W_norm:1.116e+00 C_norm:1.603e-01 dphi:1.245e-02
+step:750 meas attn.k lam:6.210e-02 c:1.936e-03 cos_gE:5.442e-04 W_norm:1.057e+00 C_norm:7.811e-02 dphi:1.312e-02
+step:750 meas attn.proj lam:1.874e-01 c:2.201e-03 cos_gE:1.123e-03 W_norm:1.480e+00 C_norm:6.927e-01 dphi:9.611e-03
+step:750 meas attn.q lam:1.305e-01 c:1.924e-03 cos_gE:7.212e-04 W_norm:1.102e+00 C_norm:1.357e-01 dphi:1.259e-02
+step:750 meas attn.v lam:1.239e-01 c:2.481e-03 cos_gE:3.022e-04 W_norm:1.388e+00 C_norm:5.925e-01 dphi:1.021e-02
+step:750 meas mlp.fc lam:1.539e-01 c:2.436e-03 cos_gE:1.731e-03 W_norm:1.218e+00 C_norm:2.944e-01 dphi:1.134e-02
+step:750 meas mlp.proj lam:8.216e-02 c:2.605e-03 cos_gE:8.914e-04 W_norm:1.119e+00 C_norm:1.644e-01 dphi:1.230e-02
+step:750/3325 val_loss:3.74820 train_time:117.207s step_avg:148.96ms
+step:750 gains norm1:1.2414 norm2:0.7072
+step:775 meas attn.k lam:6.513e-02 c:1.902e-03 cos_gE:5.788e-04 W_norm:1.059e+00 C_norm:8.027e-02 dphi:1.298e-02
+step:775 meas attn.proj lam:1.868e-01 c:2.158e-03 cos_gE:1.256e-03 W_norm:1.482e+00 C_norm:6.978e-01 dphi:9.511e-03
+step:775 meas attn.q lam:1.194e-01 c:1.893e-03 cos_gE:8.044e-04 W_norm:1.104e+00 C_norm:1.395e-01 dphi:1.245e-02
+step:775 meas attn.v lam:1.122e-01 c:2.444e-03 cos_gE:3.091e-04 W_norm:1.389e+00 C_norm:5.960e-01 dphi:1.011e-02
+step:775 meas mlp.fc lam:1.671e-01 c:2.389e-03 cos_gE:1.746e-03 W_norm:1.221e+00 C_norm:2.998e-01 dphi:1.121e-02
+step:775 meas mlp.proj lam:8.874e-02 c:2.560e-03 cos_gE:8.785e-04 W_norm:1.121e+00 C_norm:1.675e-01 dphi:1.217e-02
+step:800 meas attn.k lam:7.481e-02 c:1.861e-03 cos_gE:6.649e-04 W_norm:1.060e+00 C_norm:8.244e-02 dphi:1.284e-02
+step:800 meas attn.proj lam:2.418e-01 c:2.093e-03 cos_gE:1.021e-03 W_norm:1.487e+00 C_norm:7.040e-01 dphi:9.401e-03
+step:800 meas attn.q lam:1.365e-01 c:1.856e-03 cos_gE:8.759e-04 W_norm:1.107e+00 C_norm:1.438e-01 dphi:1.229e-02
+step:800 meas attn.v lam:1.512e-01 c:2.374e-03 cos_gE:2.862e-04 W_norm:1.392e+00 C_norm:6.003e-01 dphi:1.001e-02
+step:800 meas mlp.fc lam:1.380e-01 c:2.343e-03 cos_gE:1.737e-03 W_norm:1.225e+00 C_norm:3.061e-01 dphi:1.106e-02
+step:800 meas mlp.proj lam:6.867e-02 c:2.512e-03 cos_gE:8.753e-04 W_norm:1.123e+00 C_norm:1.713e-01 dphi:1.203e-02
+step:825 meas attn.k lam:5.347e-02 c:1.843e-03 cos_gE:6.211e-04 W_norm:1.061e+00 C_norm:8.458e-02 dphi:1.269e-02
+step:825 meas attn.proj lam:1.614e-01 c:2.041e-03 cos_gE:1.186e-03 W_norm:1.490e+00 C_norm:7.092e-01 dphi:9.295e-03
+step:825 meas attn.q lam:1.011e-01 c:1.827e-03 cos_gE:9.590e-04 W_norm:1.110e+00 C_norm:1.477e-01 dphi:1.215e-02
+step:825 meas attn.v lam:9.893e-02 c:2.321e-03 cos_gE:3.213e-04 W_norm:1.394e+00 C_norm:6.040e-01 dphi:9.902e-03
+step:825 meas mlp.fc lam:9.900e-02 c:2.300e-03 cos_gE:1.793e-03 W_norm:1.228e+00 C_norm:3.109e-01 dphi:1.094e-02
+step:825 meas mlp.proj lam:4.975e-02 c:2.462e-03 cos_gE:8.956e-04 W_norm:1.124e+00 C_norm:1.740e-01 dphi:1.190e-02
+step:850 meas attn.k lam:6.822e-02 c:1.807e-03 cos_gE:5.471e-04 W_norm:1.063e+00 C_norm:8.650e-02 dphi:1.255e-02
+step:850 meas attn.proj lam:1.639e-01 c:2.009e-03 cos_gE:1.492e-03 W_norm:1.492e+00 C_norm:7.138e-01 dphi:9.194e-03
+step:850 meas attn.q lam:1.402e-01 c:1.792e-03 cos_gE:7.336e-04 W_norm:1.112e+00 C_norm:1.509e-01 dphi:1.201e-02
+step:850 meas attn.v lam:1.040e-01 c:2.285e-03 cos_gE:3.882e-04 W_norm:1.395e+00 C_norm:6.070e-01 dphi:9.803e-03
+step:850 meas mlp.fc lam:1.440e-01 c:2.266e-03 cos_gE:1.696e-03 W_norm:1.229e+00 C_norm:3.148e-01 dphi:1.082e-02
+step:850 meas mlp.proj lam:8.286e-02 c:2.423e-03 cos_gE:8.726e-04 W_norm:1.125e+00 C_norm:1.764e-01 dphi:1.178e-02
+step:875 meas attn.k lam:7.083e-02 c:1.764e-03 cos_gE:7.247e-04 W_norm:1.064e+00 C_norm:8.868e-02 dphi:1.242e-02
+step:875 meas attn.proj lam:2.027e-01 c:1.941e-03 cos_gE:1.260e-03 W_norm:1.495e+00 C_norm:7.186e-01 dphi:9.092e-03
+step:875 meas attn.q lam:1.138e-01 c:1.746e-03 cos_gE:1.160e-03 W_norm:1.115e+00 C_norm:1.551e-01 dphi:1.186e-02
+step:875 meas attn.v lam:1.255e-01 c:2.209e-03 cos_gE:3.633e-04 W_norm:1.397e+00 C_norm:6.105e-01 dphi:9.703e-03
+step:875 meas mlp.fc lam:1.922e-01 c:2.193e-03 cos_gE:1.680e-03 W_norm:1.233e+00 C_norm:3.206e-01 dphi:1.068e-02
+step:875 meas mlp.proj lam:9.903e-02 c:2.350e-03 cos_gE:8.409e-04 W_norm:1.128e+00 C_norm:1.800e-01 dphi:1.164e-02
+step:875/3325 val_loss:3.69956 train_time:135.944s step_avg:149.90ms
+step:875 gains norm1:1.2536 norm2:0.7019
+step:900 meas attn.k lam:7.168e-02 c:1.729e-03 cos_gE:6.352e-04 W_norm:1.066e+00 C_norm:9.096e-02 dphi:1.227e-02
+step:900 meas attn.proj lam:1.502e-01 c:1.908e-03 cos_gE:1.289e-03 W_norm:1.497e+00 C_norm:7.230e-01 dphi:8.991e-03
+step:900 meas attn.q lam:1.314e-01 c:1.715e-03 cos_gE:8.493e-04 W_norm:1.117e+00 C_norm:1.589e-01 dphi:1.171e-02
+step:900 meas attn.v lam:9.420e-02 c:2.175e-03 cos_gE:3.027e-04 W_norm:1.399e+00 C_norm:6.138e-01 dphi:9.600e-03
+step:900 meas mlp.fc lam:1.246e-01 c:2.160e-03 cos_gE:2.043e-03 W_norm:1.237e+00 C_norm:3.263e-01 dphi:1.054e-02
+step:900 meas mlp.proj lam:6.464e-02 c:2.313e-03 cos_gE:1.068e-03 W_norm:1.130e+00 C_norm:1.834e-01 dphi:1.150e-02
+step:925 meas attn.k lam:8.594e-02 c:1.678e-03 cos_gE:6.408e-04 W_norm:1.068e+00 C_norm:9.325e-02 dphi:1.213e-02
+step:925 meas attn.proj lam:1.845e-01 c:1.867e-03 cos_gE:1.571e-03 W_norm:1.499e+00 C_norm:7.272e-01 dphi:8.890e-03
+step:925 meas attn.q lam:1.201e-01 c:1.675e-03 cos_gE:9.721e-04 W_norm:1.120e+00 C_norm:1.625e-01 dphi:1.157e-02
+step:925 meas attn.v lam:1.156e-01 c:2.128e-03 cos_gE:4.169e-04 W_norm:1.400e+00 C_norm:6.167e-01 dphi:9.499e-03
+step:925 meas mlp.fc lam:1.233e-01 c:2.105e-03 cos_gE:1.775e-03 W_norm:1.240e+00 C_norm:3.305e-01 dphi:1.042e-02
+step:925 meas mlp.proj lam:6.384e-02 c:2.257e-03 cos_gE:9.396e-04 W_norm:1.131e+00 C_norm:1.859e-01 dphi:1.138e-02
+step:950 meas attn.k lam:5.281e-02 c:1.655e-03 cos_gE:6.587e-04 W_norm:1.069e+00 C_norm:9.505e-02 dphi:1.200e-02
+step:950 meas attn.proj lam:1.547e-01 c:1.820e-03 cos_gE:1.526e-03 W_norm:1.501e+00 C_norm:7.311e-01 dphi:8.791e-03
+step:950 meas attn.q lam:8.717e-02 c:1.644e-03 cos_gE:1.066e-03 W_norm:1.121e+00 C_norm:1.654e-01 dphi:1.144e-02
+step:950 meas attn.v lam:9.947e-02 c:2.082e-03 cos_gE:4.326e-04 W_norm:1.402e+00 C_norm:6.195e-01 dphi:9.399e-03
+step:950 meas mlp.fc lam:1.415e-01 c:2.065e-03 cos_gE:1.678e-03 W_norm:1.242e+00 C_norm:3.347e-01 dphi:1.029e-02
+step:950 meas mlp.proj lam:7.342e-02 c:2.217e-03 cos_gE:8.729e-04 W_norm:1.133e+00 C_norm:1.883e-01 dphi:1.125e-02
+step:975 meas attn.k lam:7.194e-02 c:1.612e-03 cos_gE:7.311e-04 W_norm:1.070e+00 C_norm:9.697e-02 dphi:1.186e-02
+step:975 meas attn.proj lam:1.644e-01 c:1.767e-03 cos_gE:1.507e-03 W_norm:1.503e+00 C_norm:7.345e-01 dphi:8.695e-03
+step:975 meas attn.q lam:9.262e-02 c:1.597e-03 cos_gE:1.059e-03 W_norm:1.122e+00 C_norm:1.676e-01 dphi:1.132e-02
+step:975 meas attn.v lam:9.258e-02 c:2.027e-03 cos_gE:4.223e-04 W_norm:1.402e+00 C_norm:6.218e-01 dphi:9.300e-03
+step:975 meas mlp.fc lam:1.028e-01 c:2.011e-03 cos_gE:1.813e-03 W_norm:1.243e+00 C_norm:3.380e-01 dphi:1.018e-02
+step:975 meas mlp.proj lam:5.344e-02 c:2.157e-03 cos_gE:9.490e-04 W_norm:1.133e+00 C_norm:1.903e-01 dphi:1.113e-02
+step:1000 meas attn.k lam:7.351e-02 c:1.598e-03 cos_gE:7.472e-04 W_norm:1.071e+00 C_norm:9.890e-02 dphi:1.172e-02
+step:1000 meas attn.proj lam:1.729e-01 c:1.751e-03 cos_gE:1.370e-03 W_norm:1.505e+00 C_norm:7.384e-01 dphi:8.593e-03
+step:1000 meas attn.q lam:1.384e-01 c:1.579e-03 cos_gE:9.746e-04 W_norm:1.124e+00 C_norm:1.709e-01 dphi:1.118e-02
+step:1000 meas attn.v lam:1.160e-01 c:1.996e-03 cos_gE:3.144e-04 W_norm:1.404e+00 C_norm:6.247e-01 dphi:9.198e-03
+step:1000 meas mlp.fc lam:1.511e-01 c:1.994e-03 cos_gE:2.081e-03 W_norm:1.246e+00 C_norm:3.423e-01 dphi:1.005e-02
+step:1000 meas mlp.proj lam:8.339e-02 c:2.137e-03 cos_gE:1.096e-03 W_norm:1.135e+00 C_norm:1.929e-01 dphi:1.100e-02
+step:1000/3325 val_loss:3.65939 train_time:154.638s step_avg:149.55ms
+step:1000 gains norm1:1.2645 norm2:0.6988
+step:1025 meas attn.k lam:6.555e-02 c:1.546e-03 cos_gE:5.613e-04 W_norm:1.073e+00 C_norm:1.008e-01 dphi:1.158e-02
+step:1025 meas attn.proj lam:1.221e-01 c:1.702e-03 cos_gE:1.534e-03 W_norm:1.506e+00 C_norm:7.415e-01 dphi:8.498e-03
+step:1025 meas attn.q lam:1.035e-01 c:1.533e-03 cos_gE:9.538e-04 W_norm:1.126e+00 C_norm:1.739e-01 dphi:1.104e-02
+step:1025 meas attn.v lam:8.707e-02 c:1.944e-03 cos_gE:4.035e-04 W_norm:1.405e+00 C_norm:6.270e-01 dphi:9.100e-03
+step:1025 meas mlp.fc lam:1.103e-01 c:1.936e-03 cos_gE:1.897e-03 W_norm:1.248e+00 C_norm:3.459e-01 dphi:9.932e-03
+step:1025 meas mlp.proj lam:5.426e-02 c:2.076e-03 cos_gE:1.016e-03 W_norm:1.136e+00 C_norm:1.951e-01 dphi:1.088e-02
+step:1050 meas attn.k lam:8.228e-02 c:1.545e-03 cos_gE:7.736e-04 W_norm:1.074e+00 C_norm:1.028e-01 dphi:1.144e-02
+step:1050 meas attn.proj lam:2.080e-01 c:1.674e-03 cos_gE:1.622e-03 W_norm:1.509e+00 C_norm:7.454e-01 dphi:8.396e-03
+step:1050 meas attn.q lam:1.340e-01 c:1.525e-03 cos_gE:1.136e-03 W_norm:1.128e+00 C_norm:1.768e-01 dphi:1.090e-02
+step:1050 meas attn.v lam:1.243e-01 c:1.919e-03 cos_gE:4.604e-04 W_norm:1.407e+00 C_norm:6.299e-01 dphi:8.993e-03
+step:1050 meas mlp.fc lam:1.410e-01 c:1.902e-03 cos_gE:1.723e-03 W_norm:1.250e+00 C_norm:3.496e-01 dphi:9.809e-03
+step:1050 meas mlp.proj lam:7.736e-02 c:2.041e-03 cos_gE:9.188e-04 W_norm:1.137e+00 C_norm:1.973e-01 dphi:1.075e-02
+step:1075 meas attn.k lam:8.116e-02 c:1.502e-03 cos_gE:7.550e-04 W_norm:1.076e+00 C_norm:1.051e-01 dphi:1.130e-02
+step:1075 meas attn.proj lam:2.120e-01 c:1.637e-03 cos_gE:1.379e-03 W_norm:1.512e+00 C_norm:7.496e-01 dphi:8.289e-03
+step:1075 meas attn.q lam:1.519e-01 c:1.485e-03 cos_gE:1.059e-03 W_norm:1.131e+00 C_norm:1.807e-01 dphi:1.076e-02
+step:1075 meas attn.v lam:1.333e-01 c:1.881e-03 cos_gE:3.488e-04 W_norm:1.409e+00 C_norm:6.329e-01 dphi:8.887e-03
+step:1075 meas mlp.fc lam:1.429e-01 c:1.863e-03 cos_gE:2.016e-03 W_norm:1.253e+00 C_norm:3.538e-01 dphi:9.683e-03
+step:1075 meas mlp.proj lam:7.659e-02 c:1.997e-03 cos_gE:1.073e-03 W_norm:1.139e+00 C_norm:1.999e-01 dphi:1.062e-02
+step:1100 meas attn.k lam:6.555e-02 c:1.469e-03 cos_gE:7.026e-04 W_norm:1.077e+00 C_norm:1.068e-01 dphi:1.117e-02
+step:1100 meas attn.proj lam:1.577e-01 c:1.582e-03 cos_gE:1.684e-03 W_norm:1.514e+00 C_norm:7.530e-01 dphi:8.189e-03
+step:1100 meas attn.q lam:1.059e-01 c:1.443e-03 cos_gE:1.088e-03 W_norm:1.133e+00 C_norm:1.836e-01 dphi:1.062e-02
+step:1100 meas attn.v lam:1.050e-01 c:1.823e-03 cos_gE:4.275e-04 W_norm:1.411e+00 C_norm:6.356e-01 dphi:8.785e-03
+step:1100 meas mlp.fc lam:1.303e-01 c:1.813e-03 cos_gE:1.874e-03 W_norm:1.255e+00 C_norm:3.576e-01 dphi:9.560e-03
+step:1100 meas mlp.proj lam:6.404e-02 c:1.947e-03 cos_gE:9.849e-04 W_norm:1.140e+00 C_norm:2.021e-01 dphi:1.049e-02
+step:1125 meas attn.k lam:7.206e-02 c:1.418e-03 cos_gE:6.794e-04 W_norm:1.078e+00 C_norm:1.086e-01 dphi:1.104e-02
+step:1125 meas attn.proj lam:1.288e-01 c:1.530e-03 cos_gE:1.729e-03 W_norm:1.516e+00 C_norm:7.559e-01 dphi:8.096e-03
+step:1125 meas attn.q lam:1.093e-01 c:1.399e-03 cos_gE:9.495e-04 W_norm:1.134e+00 C_norm:1.860e-01 dphi:1.050e-02
+step:1125 meas attn.v lam:7.996e-02 c:1.759e-03 cos_gE:4.480e-04 W_norm:1.412e+00 C_norm:6.377e-01 dphi:8.689e-03
+step:1125 meas mlp.fc lam:1.027e-01 c:1.766e-03 cos_gE:2.060e-03 W_norm:1.257e+00 C_norm:3.607e-01 dphi:9.446e-03
+step:1125 meas mlp.proj lam:5.527e-02 c:1.893e-03 cos_gE:1.131e-03 W_norm:1.141e+00 C_norm:2.038e-01 dphi:1.037e-02
+step:1125/3325 val_loss:3.63815 train_time:173.256s step_avg:148.95ms
+step:1125 gains norm1:1.2753 norm2:0.6963
+step:1150 meas attn.k lam:9.802e-02 c:1.407e-03 cos_gE:6.736e-04 W_norm:1.080e+00 C_norm:1.106e-01 dphi:1.089e-02
+step:1150 meas attn.proj lam:2.010e-01 c:1.512e-03 cos_gE:1.635e-03 W_norm:1.518e+00 C_norm:7.593e-01 dphi:7.993e-03
+step:1150 meas attn.q lam:1.307e-01 c:1.388e-03 cos_gE:1.114e-03 W_norm:1.136e+00 C_norm:1.888e-01 dphi:1.036e-02
+step:1150 meas attn.v lam:1.207e-01 c:1.741e-03 cos_gE:4.374e-04 W_norm:1.414e+00 C_norm:6.400e-01 dphi:8.583e-03
+step:1150 meas mlp.fc lam:1.351e-01 c:1.744e-03 cos_gE:1.883e-03 W_norm:1.259e+00 C_norm:3.640e-01 dphi:9.324e-03
+step:1150 meas mlp.proj lam:7.302e-02 c:1.872e-03 cos_gE:1.001e-03 W_norm:1.142e+00 C_norm:2.059e-01 dphi:1.025e-02
+step:1175 meas attn.k lam:6.808e-02 c:1.359e-03 cos_gE:8.172e-04 W_norm:1.081e+00 C_norm:1.126e-01 dphi:1.076e-02
+step:1175 meas attn.proj lam:1.626e-01 c:1.469e-03 cos_gE:1.747e-03 W_norm:1.520e+00 C_norm:7.625e-01 dphi:7.892e-03
+step:1175 meas attn.q lam:1.067e-01 c:1.343e-03 cos_gE:1.133e-03 W_norm:1.138e+00 C_norm:1.915e-01 dphi:1.023e-02
+step:1175 meas attn.v lam:1.069e-01 c:1.696e-03 cos_gE:4.649e-04 W_norm:1.415e+00 C_norm:6.425e-01 dphi:8.480e-03
+step:1175 meas mlp.fc lam:1.196e-01 c:1.700e-03 cos_gE:1.859e-03 W_norm:1.261e+00 C_norm:3.672e-01 dphi:9.206e-03
+step:1175 meas mlp.proj lam:6.447e-02 c:1.823e-03 cos_gE:1.044e-03 W_norm:1.143e+00 C_norm:2.078e-01 dphi:1.012e-02
+step:1200 meas attn.k lam:6.848e-02 c:1.343e-03 cos_gE:8.149e-04 W_norm:1.082e+00 C_norm:1.141e-01 dphi:1.063e-02
+step:1200 meas attn.proj lam:1.181e-01 c:1.438e-03 cos_gE:1.557e-03 W_norm:1.521e+00 C_norm:7.647e-01 dphi:7.799e-03
+step:1200 meas attn.q lam:1.227e-01 c:1.322e-03 cos_gE:1.159e-03 W_norm:1.140e+00 C_norm:1.940e-01 dphi:1.010e-02
+step:1200 meas attn.v lam:7.093e-02 c:1.658e-03 cos_gE:3.856e-04 W_norm:1.416e+00 C_norm:6.441e-01 dphi:8.382e-03
+step:1200 meas mlp.fc lam:8.654e-02 c:1.661e-03 cos_gE:1.906e-03 W_norm:1.261e+00 C_norm:3.697e-01 dphi:9.096e-03
+step:1200 meas mlp.proj lam:4.325e-02 c:1.784e-03 cos_gE:1.029e-03 W_norm:1.144e+00 C_norm:2.093e-01 dphi:1.000e-02
+step:1225 meas attn.k lam:8.659e-02 c:1.297e-03 cos_gE:7.657e-04 W_norm:1.084e+00 C_norm:1.160e-01 dphi:1.049e-02
+step:1225 meas attn.proj lam:2.037e-01 c:1.401e-03 cos_gE:1.604e-03 W_norm:1.522e+00 C_norm:7.673e-01 dphi:7.705e-03
+step:1225 meas attn.q lam:1.194e-01 c:1.286e-03 cos_gE:1.095e-03 W_norm:1.141e+00 C_norm:1.966e-01 dphi:9.967e-03
+step:1225 meas attn.v lam:1.252e-01 c:1.616e-03 cos_gE:4.507e-04 W_norm:1.417e+00 C_norm:6.460e-01 dphi:8.284e-03
+step:1225 meas mlp.fc lam:1.486e-01 c:1.621e-03 cos_gE:2.016e-03 W_norm:1.263e+00 C_norm:3.727e-01 dphi:8.979e-03
+step:1225 meas mlp.proj lam:7.723e-02 c:1.741e-03 cos_gE:1.109e-03 W_norm:1.145e+00 C_norm:2.111e-01 dphi:9.882e-03
+step:1250 meas attn.k lam:7.526e-02 c:1.280e-03 cos_gE:7.454e-04 W_norm:1.085e+00 C_norm:1.178e-01 dphi:1.036e-02
+step:1250 meas attn.proj lam:1.415e-01 c:1.378e-03 cos_gE:1.687e-03 W_norm:1.525e+00 C_norm:7.704e-01 dphi:7.602e-03
+step:1250 meas attn.q lam:1.039e-01 c:1.268e-03 cos_gE:1.240e-03 W_norm:1.143e+00 C_norm:1.990e-01 dphi:9.836e-03
+step:1250 meas attn.v lam:9.288e-02 c:1.589e-03 cos_gE:4.183e-04 W_norm:1.419e+00 C_norm:6.483e-01 dphi:8.179e-03
+step:1250 meas mlp.fc lam:1.141e-01 c:1.584e-03 cos_gE:1.981e-03 W_norm:1.266e+00 C_norm:3.760e-01 dphi:8.859e-03
+step:1250 meas mlp.proj lam:6.130e-02 c:1.703e-03 cos_gE:1.087e-03 W_norm:1.146e+00 C_norm:2.131e-01 dphi:9.755e-03
+step:1250/3325 val_loss:3.60645 train_time:192.083s step_avg:150.61ms
+step:1250 gains norm1:1.2860 norm2:0.6951
+step:1275 meas attn.k lam:6.763e-02 c:1.249e-03 cos_gE:7.414e-04 W_norm:1.086e+00 C_norm:1.192e-01 dphi:1.023e-02
+step:1275 meas attn.proj lam:1.279e-01 c:1.342e-03 cos_gE:1.595e-03 W_norm:1.525e+00 C_norm:7.724e-01 dphi:7.510e-03
+step:1275 meas attn.q lam:1.028e-01 c:1.226e-03 cos_gE:1.101e-03 W_norm:1.144e+00 C_norm:2.008e-01 dphi:9.714e-03
+step:1275 meas attn.v lam:8.546e-02 c:1.547e-03 cos_gE:4.214e-04 W_norm:1.419e+00 C_norm:6.499e-01 dphi:8.082e-03
+step:1275 meas mlp.fc lam:1.103e-01 c:1.552e-03 cos_gE:2.044e-03 W_norm:1.266e+00 C_norm:3.781e-01 dphi:8.750e-03
+step:1275 meas mlp.proj lam:6.351e-02 c:1.668e-03 cos_gE:1.116e-03 W_norm:1.147e+00 C_norm:2.143e-01 dphi:9.638e-03
+step:1300 meas attn.k lam:8.749e-02 c:1.225e-03 cos_gE:7.640e-04 W_norm:1.087e+00 C_norm:1.209e-01 dphi:1.009e-02
+step:1300 meas attn.proj lam:2.200e-01 c:1.309e-03 cos_gE:1.685e-03 W_norm:1.527e+00 C_norm:7.751e-01 dphi:7.413e-03
+step:1300 meas attn.q lam:1.318e-01 c:1.206e-03 cos_gE:1.072e-03 W_norm:1.145e+00 C_norm:2.032e-01 dphi:9.585e-03
+step:1300 meas attn.v lam:1.356e-01 c:1.510e-03 cos_gE:4.163e-04 W_norm:1.421e+00 C_norm:6.519e-01 dphi:7.980e-03
+step:1300 meas mlp.fc lam:1.215e-01 c:1.518e-03 cos_gE:1.906e-03 W_norm:1.268e+00 C_norm:3.808e-01 dphi:8.635e-03
+step:1300 meas mlp.proj lam:6.337e-02 c:1.629e-03 cos_gE:1.041e-03 W_norm:1.148e+00 C_norm:2.160e-01 dphi:9.515e-03
+step:1325 meas attn.k lam:8.983e-02 c:1.199e-03 cos_gE:7.180e-04 W_norm:1.089e+00 C_norm:1.226e-01 dphi:9.957e-03
+step:1325 meas attn.proj lam:1.315e-01 c:1.278e-03 cos_gE:1.637e-03 W_norm:1.529e+00 C_norm:7.776e-01 dphi:7.314e-03
+step:1325 meas attn.q lam:1.236e-01 c:1.175e-03 cos_gE:1.121e-03 W_norm:1.147e+00 C_norm:2.055e-01 dphi:9.456e-03
+step:1325 meas attn.v lam:8.449e-02 c:1.477e-03 cos_gE:3.996e-04 W_norm:1.422e+00 C_norm:6.538e-01 dphi:7.877e-03
+step:1325 meas mlp.fc lam:1.260e-01 c:1.478e-03 cos_gE:2.029e-03 W_norm:1.269e+00 C_norm:3.832e-01 dphi:8.524e-03
+step:1325 meas mlp.proj lam:6.295e-02 c:1.590e-03 cos_gE:1.122e-03 W_norm:1.148e+00 C_norm:2.174e-01 dphi:9.397e-03
+step:1350 meas attn.k lam:7.001e-02 c:1.166e-03 cos_gE:7.774e-04 W_norm:1.090e+00 C_norm:1.243e-01 dphi:9.824e-03
+step:1350 meas attn.proj lam:1.420e-01 c:1.247e-03 cos_gE:1.687e-03 W_norm:1.530e+00 C_norm:7.799e-01 dphi:7.218e-03
+step:1350 meas attn.q lam:1.203e-01 c:1.144e-03 cos_gE:1.202e-03 W_norm:1.149e+00 C_norm:2.079e-01 dphi:9.326e-03
+step:1350 meas attn.v lam:8.597e-02 c:1.444e-03 cos_gE:4.398e-04 W_norm:1.423e+00 C_norm:6.555e-01 dphi:7.777e-03
+step:1350 meas mlp.fc lam:1.502e-01 c:1.438e-03 cos_gE:1.878e-03 W_norm:1.272e+00 C_norm:3.866e-01 dphi:8.401e-03
+step:1350 meas mlp.proj lam:8.121e-02 c:1.547e-03 cos_gE:1.043e-03 W_norm:1.150e+00 C_norm:2.195e-01 dphi:9.269e-03
+step:1375 meas attn.k lam:7.871e-02 c:1.132e-03 cos_gE:7.877e-04 W_norm:1.091e+00 C_norm:1.258e-01 dphi:9.695e-03
+step:1375 meas attn.proj lam:1.622e-01 c:1.213e-03 cos_gE:1.597e-03 W_norm:1.531e+00 C_norm:7.821e-01 dphi:7.126e-03
+step:1375 meas attn.q lam:9.158e-02 c:1.117e-03 cos_gE:1.174e-03 W_norm:1.150e+00 C_norm:2.097e-01 dphi:9.202e-03
+step:1375 meas attn.v lam:1.053e-01 c:1.406e-03 cos_gE:4.132e-04 W_norm:1.424e+00 C_norm:6.570e-01 dphi:7.679e-03
+step:1375 meas mlp.fc lam:8.783e-02 c:1.408e-03 cos_gE:1.941e-03 W_norm:1.273e+00 C_norm:3.889e-01 dphi:8.289e-03
+step:1375 meas mlp.proj lam:4.275e-02 c:1.510e-03 cos_gE:1.061e-03 W_norm:1.151e+00 C_norm:2.208e-01 dphi:9.150e-03
+step:1375/3325 val_loss:3.58225 train_time:210.874s step_avg:150.33ms
+step:1375 gains norm1:1.2964 norm2:0.6954
+step:1400 meas attn.k lam:7.167e-02 c:1.106e-03 cos_gE:8.269e-04 W_norm:1.092e+00 C_norm:1.273e-01 dphi:9.563e-03
+step:1400 meas attn.proj lam:1.447e-01 c:1.192e-03 cos_gE:1.811e-03 W_norm:1.533e+00 C_norm:7.843e-01 dphi:7.029e-03
+step:1400 meas attn.q lam:1.202e-01 c:1.078e-03 cos_gE:1.216e-03 W_norm:1.151e+00 C_norm:2.118e-01 dphi:9.077e-03
+step:1400 meas attn.v lam:9.597e-02 c:1.379e-03 cos_gE:5.093e-04 W_norm:1.425e+00 C_norm:6.587e-01 dphi:7.577e-03
+step:1400 meas mlp.fc lam:1.045e-01 c:1.378e-03 cos_gE:1.878e-03 W_norm:1.274e+00 C_norm:3.909e-01 dphi:8.180e-03
+step:1400 meas mlp.proj lam:5.447e-02 c:1.477e-03 cos_gE:1.067e-03 W_norm:1.151e+00 C_norm:2.220e-01 dphi:9.032e-03
+step:1425 meas attn.k lam:8.150e-02 c:1.103e-03 cos_gE:7.853e-04 W_norm:1.093e+00 C_norm:1.285e-01 dphi:9.433e-03
+step:1425 meas attn.proj lam:1.589e-01 c:1.178e-03 cos_gE:1.654e-03 W_norm:1.534e+00 C_norm:7.862e-01 dphi:6.934e-03
+step:1425 meas attn.q lam:9.521e-02 c:1.078e-03 cos_gE:1.122e-03 W_norm:1.152e+00 C_norm:2.134e-01 dphi:8.953e-03
+step:1425 meas attn.v lam:9.452e-02 c:1.364e-03 cos_gE:3.918e-04 W_norm:1.426e+00 C_norm:6.601e-01 dphi:7.476e-03
+step:1425 meas mlp.fc lam:8.576e-02 c:1.357e-03 cos_gE:2.070e-03 W_norm:1.274e+00 C_norm:3.925e-01 dphi:8.073e-03
+step:1425 meas mlp.proj lam:4.130e-02 c:1.455e-03 cos_gE:1.162e-03 W_norm:1.151e+00 C_norm:2.229e-01 dphi:8.916e-03
+step:1450 meas attn.k lam:7.274e-02 c:1.060e-03 cos_gE:7.823e-04 W_norm:1.094e+00 C_norm:1.301e-01 dphi:9.301e-03
+step:1450 meas attn.proj lam:1.515e-01 c:1.126e-03 cos_gE:1.562e-03 W_norm:1.535e+00 C_norm:7.884e-01 dphi:6.840e-03
+step:1450 meas attn.q lam:1.214e-01 c:1.044e-03 cos_gE:1.090e-03 W_norm:1.153e+00 C_norm:2.153e-01 dphi:8.829e-03
+step:1450 meas attn.v lam:9.593e-02 c:1.304e-03 cos_gE:4.034e-04 W_norm:1.427e+00 C_norm:6.617e-01 dphi:7.379e-03
+step:1450 meas mlp.fc lam:1.685e-01 c:1.301e-03 cos_gE:1.892e-03 W_norm:1.276e+00 C_norm:3.952e-01 dphi:7.959e-03
+step:1450 meas mlp.proj lam:9.117e-02 c:1.399e-03 cos_gE:1.022e-03 W_norm:1.152e+00 C_norm:2.246e-01 dphi:8.795e-03
+step:1475 meas attn.k lam:7.849e-02 c:1.028e-03 cos_gE:7.979e-04 W_norm:1.095e+00 C_norm:1.313e-01 dphi:9.173e-03
+step:1475 meas attn.proj lam:1.694e-01 c:1.102e-03 cos_gE:1.611e-03 W_norm:1.536e+00 C_norm:7.903e-01 dphi:6.747e-03
+step:1475 meas attn.q lam:1.072e-01 c:1.013e-03 cos_gE:1.128e-03 W_norm:1.154e+00 C_norm:2.170e-01 dphi:8.706e-03
+step:1475 meas attn.v lam:1.091e-01 c:1.277e-03 cos_gE:3.916e-04 W_norm:1.428e+00 C_norm:6.632e-01 dphi:7.280e-03
+step:1475 meas mlp.fc lam:9.481e-02 c:1.269e-03 cos_gE:2.081e-03 W_norm:1.278e+00 C_norm:3.974e-01 dphi:7.847e-03
+step:1475 meas mlp.proj lam:4.531e-02 c:1.364e-03 cos_gE:1.148e-03 W_norm:1.153e+00 C_norm:2.258e-01 dphi:8.675e-03
+step:1500 meas attn.k lam:8.088e-02 c:1.001e-03 cos_gE:7.693e-04 W_norm:1.096e+00 C_norm:1.328e-01 dphi:9.043e-03
+step:1500 meas attn.proj lam:1.228e-01 c:1.070e-03 cos_gE:1.590e-03 W_norm:1.538e+00 C_norm:7.924e-01 dphi:6.652e-03
+step:1500 meas attn.q lam:9.548e-02 c:9.862e-04 cos_gE:1.185e-03 W_norm:1.155e+00 C_norm:2.187e-01 dphi:8.584e-03
+step:1500 meas attn.v lam:7.350e-02 c:1.242e-03 cos_gE:4.054e-04 W_norm:1.429e+00 C_norm:6.647e-01 dphi:7.179e-03
+step:1500 meas mlp.fc lam:1.164e-01 c:1.240e-03 cos_gE:1.854e-03 W_norm:1.278e+00 C_norm:3.992e-01 dphi:7.738e-03
+step:1500 meas mlp.proj lam:6.697e-02 c:1.331e-03 cos_gE:1.038e-03 W_norm:1.154e+00 C_norm:2.269e-01 dphi:8.557e-03
+step:1500/3325 val_loss:3.55464 train_time:229.490s step_avg:148.93ms
+step:1500 gains norm1:1.3074 norm2:0.6955
+step:1525 meas attn.k lam:8.087e-02 c:9.727e-04 cos_gE:8.544e-04 W_norm:1.097e+00 C_norm:1.342e-01 dphi:8.913e-03
+step:1525 meas attn.proj lam:1.215e-01 c:1.038e-03 cos_gE:1.654e-03 W_norm:1.538e+00 C_norm:7.939e-01 dphi:6.561e-03
+step:1525 meas attn.q lam:9.707e-02 c:9.545e-04 cos_gE:1.190e-03 W_norm:1.156e+00 C_norm:2.202e-01 dphi:8.462e-03
+step:1525 meas attn.v lam:8.436e-02 c:1.204e-03 cos_gE:4.034e-04 W_norm:1.429e+00 C_norm:6.659e-01 dphi:7.083e-03
+step:1525 meas mlp.fc lam:7.069e-02 c:1.202e-03 cos_gE:2.008e-03 W_norm:1.279e+00 C_norm:4.010e-01 dphi:7.630e-03
+step:1525 meas mlp.proj lam:3.250e-02 c:1.291e-03 cos_gE:1.126e-03 W_norm:1.154e+00 C_norm:2.280e-01 dphi:8.440e-03
+step:1550 meas attn.k lam:7.965e-02 c:9.468e-04 cos_gE:7.486e-04 W_norm:1.098e+00 C_norm:1.354e-01 dphi:8.785e-03
+step:1550 meas attn.proj lam:1.468e-01 c:1.011e-03 cos_gE:1.603e-03 W_norm:1.538e+00 C_norm:7.954e-01 dphi:6.470e-03
+step:1550 meas attn.q lam:1.027e-01 c:9.277e-04 cos_gE:1.170e-03 W_norm:1.156e+00 C_norm:2.216e-01 dphi:8.342e-03
+step:1550 meas attn.v lam:9.583e-02 c:1.173e-03 cos_gE:3.936e-04 W_norm:1.430e+00 C_norm:6.671e-01 dphi:6.985e-03
+step:1550 meas mlp.fc lam:1.296e-01 c:1.170e-03 cos_gE:1.980e-03 W_norm:1.279e+00 C_norm:4.024e-01 dphi:7.526e-03
+step:1550 meas mlp.proj lam:6.482e-02 c:1.257e-03 cos_gE:1.084e-03 W_norm:1.154e+00 C_norm:2.287e-01 dphi:8.326e-03
+step:1575 meas attn.k lam:9.257e-02 c:9.258e-04 cos_gE:8.405e-04 W_norm:1.099e+00 C_norm:1.367e-01 dphi:8.655e-03
+step:1575 meas attn.proj lam:1.669e-01 c:9.947e-04 cos_gE:1.689e-03 W_norm:1.539e+00 C_norm:7.971e-01 dphi:6.377e-03
+step:1575 meas attn.q lam:1.267e-01 c:9.070e-04 cos_gE:1.147e-03 W_norm:1.158e+00 C_norm:2.233e-01 dphi:8.218e-03
+step:1575 meas attn.v lam:1.057e-01 c:1.157e-03 cos_gE:4.440e-04 W_norm:1.430e+00 C_norm:6.684e-01 dphi:6.885e-03
+step:1575 meas mlp.fc lam:1.515e-01 c:1.146e-03 cos_gE:1.858e-03 W_norm:1.282e+00 C_norm:4.049e-01 dphi:7.408e-03
+step:1575 meas mlp.proj lam:7.868e-02 c:1.233e-03 cos_gE:1.055e-03 W_norm:1.155e+00 C_norm:2.303e-01 dphi:8.201e-03
+step:1600 meas attn.k lam:7.376e-02 c:8.994e-04 cos_gE:8.099e-04 W_norm:1.100e+00 C_norm:1.381e-01 dphi:8.526e-03
+step:1600 meas attn.proj lam:1.145e-01 c:9.646e-04 cos_gE:1.533e-03 W_norm:1.541e+00 C_norm:7.989e-01 dphi:6.283e-03
+step:1600 meas attn.q lam:9.063e-02 c:8.862e-04 cos_gE:1.244e-03 W_norm:1.159e+00 C_norm:2.249e-01 dphi:8.095e-03
+step:1600 meas attn.v lam:7.863e-02 c:1.121e-03 cos_gE:3.636e-04 W_norm:1.431e+00 C_norm:6.698e-01 dphi:6.785e-03
+step:1600 meas mlp.fc lam:1.025e-01 c:1.109e-03 cos_gE:1.763e-03 W_norm:1.283e+00 C_norm:4.068e-01 dphi:7.298e-03
+step:1600 meas mlp.proj lam:5.040e-02 c:1.193e-03 cos_gE:9.874e-04 W_norm:1.156e+00 C_norm:2.314e-01 dphi:8.083e-03
+step:1625 meas attn.k lam:7.942e-02 c:8.656e-04 cos_gE:7.518e-04 W_norm:1.101e+00 C_norm:1.392e-01 dphi:8.400e-03
+step:1625 meas attn.proj lam:1.234e-01 c:9.258e-04 cos_gE:1.450e-03 W_norm:1.541e+00 C_norm:8.001e-01 dphi:6.193e-03
+step:1625 meas attn.q lam:1.027e-01 c:8.480e-04 cos_gE:1.182e-03 W_norm:1.159e+00 C_norm:2.261e-01 dphi:7.977e-03
+step:1625 meas attn.v lam:7.641e-02 c:1.077e-03 cos_gE:3.891e-04 W_norm:1.432e+00 C_norm:6.708e-01 dphi:6.689e-03
+step:1625 meas mlp.fc lam:1.073e-01 c:1.067e-03 cos_gE:1.917e-03 W_norm:1.283e+00 C_norm:4.081e-01 dphi:7.194e-03
+step:1625 meas mlp.proj lam:5.196e-02 c:1.146e-03 cos_gE:1.093e-03 W_norm:1.156e+00 C_norm:2.321e-01 dphi:7.970e-03
+step:1625/3325 val_loss:3.53846 train_time:248.322s step_avg:150.66ms
+step:1625 gains norm1:1.3189 norm2:0.6964
+step:1650 meas attn.k lam:7.611e-02 c:8.650e-04 cos_gE:7.495e-04 W_norm:1.102e+00 C_norm:1.403e-01 dphi:8.270e-03
+step:1650 meas attn.proj lam:1.330e-01 c:9.226e-04 cos_gE:1.734e-03 W_norm:1.542e+00 C_norm:8.016e-01 dphi:6.099e-03
+step:1650 meas attn.q lam:1.007e-01 c:8.443e-04 cos_gE:1.109e-03 W_norm:1.160e+00 C_norm:2.276e-01 dphi:7.853e-03
+step:1650 meas attn.v lam:7.643e-02 c:1.075e-03 cos_gE:3.961e-04 W_norm:1.432e+00 C_norm:6.718e-01 dphi:6.589e-03
+step:1650 meas mlp.fc lam:7.720e-02 c:1.068e-03 cos_gE:2.064e-03 W_norm:1.284e+00 C_norm:4.099e-01 dphi:7.082e-03
+step:1650 meas mlp.proj lam:3.962e-02 c:1.144e-03 cos_gE:1.157e-03 W_norm:1.157e+00 C_norm:2.331e-01 dphi:7.848e-03
+step:1675 meas attn.k lam:8.254e-02 c:8.372e-04 cos_gE:8.396e-04 W_norm:1.103e+00 C_norm:1.414e-01 dphi:8.143e-03
+step:1675 meas attn.proj lam:1.657e-01 c:8.962e-04 cos_gE:1.313e-03 W_norm:1.542e+00 C_norm:8.030e-01 dphi:6.008e-03
+step:1675 meas attn.q lam:1.206e-01 c:8.183e-04 cos_gE:1.114e-03 W_norm:1.161e+00 C_norm:2.289e-01 dphi:7.734e-03
+step:1675 meas attn.v lam:1.028e-01 c:1.043e-03 cos_gE:2.842e-04 W_norm:1.433e+00 C_norm:6.728e-01 dphi:6.492e-03
+step:1675 meas mlp.fc lam:1.370e-01 c:1.026e-03 cos_gE:2.010e-03 W_norm:1.284e+00 C_norm:4.111e-01 dphi:6.978e-03
+step:1675 meas mlp.proj lam:7.002e-02 c:1.104e-03 cos_gE:1.113e-03 W_norm:1.157e+00 C_norm:2.338e-01 dphi:7.734e-03
+step:1700 meas attn.k lam:5.754e-02 c:8.012e-04 cos_gE:8.182e-04 W_norm:1.103e+00 C_norm:1.425e-01 dphi:8.018e-03
+step:1700 meas attn.proj lam:1.144e-01 c:8.629e-04 cos_gE:1.415e-03 W_norm:1.543e+00 C_norm:8.044e-01 dphi:5.916e-03
+step:1700 meas attn.q lam:9.121e-02 c:7.857e-04 cos_gE:1.243e-03 W_norm:1.162e+00 C_norm:2.302e-01 dphi:7.613e-03
+step:1700 meas attn.v lam:6.829e-02 c:1.003e-03 cos_gE:3.516e-04 W_norm:1.433e+00 C_norm:6.738e-01 dphi:6.395e-03
+step:1700 meas mlp.fc lam:7.363e-02 c:9.868e-04 cos_gE:1.789e-03 W_norm:1.286e+00 C_norm:4.128e-01 dphi:6.869e-03
+step:1700 meas mlp.proj lam:3.942e-02 c:1.060e-03 cos_gE:1.022e-03 W_norm:1.157e+00 C_norm:2.348e-01 dphi:7.616e-03
+step:1725 meas attn.k lam:9.855e-02 c:7.839e-04 cos_gE:6.332e-04 W_norm:1.104e+00 C_norm:1.435e-01 dphi:7.891e-03
+step:1725 meas attn.proj lam:1.767e-01 c:8.488e-04 cos_gE:1.728e-03 W_norm:1.544e+00 C_norm:8.060e-01 dphi:5.822e-03
+step:1725 meas attn.q lam:1.175e-01 c:7.675e-04 cos_gE:1.043e-03 W_norm:1.163e+00 C_norm:2.316e-01 dphi:7.492e-03
+step:1725 meas attn.v lam:1.109e-01 c:9.870e-04 cos_gE:4.311e-04 W_norm:1.434e+00 C_norm:6.749e-01 dphi:6.295e-03
+step:1725 meas mlp.fc lam:1.306e-01 c:9.684e-04 cos_gE:1.797e-03 W_norm:1.286e+00 C_norm:4.142e-01 dphi:6.761e-03
+step:1725 meas mlp.proj lam:6.662e-02 c:1.040e-03 cos_gE:1.010e-03 W_norm:1.158e+00 C_norm:2.357e-01 dphi:7.498e-03
+step:1750 meas attn.k lam:8.331e-02 c:7.567e-04 cos_gE:8.579e-04 W_norm:1.105e+00 C_norm:1.447e-01 dphi:7.764e-03
+step:1750 meas attn.proj lam:1.551e-01 c:8.188e-04 cos_gE:1.375e-03 W_norm:1.545e+00 C_norm:8.075e-01 dphi:5.729e-03
+step:1750 meas attn.q lam:1.244e-01 c:7.442e-04 cos_gE:1.091e-03 W_norm:1.164e+00 C_norm:2.329e-01 dphi:7.371e-03
+step:1750 meas attn.v lam:9.327e-02 c:9.545e-04 cos_gE:3.123e-04 W_norm:1.435e+00 C_norm:6.760e-01 dphi:6.196e-03
+step:1750 meas mlp.fc lam:9.563e-02 c:9.372e-04 cos_gE:1.991e-03 W_norm:1.287e+00 C_norm:4.157e-01 dphi:6.653e-03
+step:1750 meas mlp.proj lam:4.680e-02 c:1.006e-03 cos_gE:1.111e-03 W_norm:1.158e+00 C_norm:2.365e-01 dphi:7.381e-03
+step:1750/3325 val_loss:3.51425 train_time:267.038s step_avg:149.73ms
+step:1750 gains norm1:1.3309 norm2:0.6974
+step:1775 meas attn.k lam:7.361e-02 c:7.330e-04 cos_gE:6.974e-04 W_norm:1.106e+00 C_norm:1.457e-01 dphi:7.638e-03
+step:1775 meas attn.proj lam:1.363e-01 c:7.979e-04 cos_gE:1.431e-03 W_norm:1.546e+00 C_norm:8.087e-01 dphi:5.637e-03
+step:1775 meas attn.q lam:1.033e-01 c:7.206e-04 cos_gE:1.075e-03 W_norm:1.165e+00 C_norm:2.342e-01 dphi:7.251e-03
+step:1775 meas attn.v lam:8.148e-02 c:9.295e-04 cos_gE:3.233e-04 W_norm:1.435e+00 C_norm:6.769e-01 dphi:6.098e-03
+step:1775 meas mlp.fc lam:1.021e-01 c:9.055e-04 cos_gE:1.822e-03 W_norm:1.288e+00 C_norm:4.170e-01 dphi:6.547e-03
+step:1775 meas mlp.proj lam:5.480e-02 c:9.708e-04 cos_gE:1.011e-03 W_norm:1.158e+00 C_norm:2.373e-01 dphi:7.265e-03
+step:1800 meas attn.k lam:8.503e-02 c:7.120e-04 cos_gE:7.795e-04 W_norm:1.107e+00 C_norm:1.466e-01 dphi:7.512e-03
+step:1800 meas attn.proj lam:1.411e-01 c:7.725e-04 cos_gE:1.454e-03 W_norm:1.546e+00 C_norm:8.099e-01 dphi:5.546e-03
+step:1800 meas attn.q lam:1.070e-01 c:6.987e-04 cos_gE:1.149e-03 W_norm:1.165e+00 C_norm:2.352e-01 dphi:7.132e-03
+step:1800 meas attn.v lam:8.955e-02 c:8.993e-04 cos_gE:3.410e-04 W_norm:1.435e+00 C_norm:6.778e-01 dphi:6.001e-03
+step:1800 meas mlp.fc lam:1.213e-01 c:8.768e-04 cos_gE:1.713e-03 W_norm:1.288e+00 C_norm:4.183e-01 dphi:6.440e-03
+step:1800 meas mlp.proj lam:5.555e-02 c:9.439e-04 cos_gE:9.796e-04 W_norm:1.159e+00 C_norm:2.380e-01 dphi:7.148e-03
+step:1825 meas attn.k lam:9.063e-02 c:6.880e-04 cos_gE:7.573e-04 W_norm:1.107e+00 C_norm:1.477e-01 dphi:7.386e-03
+step:1825 meas attn.proj lam:1.647e-01 c:7.507e-04 cos_gE:1.447e-03 W_norm:1.547e+00 C_norm:8.113e-01 dphi:5.453e-03
+step:1825 meas attn.q lam:1.244e-01 c:6.777e-04 cos_gE:1.061e-03 W_norm:1.166e+00 C_norm:2.366e-01 dphi:7.011e-03
+step:1825 meas attn.v lam:9.381e-02 c:8.726e-04 cos_gE:3.238e-04 W_norm:1.436e+00 C_norm:6.788e-01 dphi:5.902e-03
+step:1825 meas mlp.fc lam:1.149e-01 c:8.500e-04 cos_gE:1.713e-03 W_norm:1.289e+00 C_norm:4.198e-01 dphi:6.331e-03
+step:1825 meas mlp.proj lam:6.044e-02 c:9.144e-04 cos_gE:9.718e-04 W_norm:1.159e+00 C_norm:2.389e-01 dphi:7.031e-03
+step:1850 meas attn.k lam:6.393e-02 c:6.643e-04 cos_gE:8.145e-04 W_norm:1.108e+00 C_norm:1.485e-01 dphi:7.261e-03
+step:1850 meas attn.proj lam:1.484e-01 c:7.217e-04 cos_gE:1.147e-03 W_norm:1.548e+00 C_norm:8.125e-01 dphi:5.361e-03
+step:1850 meas attn.q lam:9.320e-02 c:6.524e-04 cos_gE:1.109e-03 W_norm:1.167e+00 C_norm:2.377e-01 dphi:6.892e-03
+step:1850 meas attn.v lam:8.814e-02 c:8.429e-04 cos_gE:2.461e-04 W_norm:1.436e+00 C_norm:6.796e-01 dphi:5.804e-03
+step:1850 meas mlp.fc lam:1.058e-01 c:8.258e-04 cos_gE:1.942e-03 W_norm:1.290e+00 C_norm:4.210e-01 dphi:6.225e-03
+step:1850 meas mlp.proj lam:5.281e-02 c:8.844e-04 cos_gE:1.082e-03 W_norm:1.160e+00 C_norm:2.395e-01 dphi:6.914e-03
+step:1875 meas attn.k lam:7.765e-02 c:6.494e-04 cos_gE:7.338e-04 W_norm:1.109e+00 C_norm:1.493e-01 dphi:7.136e-03
+step:1875 meas attn.proj lam:1.549e-01 c:7.088e-04 cos_gE:1.471e-03 W_norm:1.549e+00 C_norm:8.137e-01 dphi:5.269e-03
+step:1875 meas attn.q lam:1.127e-01 c:6.334e-04 cos_gE:1.047e-03 W_norm:1.168e+00 C_norm:2.387e-01 dphi:6.774e-03
+step:1875 meas attn.v lam:9.400e-02 c:8.260e-04 cos_gE:3.216e-04 W_norm:1.437e+00 C_norm:6.805e-01 dphi:5.705e-03
+step:1875 meas mlp.fc lam:7.534e-02 c:8.024e-04 cos_gE:1.765e-03 W_norm:1.290e+00 C_norm:4.220e-01 dphi:6.120e-03
+step:1875 meas mlp.proj lam:3.286e-02 c:8.612e-04 cos_gE:9.889e-04 W_norm:1.160e+00 C_norm:2.401e-01 dphi:6.799e-03
+step:1875/3325 val_loss:3.49322 train_time:285.639s step_avg:148.81ms
+step:1875 gains norm1:1.3433 norm2:0.6992
+step:1900 meas attn.k lam:8.966e-02 c:6.265e-04 cos_gE:6.158e-04 W_norm:1.109e+00 C_norm:1.502e-01 dphi:7.011e-03
+step:1900 meas attn.proj lam:1.591e-01 c:6.832e-04 cos_gE:1.251e-03 W_norm:1.549e+00 C_norm:8.150e-01 dphi:5.177e-03
+step:1900 meas attn.q lam:1.246e-01 c:6.135e-04 cos_gE:1.025e-03 W_norm:1.168e+00 C_norm:2.398e-01 dphi:6.654e-03
+step:1900 meas attn.v lam:1.001e-01 c:7.974e-04 cos_gE:2.697e-04 W_norm:1.437e+00 C_norm:6.814e-01 dphi:5.607e-03
+step:1900 meas mlp.fc lam:1.346e-01 c:7.757e-04 cos_gE:1.765e-03 W_norm:1.291e+00 C_norm:4.231e-01 dphi:6.014e-03
+step:1900 meas mlp.proj lam:6.797e-02 c:8.335e-04 cos_gE:1.006e-03 W_norm:1.160e+00 C_norm:2.408e-01 dphi:6.682e-03
+step:1925 meas attn.k lam:5.917e-02 c:6.052e-04 cos_gE:8.471e-04 W_norm:1.110e+00 C_norm:1.510e-01 dphi:6.887e-03
+step:1925 meas attn.proj lam:9.018e-02 c:6.635e-04 cos_gE:1.380e-03 W_norm:1.550e+00 C_norm:8.158e-01 dphi:5.087e-03
+step:1925 meas attn.q lam:8.783e-02 c:5.916e-04 cos_gE:1.217e-03 W_norm:1.169e+00 C_norm:2.408e-01 dphi:6.536e-03
+step:1925 meas attn.v lam:5.772e-02 c:7.737e-04 cos_gE:2.961e-04 W_norm:1.438e+00 C_norm:6.820e-01 dphi:5.510e-03
+step:1925 meas mlp.fc lam:7.803e-02 c:7.489e-04 cos_gE:1.695e-03 W_norm:1.291e+00 C_norm:4.242e-01 dphi:5.908e-03
+step:1925 meas mlp.proj lam:4.044e-02 c:8.036e-04 cos_gE:9.386e-04 W_norm:1.160e+00 C_norm:2.413e-01 dphi:6.566e-03
+step:1950 meas attn.k lam:8.234e-02 c:5.830e-04 cos_gE:6.335e-04 W_norm:1.110e+00 C_norm:1.517e-01 dphi:6.763e-03
+step:1950 meas attn.proj lam:1.327e-01 c:6.385e-04 cos_gE:1.156e-03 W_norm:1.550e+00 C_norm:8.167e-01 dphi:4.997e-03
+step:1950 meas attn.q lam:1.031e-01 c:5.727e-04 cos_gE:1.076e-03 W_norm:1.169e+00 C_norm:2.416e-01 dphi:6.419e-03
+step:1950 meas attn.v lam:8.358e-02 c:7.463e-04 cos_gE:2.158e-04 W_norm:1.438e+00 C_norm:6.826e-01 dphi:5.413e-03
+step:1950 meas mlp.fc lam:1.221e-01 c:7.185e-04 cos_gE:1.614e-03 W_norm:1.292e+00 C_norm:4.252e-01 dphi:5.803e-03
+step:1950 meas mlp.proj lam:6.056e-02 c:7.713e-04 cos_gE:9.156e-04 W_norm:1.160e+00 C_norm:2.419e-01 dphi:6.451e-03
+step:1975 meas attn.k lam:9.693e-02 c:5.676e-04 cos_gE:7.655e-04 W_norm:1.111e+00 C_norm:1.525e-01 dphi:6.638e-03
+step:1975 meas attn.proj lam:1.943e-01 c:6.266e-04 cos_gE:1.263e-03 W_norm:1.550e+00 C_norm:8.178e-01 dphi:4.905e-03
+step:1975 meas attn.q lam:1.511e-01 c:5.532e-04 cos_gE:9.396e-04 W_norm:1.170e+00 C_norm:2.427e-01 dphi:6.299e-03
+step:1975 meas attn.v lam:1.168e-01 c:7.320e-04 cos_gE:2.586e-04 W_norm:1.438e+00 C_norm:6.835e-01 dphi:5.314e-03
+step:1975 meas mlp.fc lam:1.237e-01 c:7.014e-04 cos_gE:1.804e-03 W_norm:1.293e+00 C_norm:4.264e-01 dphi:5.695e-03
+step:1975 meas mlp.proj lam:6.425e-02 c:7.520e-04 cos_gE:1.025e-03 W_norm:1.161e+00 C_norm:2.427e-01 dphi:6.333e-03
+step:2000 meas attn.k lam:8.307e-02 c:5.487e-04 cos_gE:7.267e-04 W_norm:1.112e+00 C_norm:1.534e-01 dphi:6.513e-03
+step:2000 meas attn.proj lam:1.244e-01 c:6.053e-04 cos_gE:1.165e-03 W_norm:1.551e+00 C_norm:8.189e-01 dphi:4.813e-03
+step:2000 meas attn.q lam:1.179e-01 c:5.384e-04 cos_gE:1.184e-03 W_norm:1.171e+00 C_norm:2.438e-01 dphi:6.180e-03
+step:2000 meas attn.v lam:8.356e-02 c:7.091e-04 cos_gE:2.248e-04 W_norm:1.439e+00 C_norm:6.843e-01 dphi:5.215e-03
+step:2000 meas mlp.fc lam:1.009e-01 c:6.761e-04 cos_gE:1.483e-03 W_norm:1.293e+00 C_norm:4.275e-01 dphi:5.588e-03
+step:2000 meas mlp.proj lam:4.904e-02 c:7.259e-04 cos_gE:8.448e-04 W_norm:1.161e+00 C_norm:2.433e-01 dphi:6.216e-03
+step:2000/3325 val_loss:3.47498 train_time:304.502s step_avg:150.91ms
+step:2000 gains norm1:1.3563 norm2:0.7012
+step:2025 meas attn.k lam:7.633e-02 c:5.265e-04 cos_gE:7.112e-04 W_norm:1.112e+00 C_norm:1.541e-01 dphi:6.389e-03
+step:2025 meas attn.proj lam:1.305e-01 c:5.800e-04 cos_gE:1.030e-03 W_norm:1.551e+00 C_norm:8.197e-01 dphi:4.723e-03
+step:2025 meas attn.q lam:8.715e-02 c:5.163e-04 cos_gE:1.014e-03 W_norm:1.172e+00 C_norm:2.447e-01 dphi:6.062e-03
+step:2025 meas attn.v lam:8.024e-02 c:6.775e-04 cos_gE:2.000e-04 W_norm:1.439e+00 C_norm:6.849e-01 dphi:5.119e-03
+step:2025 meas mlp.fc lam:1.047e-01 c:6.515e-04 cos_gE:1.717e-03 W_norm:1.294e+00 C_norm:4.284e-01 dphi:5.484e-03
+step:2025 meas mlp.proj lam:5.201e-02 c:6.989e-04 cos_gE:9.821e-04 W_norm:1.161e+00 C_norm:2.438e-01 dphi:6.101e-03
+step:2050 meas attn.k lam:9.337e-02 c:5.130e-04 cos_gE:7.181e-04 W_norm:1.113e+00 C_norm:1.549e-01 dphi:6.265e-03
+step:2050 meas attn.proj lam:1.746e-01 c:5.654e-04 cos_gE:1.129e-03 W_norm:1.552e+00 C_norm:8.207e-01 dphi:4.632e-03
+step:2050 meas attn.q lam:1.312e-01 c:4.966e-04 cos_gE:1.017e-03 W_norm:1.172e+00 C_norm:2.455e-01 dphi:5.945e-03
+step:2050 meas attn.v lam:1.055e-01 c:6.600e-04 cos_gE:2.227e-04 W_norm:1.439e+00 C_norm:6.857e-01 dphi:5.020e-03
+step:2050 meas mlp.fc lam:8.058e-02 c:6.312e-04 cos_gE:1.615e-03 W_norm:1.294e+00 C_norm:4.292e-01 dphi:5.379e-03
+step:2050 meas mlp.proj lam:3.702e-02 c:6.754e-04 cos_gE:9.338e-04 W_norm:1.161e+00 C_norm:2.442e-01 dphi:5.985e-03
+step:2075 meas attn.k lam:7.332e-02 c:4.915e-04 cos_gE:7.069e-04 W_norm:1.113e+00 C_norm:1.556e-01 dphi:6.141e-03
+step:2075 meas attn.proj lam:1.275e-01 c:5.460e-04 cos_gE:1.288e-03 W_norm:1.552e+00 C_norm:8.216e-01 dphi:4.541e-03
+step:2075 meas attn.q lam:1.032e-01 c:4.820e-04 cos_gE:1.093e-03 W_norm:1.173e+00 C_norm:2.464e-01 dphi:5.827e-03
+step:2075 meas attn.v lam:8.205e-02 c:6.356e-04 cos_gE:2.648e-04 W_norm:1.440e+00 C_norm:6.863e-01 dphi:4.923e-03
+step:2075 meas mlp.fc lam:8.497e-02 c:6.059e-04 cos_gE:1.667e-03 W_norm:1.294e+00 C_norm:4.300e-01 dphi:5.275e-03
+step:2075 meas mlp.proj lam:4.163e-02 c:6.496e-04 cos_gE:9.406e-04 W_norm:1.161e+00 C_norm:2.446e-01 dphi:5.870e-03
+step:2100 meas attn.k lam:8.320e-02 c:4.685e-04 cos_gE:7.293e-04 W_norm:1.114e+00 C_norm:1.561e-01 dphi:6.019e-03
+step:2100 meas attn.proj lam:1.504e-01 c:5.303e-04 cos_gE:1.059e-03 W_norm:1.553e+00 C_norm:8.224e-01 dphi:4.450e-03
+step:2100 meas attn.q lam:1.178e-01 c:4.637e-04 cos_gE:9.165e-04 W_norm:1.173e+00 C_norm:2.472e-01 dphi:5.709e-03
+step:2100 meas attn.v lam:8.945e-02 c:6.176e-04 cos_gE:2.029e-04 W_norm:1.440e+00 C_norm:6.869e-01 dphi:4.825e-03
+step:2100 meas mlp.fc lam:1.057e-01 c:5.879e-04 cos_gE:1.714e-03 W_norm:1.294e+00 C_norm:4.307e-01 dphi:5.170e-03
+step:2100 meas mlp.proj lam:5.076e-02 c:6.281e-04 cos_gE:9.661e-04 W_norm:1.161e+00 C_norm:2.450e-01 dphi:5.754e-03
+step:2125 meas attn.k lam:8.488e-02 c:4.533e-04 cos_gE:7.674e-04 W_norm:1.114e+00 C_norm:1.568e-01 dphi:5.894e-03
+step:2125 meas attn.proj lam:1.420e-01 c:5.053e-04 cos_gE:9.647e-04 W_norm:1.553e+00 C_norm:8.233e-01 dphi:4.360e-03
+step:2125 meas attn.q lam:1.122e-01 c:4.431e-04 cos_gE:1.088e-03 W_norm:1.174e+00 C_norm:2.480e-01 dphi:5.592e-03
+step:2125 meas attn.v lam:8.339e-02 c:5.863e-04 cos_gE:1.922e-04 W_norm:1.440e+00 C_norm:6.875e-01 dphi:4.728e-03
+step:2125 meas mlp.fc lam:1.157e-01 c:5.606e-04 cos_gE:1.357e-03 W_norm:1.295e+00 C_norm:4.315e-01 dphi:5.065e-03
+step:2125 meas mlp.proj lam:5.733e-02 c:6.002e-04 cos_gE:7.919e-04 W_norm:1.162e+00 C_norm:2.455e-01 dphi:5.638e-03
+step:2125/3325 val_loss:3.45462 train_time:323.212s step_avg:149.68ms
+step:2125 gains norm1:1.3684 norm2:0.7035
+step:2150 meas attn.k lam:8.944e-02 c:4.390e-04 cos_gE:5.684e-04 W_norm:1.115e+00 C_norm:1.574e-01 dphi:5.771e-03
+step:2150 meas attn.proj lam:1.666e-01 c:4.901e-04 cos_gE:9.037e-04 W_norm:1.553e+00 C_norm:8.240e-01 dphi:4.270e-03
+step:2150 meas attn.q lam:1.136e-01 c:4.266e-04 cos_gE:8.895e-04 W_norm:1.174e+00 C_norm:2.487e-01 dphi:5.475e-03
+step:2150 meas attn.v lam:9.302e-02 c:5.700e-04 cos_gE:1.296e-04 W_norm:1.440e+00 C_norm:6.881e-01 dphi:4.631e-03
+step:2150 meas mlp.fc lam:7.698e-02 c:5.396e-04 cos_gE:1.679e-03 W_norm:1.295e+00 C_norm:4.323e-01 dphi:4.960e-03
+step:2150 meas mlp.proj lam:3.644e-02 c:5.788e-04 cos_gE:9.529e-04 W_norm:1.162e+00 C_norm:2.459e-01 dphi:5.523e-03
+step:2175 meas attn.k lam:6.341e-02 c:4.191e-04 cos_gE:7.034e-04 W_norm:1.115e+00 C_norm:1.580e-01 dphi:5.648e-03
+step:2175 meas attn.proj lam:1.256e-01 c:4.703e-04 cos_gE:1.066e-03 W_norm:1.554e+00 C_norm:8.248e-01 dphi:4.179e-03
+step:2175 meas attn.q lam:1.323e-01 c:4.062e-04 cos_gE:8.731e-04 W_norm:1.175e+00 C_norm:2.495e-01 dphi:5.358e-03
+step:2175 meas attn.v lam:8.223e-02 c:5.508e-04 cos_gE:1.579e-04 W_norm:1.441e+00 C_norm:6.886e-01 dphi:4.533e-03
+step:2175 meas mlp.fc lam:9.686e-02 c:5.213e-04 cos_gE:1.595e-03 W_norm:1.295e+00 C_norm:4.328e-01 dphi:4.856e-03
+step:2175 meas mlp.proj lam:5.207e-02 c:5.565e-04 cos_gE:9.159e-04 W_norm:1.162e+00 C_norm:2.462e-01 dphi:5.407e-03
+step:2200 meas attn.k lam:9.458e-02 c:4.056e-04 cos_gE:6.490e-04 W_norm:1.116e+00 C_norm:1.586e-01 dphi:5.525e-03
+step:2200 meas attn.proj lam:1.281e-01 c:4.534e-04 cos_gE:1.082e-03 W_norm:1.554e+00 C_norm:8.255e-01 dphi:4.089e-03
+step:2200 meas attn.q lam:1.100e-01 c:3.962e-04 cos_gE:1.004e-03 W_norm:1.176e+00 C_norm:2.502e-01 dphi:5.241e-03
+step:2200 meas attn.v lam:7.570e-02 c:5.317e-04 cos_gE:2.076e-04 W_norm:1.441e+00 C_norm:6.891e-01 dphi:4.436e-03
+step:2200 meas mlp.fc lam:1.055e-01 c:4.979e-04 cos_gE:1.327e-03 W_norm:1.296e+00 C_norm:4.336e-01 dphi:4.751e-03
+step:2200 meas mlp.proj lam:5.335e-02 c:5.333e-04 cos_gE:7.575e-04 W_norm:1.162e+00 C_norm:2.467e-01 dphi:5.291e-03
+step:2225 meas attn.k lam:7.260e-02 c:3.880e-04 cos_gE:5.888e-04 W_norm:1.116e+00 C_norm:1.591e-01 dphi:5.403e-03
+step:2225 meas attn.proj lam:1.199e-01 c:4.340e-04 cos_gE:7.637e-04 W_norm:1.554e+00 C_norm:8.261e-01 dphi:4.000e-03
+step:2225 meas attn.q lam:8.075e-02 c:3.760e-04 cos_gE:9.693e-04 W_norm:1.176e+00 C_norm:2.508e-01 dphi:5.125e-03
+step:2225 meas attn.v lam:7.475e-02 c:5.081e-04 cos_gE:6.624e-05 W_norm:1.441e+00 C_norm:6.896e-01 dphi:4.340e-03
+step:2225 meas mlp.fc lam:6.122e-02 c:4.749e-04 cos_gE:1.652e-03 W_norm:1.295e+00 C_norm:4.341e-01 dphi:4.648e-03
+step:2225 meas mlp.proj lam:2.803e-02 c:5.087e-04 cos_gE:9.406e-04 W_norm:1.162e+00 C_norm:2.470e-01 dphi:5.176e-03
+step:2250 meas attn.k lam:7.239e-02 c:3.682e-04 cos_gE:6.475e-04 W_norm:1.116e+00 C_norm:1.595e-01 dphi:5.281e-03
+step:2250 meas attn.proj lam:1.423e-01 c:4.197e-04 cos_gE:8.870e-04 W_norm:1.554e+00 C_norm:8.267e-01 dphi:3.910e-03
+step:2250 meas attn.q lam:9.547e-02 c:3.605e-04 cos_gE:8.846e-04 W_norm:1.176e+00 C_norm:2.513e-01 dphi:5.010e-03
+step:2250 meas attn.v lam:9.029e-02 c:4.885e-04 cos_gE:1.400e-04 W_norm:1.441e+00 C_norm:6.900e-01 dphi:4.243e-03
+step:2250 meas mlp.fc lam:9.881e-02 c:4.566e-04 cos_gE:1.517e-03 W_norm:1.295e+00 C_norm:4.345e-01 dphi:4.544e-03
+step:2250 meas mlp.proj lam:5.015e-02 c:4.895e-04 cos_gE:8.503e-04 W_norm:1.162e+00 C_norm:2.472e-01 dphi:5.061e-03
+step:2250/3325 val_loss:3.43289 train_time:341.819s step_avg:148.85ms
+step:2250 gains norm1:1.3802 norm2:0.7046
+step:2275 meas attn.k lam:7.566e-02 c:3.530e-04 cos_gE:6.406e-04 W_norm:1.117e+00 C_norm:1.600e-01 dphi:5.158e-03
+step:2275 meas attn.proj lam:1.254e-01 c:4.040e-04 cos_gE:9.689e-04 W_norm:1.554e+00 C_norm:8.274e-01 dphi:3.820e-03
+step:2275 meas attn.q lam:1.114e-01 c:3.468e-04 cos_gE:9.239e-04 W_norm:1.176e+00 C_norm:2.519e-01 dphi:4.893e-03
+step:2275 meas attn.v lam:7.929e-02 c:4.710e-04 cos_gE:1.797e-04 W_norm:1.441e+00 C_norm:6.905e-01 dphi:4.145e-03
+step:2275 meas mlp.fc lam:1.027e-01 c:4.402e-04 cos_gE:1.449e-03 W_norm:1.296e+00 C_norm:4.352e-01 dphi:4.439e-03
+step:2275 meas mlp.proj lam:4.912e-02 c:4.699e-04 cos_gE:8.031e-04 W_norm:1.162e+00 C_norm:2.476e-01 dphi:4.945e-03
+step:2300 meas attn.k lam:7.168e-02 c:3.395e-04 cos_gE:5.727e-04 W_norm:1.117e+00 C_norm:1.604e-01 dphi:5.036e-03
+step:2300 meas attn.proj lam:1.178e-01 c:3.887e-04 cos_gE:7.760e-04 W_norm:1.554e+00 C_norm:8.279e-01 dphi:3.730e-03
+step:2300 meas attn.q lam:1.026e-01 c:3.312e-04 cos_gE:7.863e-04 W_norm:1.177e+00 C_norm:2.524e-01 dphi:4.778e-03
+step:2300 meas attn.v lam:6.943e-02 c:4.530e-04 cos_gE:9.317e-05 W_norm:1.441e+00 C_norm:6.909e-01 dphi:4.049e-03
+step:2300 meas mlp.fc lam:8.723e-02 c:4.210e-04 cos_gE:1.381e-03 W_norm:1.296e+00 C_norm:4.357e-01 dphi:4.335e-03
+step:2300 meas mlp.proj lam:4.463e-02 c:4.486e-04 cos_gE:7.933e-04 W_norm:1.162e+00 C_norm:2.479e-01 dphi:4.829e-03
+step:2325 meas attn.k lam:8.260e-02 c:3.240e-04 cos_gE:6.463e-04 W_norm:1.117e+00 C_norm:1.609e-01 dphi:4.914e-03
+step:2325 meas attn.proj lam:1.746e-01 c:3.700e-04 cos_gE:7.136e-04 W_norm:1.555e+00 C_norm:8.285e-01 dphi:3.641e-03
+step:2325 meas attn.q lam:1.116e-01 c:3.169e-04 cos_gE:9.351e-04 W_norm:1.177e+00 C_norm:2.529e-01 dphi:4.662e-03
+step:2325 meas attn.v lam:1.019e-01 c:4.324e-04 cos_gE:4.820e-05 W_norm:1.441e+00 C_norm:6.913e-01 dphi:3.952e-03
+step:2325 meas mlp.fc lam:1.120e-01 c:3.975e-04 cos_gE:1.332e-03 W_norm:1.296e+00 C_norm:4.363e-01 dphi:4.231e-03
+step:2325 meas mlp.proj lam:5.614e-02 c:4.247e-04 cos_gE:7.477e-04 W_norm:1.162e+00 C_norm:2.482e-01 dphi:4.713e-03
+step:2350 meas attn.k lam:7.960e-02 c:3.051e-04 cos_gE:5.420e-04 W_norm:1.118e+00 C_norm:1.613e-01 dphi:4.792e-03
+step:2350 meas attn.proj lam:1.314e-01 c:3.497e-04 cos_gE:8.373e-04 W_norm:1.555e+00 C_norm:8.291e-01 dphi:3.551e-03
+step:2350 meas attn.q lam:1.159e-01 c:2.991e-04 cos_gE:8.633e-04 W_norm:1.177e+00 C_norm:2.534e-01 dphi:4.546e-03
+step:2350 meas attn.v lam:8.914e-02 c:4.099e-04 cos_gE:1.055e-04 W_norm:1.441e+00 C_norm:6.917e-01 dphi:3.854e-03
+step:2350 meas mlp.fc lam:9.402e-02 c:3.811e-04 cos_gE:1.483e-03 W_norm:1.296e+00 C_norm:4.368e-01 dphi:4.126e-03
+step:2350 meas mlp.proj lam:4.506e-02 c:4.067e-04 cos_gE:8.348e-04 W_norm:1.162e+00 C_norm:2.485e-01 dphi:4.598e-03
+step:2375 meas attn.k lam:7.997e-02 c:2.948e-04 cos_gE:6.169e-04 W_norm:1.118e+00 C_norm:1.617e-01 dphi:4.670e-03
+step:2375 meas attn.proj lam:1.274e-01 c:3.383e-04 cos_gE:6.678e-04 W_norm:1.555e+00 C_norm:8.296e-01 dphi:3.461e-03
+step:2375 meas attn.q lam:1.091e-01 c:2.876e-04 cos_gE:8.693e-04 W_norm:1.178e+00 C_norm:2.540e-01 dphi:4.430e-03
+step:2375 meas attn.v lam:7.494e-02 c:3.932e-04 cos_gE:9.578e-05 W_norm:1.441e+00 C_norm:6.921e-01 dphi:3.757e-03
+step:2375 meas mlp.fc lam:1.088e-01 c:3.641e-04 cos_gE:1.240e-03 W_norm:1.296e+00 C_norm:4.373e-01 dphi:4.022e-03
+step:2375 meas mlp.proj lam:5.341e-02 c:3.897e-04 cos_gE:7.040e-04 W_norm:1.162e+00 C_norm:2.488e-01 dphi:4.482e-03
+step:2375/3325 val_loss:3.41356 train_time:360.618s step_avg:150.39ms
+step:2375 gains norm1:1.3900 norm2:0.7059
+step:2400 meas attn.k lam:7.982e-02 c:2.843e-04 cos_gE:6.551e-04 W_norm:1.118e+00 C_norm:1.621e-01 dphi:4.548e-03
+step:2400 meas attn.proj lam:1.771e-01 c:3.293e-04 cos_gE:5.891e-04 W_norm:1.555e+00 C_norm:8.301e-01 dphi:3.371e-03
+step:2400 meas attn.q lam:9.611e-02 c:2.759e-04 cos_gE:8.695e-04 W_norm:1.178e+00 C_norm:2.544e-01 dphi:4.314e-03
+step:2400 meas attn.v lam:1.022e-01 c:3.831e-04 cos_gE:2.324e-05 W_norm:1.441e+00 C_norm:6.925e-01 dphi:3.660e-03
+step:2400 meas mlp.fc lam:1.107e-01 c:3.492e-04 cos_gE:1.237e-03 W_norm:1.296e+00 C_norm:4.378e-01 dphi:3.917e-03
+step:2400 meas mlp.proj lam:5.570e-02 c:3.727e-04 cos_gE:6.891e-04 W_norm:1.162e+00 C_norm:2.491e-01 dphi:4.365e-03
+step:2425 meas attn.k lam:8.217e-02 c:2.684e-04 cos_gE:4.910e-04 W_norm:1.118e+00 C_norm:1.625e-01 dphi:4.426e-03
+step:2425 meas attn.proj lam:1.272e-01 c:3.107e-04 cos_gE:7.692e-04 W_norm:1.555e+00 C_norm:8.307e-01 dphi:3.281e-03
+step:2425 meas attn.q lam:1.069e-01 c:2.595e-04 cos_gE:7.294e-04 W_norm:1.178e+00 C_norm:2.548e-01 dphi:4.199e-03
+step:2425 meas attn.v lam:8.197e-02 c:3.625e-04 cos_gE:1.055e-04 W_norm:1.441e+00 C_norm:6.929e-01 dphi:3.563e-03
+step:2425 meas mlp.fc lam:8.537e-02 c:3.302e-04 cos_gE:1.316e-03 W_norm:1.297e+00 C_norm:4.383e-01 dphi:3.813e-03
+step:2425 meas mlp.proj lam:3.953e-02 c:3.518e-04 cos_gE:7.765e-04 W_norm:1.162e+00 C_norm:2.493e-01 dphi:4.250e-03
+step:2450 meas attn.k lam:7.412e-02 c:2.582e-04 cos_gE:5.431e-04 W_norm:1.119e+00 C_norm:1.628e-01 dphi:4.304e-03
+step:2450 meas attn.proj lam:1.189e-01 c:2.991e-04 cos_gE:6.301e-04 W_norm:1.555e+00 C_norm:8.311e-01 dphi:3.191e-03
+step:2450 meas attn.q lam:9.566e-02 c:2.513e-04 cos_gE:8.197e-04 W_norm:1.178e+00 C_norm:2.552e-01 dphi:4.083e-03
+step:2450 meas attn.v lam:8.172e-02 c:3.496e-04 cos_gE:1.937e-05 W_norm:1.441e+00 C_norm:6.932e-01 dphi:3.465e-03
+step:2450 meas mlp.fc lam:8.498e-02 c:3.171e-04 cos_gE:1.206e-03 W_norm:1.297e+00 C_norm:4.386e-01 dphi:3.709e-03
+step:2450 meas mlp.proj lam:4.265e-02 c:3.377e-04 cos_gE:6.672e-04 W_norm:1.162e+00 C_norm:2.495e-01 dphi:4.134e-03
+step:2475 meas attn.k lam:8.599e-02 c:2.377e-04 cos_gE:4.404e-04 W_norm:1.119e+00 C_norm:1.632e-01 dphi:4.183e-03
+step:2475 meas attn.proj lam:1.304e-01 c:2.793e-04 cos_gE:6.234e-04 W_norm:1.555e+00 C_norm:8.315e-01 dphi:3.102e-03
+step:2475 meas attn.q lam:1.026e-01 c:2.304e-04 cos_gE:6.668e-04 W_norm:1.179e+00 C_norm:2.556e-01 dphi:3.968e-03
+step:2475 meas attn.v lam:8.170e-02 c:3.269e-04 cos_gE:1.354e-05 W_norm:1.441e+00 C_norm:6.935e-01 dphi:3.369e-03
+step:2475 meas mlp.fc lam:7.170e-02 c:2.951e-04 cos_gE:1.326e-03 W_norm:1.297e+00 C_norm:4.390e-01 dphi:3.605e-03
+step:2475 meas mlp.proj lam:3.291e-02 c:3.132e-04 cos_gE:7.661e-04 W_norm:1.162e+00 C_norm:2.497e-01 dphi:4.019e-03
+step:2500 meas attn.k lam:8.095e-02 c:2.284e-04 cos_gE:5.454e-04 W_norm:1.119e+00 C_norm:1.635e-01 dphi:4.061e-03
+step:2500 meas attn.proj lam:1.446e-01 c:2.722e-04 cos_gE:5.495e-04 W_norm:1.555e+00 C_norm:8.319e-01 dphi:3.012e-03
+step:2500 meas attn.q lam:1.108e-01 c:2.240e-04 cos_gE:7.121e-04 W_norm:1.179e+00 C_norm:2.560e-01 dphi:3.852e-03
+step:2500 meas attn.v lam:9.009e-02 c:3.172e-04 cos_gE:3.974e-05 W_norm:1.441e+00 C_norm:6.938e-01 dphi:3.271e-03
+step:2500 meas mlp.fc lam:8.872e-02 c:2.851e-04 cos_gE:1.078e-03 W_norm:1.297e+00 C_norm:4.393e-01 dphi:3.501e-03
+step:2500 meas mlp.proj lam:4.358e-02 c:3.031e-04 cos_gE:6.036e-04 W_norm:1.162e+00 C_norm:2.499e-01 dphi:3.902e-03
+step:2500/3325 val_loss:3.39445 train_time:379.373s step_avg:150.05ms
+step:2500 gains norm1:1.3986 norm2:0.7068
+step:2525 meas attn.k lam:6.526e-02 c:2.088e-04 cos_gE:5.685e-04 W_norm:1.119e+00 C_norm:1.638e-01 dphi:3.940e-03
+step:2525 meas attn.proj lam:1.287e-01 c:2.557e-04 cos_gE:4.212e-04 W_norm:1.555e+00 C_norm:8.323e-01 dphi:2.922e-03
+step:2525 meas attn.q lam:8.126e-02 c:2.056e-04 cos_gE:8.575e-04 W_norm:1.179e+00 C_norm:2.563e-01 dphi:3.738e-03
+step:2525 meas attn.v lam:8.008e-02 c:2.983e-04 cos_gE:-6.814e-05 W_norm:1.441e+00 C_norm:6.941e-01 dphi:3.174e-03
+step:2525 meas mlp.fc lam:7.054e-02 c:2.665e-04 cos_gE:1.168e-03 W_norm:1.296e+00 C_norm:4.395e-01 dphi:3.397e-03
+step:2525 meas mlp.proj lam:3.398e-02 c:2.831e-04 cos_gE:6.550e-04 W_norm:1.162e+00 C_norm:2.500e-01 dphi:3.787e-03
+step:2550 meas attn.k lam:7.342e-02 c:2.044e-04 cos_gE:5.043e-04 W_norm:1.120e+00 C_norm:1.640e-01 dphi:3.818e-03
+step:2550 meas attn.proj lam:1.045e-01 c:2.474e-04 cos_gE:5.367e-04 W_norm:1.555e+00 C_norm:8.326e-01 dphi:2.833e-03
+step:2550 meas attn.q lam:7.295e-02 c:1.977e-04 cos_gE:6.743e-04 W_norm:1.179e+00 C_norm:2.565e-01 dphi:3.622e-03
+step:2550 meas attn.v lam:6.683e-02 c:2.898e-04 cos_gE:7.836e-06 W_norm:1.441e+00 C_norm:6.943e-01 dphi:3.077e-03
+step:2550 meas mlp.fc lam:9.821e-02 c:2.561e-04 cos_gE:1.111e-03 W_norm:1.296e+00 C_norm:4.398e-01 dphi:3.293e-03
+step:2550 meas mlp.proj lam:4.691e-02 c:2.719e-04 cos_gE:6.108e-04 W_norm:1.162e+00 C_norm:2.502e-01 dphi:3.671e-03
+step:2575 meas attn.k lam:7.597e-02 c:1.937e-04 cos_gE:4.340e-04 W_norm:1.120e+00 C_norm:1.643e-01 dphi:3.697e-03
+step:2575 meas attn.proj lam:1.288e-01 c:2.366e-04 cos_gE:3.962e-04 W_norm:1.555e+00 C_norm:8.329e-01 dphi:2.743e-03
+step:2575 meas attn.q lam:8.961e-02 c:1.889e-04 cos_gE:7.303e-04 W_norm:1.179e+00 C_norm:2.567e-01 dphi:3.507e-03
+step:2575 meas attn.v lam:7.888e-02 c:2.752e-04 cos_gE:-5.082e-05 W_norm:1.441e+00 C_norm:6.946e-01 dphi:2.980e-03
+step:2575 meas mlp.fc lam:7.524e-02 c:2.417e-04 cos_gE:1.044e-03 W_norm:1.296e+00 C_norm:4.401e-01 dphi:3.189e-03
+step:2575 meas mlp.proj lam:3.707e-02 c:2.561e-04 cos_gE:6.133e-04 W_norm:1.162e+00 C_norm:2.503e-01 dphi:3.555e-03
+step:2600 meas attn.k lam:7.735e-02 c:1.835e-04 cos_gE:3.622e-04 W_norm:1.120e+00 C_norm:1.645e-01 dphi:3.575e-03
+step:2600 meas attn.proj lam:1.476e-01 c:2.210e-04 cos_gE:3.575e-04 W_norm:1.555e+00 C_norm:8.333e-01 dphi:2.653e-03
+step:2600 meas attn.q lam:1.027e-01 c:1.781e-04 cos_gE:5.936e-04 W_norm:1.179e+00 C_norm:2.570e-01 dphi:3.392e-03
+step:2600 meas attn.v lam:9.173e-02 c:2.573e-04 cos_gE:-5.495e-05 W_norm:1.441e+00 C_norm:6.949e-01 dphi:2.883e-03
+step:2600 meas mlp.fc lam:7.945e-02 c:2.262e-04 cos_gE:1.098e-03 W_norm:1.296e+00 C_norm:4.404e-01 dphi:3.085e-03
+step:2600 meas mlp.proj lam:3.721e-02 c:2.391e-04 cos_gE:6.066e-04 W_norm:1.162e+00 C_norm:2.505e-01 dphi:3.439e-03
+step:2625 meas attn.k lam:6.038e-02 c:1.682e-04 cos_gE:5.311e-04 W_norm:1.120e+00 C_norm:1.647e-01 dphi:3.454e-03
+step:2625 meas attn.proj lam:1.401e-01 c:2.063e-04 cos_gE:1.280e-04 W_norm:1.555e+00 C_norm:8.336e-01 dphi:2.564e-03
+step:2625 meas attn.q lam:9.795e-02 c:1.639e-04 cos_gE:6.158e-04 W_norm:1.179e+00 C_norm:2.573e-01 dphi:3.277e-03
+step:2625 meas attn.v lam:8.956e-02 c:2.404e-04 cos_gE:-1.763e-04 W_norm:1.441e+00 C_norm:6.951e-01 dphi:2.785e-03
+step:2625 meas mlp.fc lam:8.140e-02 c:2.098e-04 cos_gE:1.013e-03 W_norm:1.296e+00 C_norm:4.406e-01 dphi:2.981e-03
+step:2625 meas mlp.proj lam:3.734e-02 c:2.218e-04 cos_gE:5.636e-04 W_norm:1.161e+00 C_norm:2.506e-01 dphi:3.324e-03
+step:2625/3325 val_loss:3.37389 train_time:397.987s step_avg:148.91ms
+step:2625 gains norm1:1.4060 norm2:0.7075
+step:2650 meas attn.k lam:7.880e-02 c:1.578e-04 cos_gE:3.813e-04 W_norm:1.120e+00 C_norm:1.649e-01 dphi:3.333e-03
+step:2650 meas attn.proj lam:1.247e-01 c:1.964e-04 cos_gE:2.596e-04 W_norm:1.555e+00 C_norm:8.339e-01 dphi:2.474e-03
+step:2650 meas attn.q lam:9.548e-02 c:1.520e-04 cos_gE:8.320e-04 W_norm:1.180e+00 C_norm:2.575e-01 dphi:3.162e-03
+step:2650 meas attn.v lam:8.075e-02 c:2.285e-04 cos_gE:-1.085e-04 W_norm:1.441e+00 C_norm:6.953e-01 dphi:2.688e-03
+step:2650 meas mlp.fc lam:8.786e-02 c:1.961e-04 cos_gE:7.630e-04 W_norm:1.296e+00 C_norm:4.408e-01 dphi:2.877e-03
+step:2650 meas mlp.proj lam:4.219e-02 c:2.081e-04 cos_gE:4.626e-04 W_norm:1.161e+00 C_norm:2.507e-01 dphi:3.208e-03
+step:2675 meas attn.k lam:6.678e-02 c:1.473e-04 cos_gE:3.829e-04 W_norm:1.120e+00 C_norm:1.651e-01 dphi:3.212e-03
+step:2675 meas attn.proj lam:1.298e-01 c:1.851e-04 cos_gE:6.869e-05 W_norm:1.555e+00 C_norm:8.342e-01 dphi:2.385e-03
+step:2675 meas attn.q lam:9.722e-02 c:1.418e-04 cos_gE:5.686e-04 W_norm:1.180e+00 C_norm:2.577e-01 dphi:3.047e-03
+step:2675 meas attn.v lam:8.310e-02 c:2.155e-04 cos_gE:-2.015e-04 W_norm:1.441e+00 C_norm:6.956e-01 dphi:2.591e-03
+step:2675 meas mlp.fc lam:7.019e-02 c:1.849e-04 cos_gE:8.861e-04 W_norm:1.296e+00 C_norm:4.410e-01 dphi:2.773e-03
+step:2675 meas mlp.proj lam:3.388e-02 c:1.952e-04 cos_gE:5.092e-04 W_norm:1.161e+00 C_norm:2.508e-01 dphi:3.092e-03
+step:2700 meas attn.k lam:7.226e-02 c:1.363e-04 cos_gE:3.865e-04 W_norm:1.120e+00 C_norm:1.653e-01 dphi:3.090e-03
+step:2700 meas attn.proj lam:1.351e-01 c:1.728e-04 cos_gE:2.640e-04 W_norm:1.555e+00 C_norm:8.345e-01 dphi:2.295e-03
+step:2700 meas attn.q lam:1.057e-01 c:1.318e-04 cos_gE:5.311e-04 W_norm:1.180e+00 C_norm:2.579e-01 dphi:2.932e-03
+step:2700 meas attn.v lam:8.885e-02 c:2.004e-04 cos_gE:-1.016e-04 W_norm:1.441e+00 C_norm:6.958e-01 dphi:2.494e-03
+step:2700 meas mlp.fc lam:8.398e-02 c:1.728e-04 cos_gE:8.294e-04 W_norm:1.296e+00 C_norm:4.412e-01 dphi:2.669e-03
+step:2700 meas mlp.proj lam:4.245e-02 c:1.814e-04 cos_gE:4.744e-04 W_norm:1.161e+00 C_norm:2.509e-01 dphi:2.976e-03
+step:2725 meas attn.k lam:7.153e-02 c:1.270e-04 cos_gE:3.961e-04 W_norm:1.120e+00 C_norm:1.654e-01 dphi:2.969e-03
+step:2725 meas attn.proj lam:1.399e-01 c:1.645e-04 cos_gE:1.299e-04 W_norm:1.555e+00 C_norm:8.347e-01 dphi:2.205e-03
+step:2725 meas attn.q lam:9.285e-02 c:1.246e-04 cos_gE:6.289e-04 W_norm:1.180e+00 C_norm:2.581e-01 dphi:2.817e-03
+step:2725 meas attn.v lam:9.298e-02 c:1.920e-04 cos_gE:-1.970e-04 W_norm:1.440e+00 C_norm:6.960e-01 dphi:2.396e-03
+step:2725 meas mlp.fc lam:9.459e-02 c:1.634e-04 cos_gE:8.920e-04 W_norm:1.296e+00 C_norm:4.414e-01 dphi:2.564e-03
+step:2725 meas mlp.proj lam:4.623e-02 c:1.713e-04 cos_gE:4.965e-04 W_norm:1.161e+00 C_norm:2.510e-01 dphi:2.859e-03
+step:2750 meas attn.k lam:6.956e-02 c:1.189e-04 cos_gE:4.111e-04 W_norm:1.121e+00 C_norm:1.656e-01 dphi:2.848e-03
+step:2750 meas attn.proj lam:1.404e-01 c:1.505e-04 cos_gE:1.263e-04 W_norm:1.555e+00 C_norm:8.350e-01 dphi:2.115e-03
+step:2750 meas attn.q lam:1.055e-01 c:1.160e-04 cos_gE:5.338e-04 W_norm:1.180e+00 C_norm:2.583e-01 dphi:2.702e-03
+step:2750 meas attn.v lam:9.202e-02 c:1.761e-04 cos_gE:-1.520e-04 W_norm:1.440e+00 C_norm:6.962e-01 dphi:2.299e-03
+step:2750 meas mlp.fc lam:9.346e-02 c:1.492e-04 cos_gE:6.390e-04 W_norm:1.296e+00 C_norm:4.416e-01 dphi:2.460e-03
+step:2750 meas mlp.proj lam:4.824e-02 c:1.568e-04 cos_gE:3.517e-04 W_norm:1.161e+00 C_norm:2.512e-01 dphi:2.743e-03
+step:2750/3325 val_loss:3.35553 train_time:416.710s step_avg:149.79ms
+step:2750 gains norm1:1.4119 norm2:0.7084
+step:2775 meas attn.k lam:7.629e-02 c:1.104e-04 cos_gE:3.005e-04 W_norm:1.121e+00 C_norm:1.657e-01 dphi:2.727e-03
+step:2775 meas attn.proj lam:1.478e-01 c:1.439e-04 cos_gE:-1.769e-04 W_norm:1.555e+00 C_norm:8.352e-01 dphi:2.026e-03
+step:2775 meas attn.q lam:8.812e-02 c:1.080e-04 cos_gE:5.427e-04 W_norm:1.180e+00 C_norm:2.585e-01 dphi:2.587e-03
+step:2775 meas attn.v lam:9.495e-02 c:1.669e-04 cos_gE:-3.063e-04 W_norm:1.440e+00 C_norm:6.963e-01 dphi:2.201e-03
+step:2775 meas mlp.fc lam:7.717e-02 c:1.394e-04 cos_gE:7.553e-04 W_norm:1.296e+00 C_norm:4.418e-01 dphi:2.356e-03
+step:2775 meas mlp.proj lam:3.861e-02 c:1.463e-04 cos_gE:4.250e-04 W_norm:1.161e+00 C_norm:2.512e-01 dphi:2.627e-03
+step:2800 meas attn.k lam:7.801e-02 c:1.024e-04 cos_gE:3.794e-04 W_norm:1.121e+00 C_norm:1.658e-01 dphi:2.606e-03
+step:2800 meas attn.proj lam:1.438e-01 c:1.345e-04 cos_gE:-9.263e-05 W_norm:1.555e+00 C_norm:8.354e-01 dphi:1.936e-03
+step:2800 meas attn.q lam:8.628e-02 c:9.882e-05 cos_gE:5.367e-04 W_norm:1.180e+00 C_norm:2.586e-01 dphi:2.473e-03
+step:2800 meas attn.v lam:9.148e-02 c:1.558e-04 cos_gE:-2.749e-04 W_norm:1.440e+00 C_norm:6.965e-01 dphi:2.104e-03
+step:2800 meas mlp.fc lam:8.410e-02 c:1.279e-04 cos_gE:6.386e-04 W_norm:1.296e+00 C_norm:4.419e-01 dphi:2.252e-03
+step:2800 meas mlp.proj lam:4.292e-02 c:1.336e-04 cos_gE:3.633e-04 W_norm:1.161e+00 C_norm:2.513e-01 dphi:2.511e-03
+step:2825 meas attn.k lam:7.738e-02 c:9.267e-05 cos_gE:2.010e-04 W_norm:1.121e+00 C_norm:1.660e-01 dphi:2.485e-03
+step:2825 meas attn.proj lam:1.494e-01 c:1.235e-04 cos_gE:-2.116e-04 W_norm:1.555e+00 C_norm:8.357e-01 dphi:1.846e-03
+step:2825 meas attn.q lam:1.011e-01 c:8.810e-05 cos_gE:3.917e-04 W_norm:1.180e+00 C_norm:2.587e-01 dphi:2.358e-03
+step:2825 meas attn.v lam:9.256e-02 c:1.429e-04 cos_gE:-3.087e-04 W_norm:1.440e+00 C_norm:6.967e-01 dphi:2.006e-03
+step:2825 meas mlp.fc lam:9.686e-02 c:1.166e-04 cos_gE:6.334e-04 W_norm:1.295e+00 C_norm:4.420e-01 dphi:2.147e-03
+step:2825 meas mlp.proj lam:4.551e-02 c:1.213e-04 cos_gE:3.745e-04 W_norm:1.161e+00 C_norm:2.514e-01 dphi:2.394e-03
+step:2850 meas attn.k lam:7.307e-02 c:8.424e-05 cos_gE:3.569e-04 W_norm:1.121e+00 C_norm:1.661e-01 dphi:2.363e-03
+step:2850 meas attn.proj lam:1.425e-01 c:1.147e-04 cos_gE:-1.880e-04 W_norm:1.555e+00 C_norm:8.359e-01 dphi:1.756e-03
+step:2850 meas attn.q lam:9.496e-02 c:8.185e-05 cos_gE:3.909e-04 W_norm:1.180e+00 C_norm:2.589e-01 dphi:2.243e-03
+step:2850 meas attn.v lam:9.145e-02 c:1.332e-04 cos_gE:-2.986e-04 W_norm:1.440e+00 C_norm:6.968e-01 dphi:1.909e-03
+step:2850 meas mlp.fc lam:9.387e-02 c:1.073e-04 cos_gE:4.706e-04 W_norm:1.295e+00 C_norm:4.422e-01 dphi:2.043e-03
+step:2850 meas mlp.proj lam:4.802e-02 c:1.113e-04 cos_gE:2.686e-04 W_norm:1.161e+00 C_norm:2.515e-01 dphi:2.278e-03
+step:2875 meas attn.k lam:7.267e-02 c:7.654e-05 cos_gE:2.806e-04 W_norm:1.121e+00 C_norm:1.662e-01 dphi:2.242e-03
+step:2875 meas attn.proj lam:1.530e-01 c:1.048e-04 cos_gE:-3.100e-04 W_norm:1.554e+00 C_norm:8.360e-01 dphi:1.667e-03
+step:2875 meas attn.q lam:8.884e-02 c:7.403e-05 cos_gE:5.047e-04 W_norm:1.180e+00 C_norm:2.590e-01 dphi:2.128e-03
+step:2875 meas attn.v lam:9.564e-02 c:1.218e-04 cos_gE:-3.467e-04 W_norm:1.440e+00 C_norm:6.970e-01 dphi:1.811e-03
+step:2875 meas mlp.fc lam:8.762e-02 c:9.805e-05 cos_gE:4.612e-04 W_norm:1.295e+00 C_norm:4.423e-01 dphi:1.938e-03
+step:2875 meas mlp.proj lam:4.296e-02 c:1.012e-04 cos_gE:2.755e-04 W_norm:1.161e+00 C_norm:2.515e-01 dphi:2.162e-03
+step:2875/3325 val_loss:3.33755 train_time:435.421s step_avg:149.69ms
+step:2875 gains norm1:1.4170 norm2:0.7088
+step:2900 meas attn.k lam:6.337e-02 c:6.967e-05 cos_gE:1.897e-04 W_norm:1.121e+00 C_norm:1.663e-01 dphi:2.121e-03
+step:2900 meas attn.proj lam:1.371e-01 c:9.692e-05 cos_gE:-3.437e-04 W_norm:1.554e+00 C_norm:8.362e-01 dphi:1.577e-03
+step:2900 meas attn.q lam:8.054e-02 c:6.569e-05 cos_gE:5.161e-04 W_norm:1.180e+00 C_norm:2.591e-01 dphi:2.013e-03
+step:2900 meas attn.v lam:8.815e-02 c:1.122e-04 cos_gE:-3.511e-04 W_norm:1.440e+00 C_norm:6.971e-01 dphi:1.714e-03
+step:2900 meas mlp.fc lam:7.004e-02 c:8.872e-05 cos_gE:5.263e-04 W_norm:1.295e+00 C_norm:4.424e-01 dphi:1.834e-03
+step:2900 meas mlp.proj lam:3.501e-02 c:9.208e-05 cos_gE:2.586e-04 W_norm:1.161e+00 C_norm:2.516e-01 dphi:2.045e-03
+step:2925 meas attn.k lam:7.210e-02 c:6.347e-05 cos_gE:2.860e-04 W_norm:1.121e+00 C_norm:1.664e-01 dphi:2.000e-03
+step:2925 meas attn.proj lam:1.594e-01 c:8.881e-05 cos_gE:-3.872e-04 W_norm:1.554e+00 C_norm:8.364e-01 dphi:1.487e-03
+step:2925 meas attn.q lam:8.870e-02 c:6.061e-05 cos_gE:3.555e-04 W_norm:1.180e+00 C_norm:2.592e-01 dphi:1.898e-03
+step:2925 meas attn.v lam:1.023e-01 c:1.033e-04 cos_gE:-4.306e-04 W_norm:1.440e+00 C_norm:6.972e-01 dphi:1.616e-03
+step:2925 meas mlp.fc lam:7.953e-02 c:8.031e-05 cos_gE:3.965e-04 W_norm:1.295e+00 C_norm:4.425e-01 dphi:1.730e-03
+step:2925 meas mlp.proj lam:3.837e-02 c:8.309e-05 cos_gE:2.259e-04 W_norm:1.161e+00 C_norm:2.516e-01 dphi:1.929e-03
+step:2950 meas attn.k lam:7.185e-02 c:5.693e-05 cos_gE:1.024e-04 W_norm:1.121e+00 C_norm:1.664e-01 dphi:1.879e-03
+step:2950 meas attn.proj lam:1.485e-01 c:8.048e-05 cos_gE:-2.739e-04 W_norm:1.554e+00 C_norm:8.365e-01 dphi:1.397e-03
+step:2950 meas attn.q lam:9.334e-02 c:5.493e-05 cos_gE:2.722e-04 W_norm:1.180e+00 C_norm:2.592e-01 dphi:1.783e-03
+step:2950 meas attn.v lam:9.947e-02 c:9.371e-05 cos_gE:-3.449e-04 W_norm:1.440e+00 C_norm:6.973e-01 dphi:1.519e-03
+step:2950 meas mlp.fc lam:7.290e-02 c:7.235e-05 cos_gE:3.116e-04 W_norm:1.295e+00 C_norm:4.426e-01 dphi:1.625e-03
+step:2950 meas mlp.proj lam:3.643e-02 c:7.440e-05 cos_gE:1.881e-04 W_norm:1.160e+00 C_norm:2.517e-01 dphi:1.812e-03
+step:2975 meas attn.k lam:6.655e-02 c:5.014e-05 cos_gE:2.814e-04 W_norm:1.121e+00 C_norm:1.665e-01 dphi:1.758e-03
+step:2975 meas attn.proj lam:1.575e-01 c:7.312e-05 cos_gE:-4.741e-04 W_norm:1.554e+00 C_norm:8.367e-01 dphi:1.307e-03
+step:2975 meas attn.q lam:8.431e-02 c:4.806e-05 cos_gE:3.495e-04 W_norm:1.180e+00 C_norm:2.593e-01 dphi:1.669e-03
+step:2975 meas attn.v lam:1.037e-01 c:8.501e-05 cos_gE:-4.436e-04 W_norm:1.440e+00 C_norm:6.975e-01 dphi:1.421e-03
+step:2975 meas mlp.fc lam:8.663e-02 c:6.456e-05 cos_gE:2.869e-04 W_norm:1.295e+00 C_norm:4.426e-01 dphi:1.521e-03
+step:2975 meas mlp.proj lam:4.315e-02 c:6.594e-05 cos_gE:1.252e-04 W_norm:1.160e+00 C_norm:2.517e-01 dphi:1.696e-03
+step:3000 meas attn.k lam:7.308e-02 c:4.400e-05 cos_gE:1.292e-04 W_norm:1.121e+00 C_norm:1.666e-01 dphi:1.637e-03
+step:3000 meas attn.proj lam:1.601e-01 c:6.609e-05 cos_gE:-6.231e-04 W_norm:1.554e+00 C_norm:8.368e-01 dphi:1.217e-03
+step:3000 meas attn.q lam:7.904e-02 c:4.173e-05 cos_gE:2.853e-04 W_norm:1.180e+00 C_norm:2.594e-01 dphi:1.554e-03
+step:3000 meas attn.v lam:1.034e-01 c:7.607e-05 cos_gE:-5.176e-04 W_norm:1.440e+00 C_norm:6.976e-01 dphi:1.323e-03
+step:3000 meas mlp.fc lam:7.519e-02 c:5.754e-05 cos_gE:2.889e-04 W_norm:1.295e+00 C_norm:4.427e-01 dphi:1.416e-03
+step:3000 meas mlp.proj lam:3.874e-02 c:5.848e-05 cos_gE:1.510e-04 W_norm:1.160e+00 C_norm:2.518e-01 dphi:1.579e-03
+step:3000/3325 val_loss:3.32069 train_time:454.012s step_avg:148.72ms
+step:3000 gains norm1:1.4207 norm2:0.7093
+step:3025 meas attn.k lam:6.989e-02 c:3.867e-05 cos_gE:2.458e-04 W_norm:1.121e+00 C_norm:1.666e-01 dphi:1.516e-03
+step:3025 meas attn.proj lam:1.602e-01 c:5.968e-05 cos_gE:-6.185e-04 W_norm:1.554e+00 C_norm:8.369e-01 dphi:1.127e-03
+step:3025 meas attn.q lam:8.086e-02 c:3.694e-05 cos_gE:2.805e-04 W_norm:1.180e+00 C_norm:2.594e-01 dphi:1.439e-03
+step:3025 meas attn.v lam:9.991e-02 c:6.922e-05 cos_gE:-4.867e-04 W_norm:1.440e+00 C_norm:6.977e-01 dphi:1.225e-03
+step:3025 meas mlp.fc lam:7.734e-02 c:4.966e-05 cos_gE:1.978e-04 W_norm:1.295e+00 C_norm:4.427e-01 dphi:1.311e-03
+step:3025 meas mlp.proj lam:3.782e-02 c:5.085e-05 cos_gE:1.060e-04 W_norm:1.160e+00 C_norm:2.518e-01 dphi:1.462e-03
+step:3050 meas attn.k lam:6.866e-02 c:3.276e-05 cos_gE:7.091e-05 W_norm:1.121e+00 C_norm:1.666e-01 dphi:1.395e-03
+step:3050 meas attn.proj lam:1.624e-01 c:5.314e-05 cos_gE:-6.907e-04 W_norm:1.554e+00 C_norm:8.370e-01 dphi:1.037e-03
+step:3050 meas attn.q lam:8.176e-02 c:3.130e-05 cos_gE:3.322e-04 W_norm:1.180e+00 C_norm:2.595e-01 dphi:1.324e-03
+step:3050 meas attn.v lam:9.994e-02 c:6.130e-05 cos_gE:-5.061e-04 W_norm:1.440e+00 C_norm:6.977e-01 dphi:1.128e-03
+step:3050 meas mlp.fc lam:8.131e-02 c:4.396e-05 cos_gE:1.237e-04 W_norm:1.295e+00 C_norm:4.428e-01 dphi:1.207e-03
+step:3050 meas mlp.proj lam:4.173e-02 c:4.412e-05 cos_gE:4.792e-05 W_norm:1.160e+00 C_norm:2.518e-01 dphi:1.346e-03
+step:3075 meas attn.k lam:7.222e-02 c:2.912e-05 cos_gE:1.125e-04 W_norm:1.121e+00 C_norm:1.667e-01 dphi:1.274e-03
+step:3075 meas attn.proj lam:1.871e-01 c:4.628e-05 cos_gE:-8.753e-04 W_norm:1.554e+00 C_norm:8.372e-01 dphi:9.473e-04
+step:3075 meas attn.q lam:8.589e-02 c:2.672e-05 cos_gE:2.480e-04 W_norm:1.180e+00 C_norm:2.595e-01 dphi:1.209e-03
+step:3075 meas attn.v lam:1.148e-01 c:5.290e-05 cos_gE:-6.123e-04 W_norm:1.439e+00 C_norm:6.978e-01 dphi:1.030e-03
+step:3075 meas mlp.fc lam:9.034e-02 c:3.747e-05 cos_gE:8.639e-06 W_norm:1.295e+00 C_norm:4.428e-01 dphi:1.102e-03
+step:3075 meas mlp.proj lam:4.628e-02 c:3.737e-05 cos_gE:5.333e-07 W_norm:1.160e+00 C_norm:2.518e-01 dphi:1.229e-03
+step:3100 meas attn.k lam:7.344e-02 c:2.388e-05 cos_gE:1.359e-04 W_norm:1.121e+00 C_norm:1.667e-01 dphi:1.153e-03
+step:3100 meas attn.proj lam:1.851e-01 c:4.077e-05 cos_gE:-1.024e-03 W_norm:1.554e+00 C_norm:8.373e-01 dphi:8.573e-04
+step:3100 meas attn.q lam:8.666e-02 c:2.222e-05 cos_gE:1.931e-04 W_norm:1.180e+00 C_norm:2.595e-01 dphi:1.094e-03
+step:3100 meas attn.v lam:1.209e-01 c:4.713e-05 cos_gE:-7.424e-04 W_norm:1.439e+00 C_norm:6.979e-01 dphi:9.321e-04
+step:3100 meas mlp.fc lam:7.825e-02 c:3.170e-05 cos_gE:1.697e-04 W_norm:1.294e+00 C_norm:4.429e-01 dphi:9.975e-04
+step:3100 meas mlp.proj lam:3.942e-02 c:3.137e-05 cos_gE:7.063e-05 W_norm:1.160e+00 C_norm:2.519e-01 dphi:1.112e-03
+step:3125 meas attn.k lam:6.385e-02 c:1.952e-05 cos_gE:1.175e-04 W_norm:1.121e+00 C_norm:1.668e-01 dphi:1.032e-03
+step:3125 meas attn.proj lam:1.729e-01 c:3.442e-05 cos_gE:-7.783e-04 W_norm:1.554e+00 C_norm:8.373e-01 dphi:7.673e-04
+step:3125 meas attn.q lam:7.593e-02 c:1.855e-05 cos_gE:3.633e-04 W_norm:1.180e+00 C_norm:2.596e-01 dphi:9.792e-04
+step:3125 meas attn.v lam:1.081e-01 c:3.997e-05 cos_gE:-5.348e-04 W_norm:1.439e+00 C_norm:6.980e-01 dphi:8.342e-04
+step:3125 meas mlp.fc lam:9.252e-02 c:2.652e-05 cos_gE:-1.257e-04 W_norm:1.294e+00 C_norm:4.429e-01 dphi:8.928e-04
+step:3125 meas mlp.proj lam:4.726e-02 c:2.625e-05 cos_gE:-7.456e-05 W_norm:1.160e+00 C_norm:2.519e-01 dphi:9.956e-04
+step:3125/3325 val_loss:3.30450 train_time:472.836s step_avg:150.60ms
+step:3125 gains norm1:1.4233 norm2:0.7095
+step:3150 meas attn.k lam:6.836e-02 c:1.621e-05 cos_gE:4.347e-05 W_norm:1.121e+00 C_norm:1.668e-01 dphi:9.106e-04
+step:3150 meas attn.proj lam:1.842e-01 c:3.001e-05 cos_gE:-9.917e-04 W_norm:1.554e+00 C_norm:8.374e-01 dphi:6.773e-04
+step:3150 meas attn.q lam:8.772e-02 c:1.547e-05 cos_gE:5.918e-05 W_norm:1.180e+00 C_norm:2.596e-01 dphi:8.643e-04
+step:3150 meas attn.v lam:1.184e-01 c:3.460e-05 cos_gE:-6.966e-04 W_norm:1.439e+00 C_norm:6.980e-01 dphi:7.364e-04
+step:3150 meas mlp.fc lam:8.304e-02 c:2.177e-05 cos_gE:1.746e-05 W_norm:1.294e+00 C_norm:4.429e-01 dphi:7.881e-04
+step:3150 meas mlp.proj lam:4.352e-02 c:2.137e-05 cos_gE:-1.940e-05 W_norm:1.160e+00 C_norm:2.519e-01 dphi:8.788e-04
+step:3175 meas attn.k lam:6.899e-02 c:1.230e-05 cos_gE:7.329e-05 W_norm:1.121e+00 C_norm:1.668e-01 dphi:7.895e-04
+step:3175 meas attn.proj lam:1.945e-01 c:2.450e-05 cos_gE:-1.224e-03 W_norm:1.554e+00 C_norm:8.375e-01 dphi:5.873e-04
+step:3175 meas attn.q lam:8.034e-02 c:1.175e-05 cos_gE:2.453e-04 W_norm:1.180e+00 C_norm:2.596e-01 dphi:7.494e-04
+step:3175 meas attn.v lam:1.229e-01 c:2.839e-05 cos_gE:-7.790e-04 W_norm:1.439e+00 C_norm:6.981e-01 dphi:6.385e-04
+step:3175 meas mlp.fc lam:1.035e-01 c:1.753e-05 cos_gE:-1.580e-04 W_norm:1.294e+00 C_norm:4.430e-01 dphi:6.834e-04
+step:3175 meas mlp.proj lam:5.662e-02 c:1.696e-05 cos_gE:-1.523e-04 W_norm:1.160e+00 C_norm:2.519e-01 dphi:7.620e-04
+step:3200 meas attn.k lam:7.409e-02 c:1.010e-05 cos_gE:-5.012e-05 W_norm:1.121e+00 C_norm:1.668e-01 dphi:6.684e-04
+step:3200 meas attn.proj lam:1.944e-01 c:2.007e-05 cos_gE:-1.121e-03 W_norm:1.554e+00 C_norm:8.375e-01 dphi:4.972e-04
+step:3200 meas attn.q lam:8.804e-02 c:9.156e-06 cos_gE:1.768e-05 W_norm:1.180e+00 C_norm:2.596e-01 dphi:6.345e-04
+step:3200 meas attn.v lam:1.265e-01 c:2.326e-05 cos_gE:-7.774e-04 W_norm:1.439e+00 C_norm:6.981e-01 dphi:5.406e-04
+step:3200 meas mlp.fc lam:8.355e-02 c:1.364e-05 cos_gE:-1.110e-04 W_norm:1.294e+00 C_norm:4.430e-01 dphi:5.786e-04
+step:3200 meas mlp.proj lam:4.666e-02 c:1.326e-05 cos_gE:-1.064e-04 W_norm:1.160e+00 C_norm:2.519e-01 dphi:6.452e-04
+step:3225 meas attn.k lam:6.354e-02 c:7.221e-06 cos_gE:1.325e-04 W_norm:1.121e+00 C_norm:1.668e-01 dphi:5.473e-04
+step:3225 meas attn.proj lam:1.990e-01 c:1.614e-05 cos_gE:-1.278e-03 W_norm:1.554e+00 C_norm:8.376e-01 dphi:4.071e-04
+step:3225 meas attn.q lam:6.127e-02 c:6.496e-06 cos_gE:2.923e-04 W_norm:1.180e+00 C_norm:2.596e-01 dphi:5.195e-04
+step:3225 meas attn.v lam:1.307e-01 c:1.865e-05 cos_gE:-8.098e-04 W_norm:1.439e+00 C_norm:6.982e-01 dphi:4.427e-04
+step:3225 meas mlp.fc lam:8.674e-02 c:1.024e-05 cos_gE:-2.326e-04 W_norm:1.294e+00 C_norm:4.430e-01 dphi:4.738e-04
+step:3225 meas mlp.proj lam:4.621e-02 c:9.714e-06 cos_gE:-1.461e-04 W_norm:1.160e+00 C_norm:2.519e-01 dphi:5.283e-04
+step:3250 meas attn.k lam:6.938e-02 c:4.721e-06 cos_gE:8.657e-06 W_norm:1.121e+00 C_norm:1.668e-01 dphi:4.263e-04
+step:3250 meas attn.proj lam:1.918e-01 c:1.183e-05 cos_gE:-1.172e-03 W_norm:1.554e+00 C_norm:8.376e-01 dphi:3.171e-04
+step:3250 meas attn.q lam:8.437e-02 c:4.375e-06 cos_gE:9.656e-05 W_norm:1.180e+00 C_norm:2.596e-01 dphi:4.046e-04
+step:3250 meas attn.v lam:1.252e-01 c:1.352e-05 cos_gE:-7.829e-04 W_norm:1.439e+00 C_norm:6.982e-01 dphi:3.448e-04
+step:3250 meas mlp.fc lam:1.093e-01 c:7.333e-06 cos_gE:-4.519e-04 W_norm:1.294e+00 C_norm:4.430e-01 dphi:3.690e-04
+step:3250 meas mlp.proj lam:6.021e-02 c:6.766e-06 cos_gE:-3.002e-04 W_norm:1.160e+00 C_norm:2.519e-01 dphi:4.115e-04
+step:3250/3325 val_loss:3.29220 train_time:491.682s step_avg:150.76ms
+step:3250 gains norm1:1.4245 norm2:0.7095
+step:3275 meas attn.k lam:6.187e-02 c:3.031e-06 cos_gE:-4.076e-06 W_norm:1.121e+00 C_norm:1.668e-01 dphi:3.052e-04
+step:3275 meas attn.proj lam:2.179e-01 c:8.018e-06 cos_gE:-1.626e-03 W_norm:1.554e+00 C_norm:8.377e-01 dphi:2.270e-04
+step:3275 meas attn.q lam:7.188e-02 c:2.523e-06 cos_gE:1.261e-04 W_norm:1.180e+00 C_norm:2.596e-01 dphi:2.897e-04
+step:3275 meas attn.v lam:1.408e-01 c:9.303e-06 cos_gE:-9.787e-04 W_norm:1.439e+00 C_norm:6.982e-01 dphi:2.468e-04
+step:3275 meas mlp.fc lam:8.793e-02 c:4.586e-06 cos_gE:-2.365e-04 W_norm:1.294e+00 C_norm:4.430e-01 dphi:2.642e-04
+step:3275 meas mlp.proj lam:4.891e-02 c:4.167e-06 cos_gE:-1.724e-04 W_norm:1.160e+00 C_norm:2.519e-01 dphi:2.946e-04
+step:3300 meas attn.k lam:7.145e-02 c:1.611e-06 cos_gE:-1.572e-04 W_norm:1.121e+00 C_norm:1.668e-01 dphi:1.841e-04
+step:3300 meas attn.proj lam:2.245e-01 c:4.482e-06 cos_gE:-1.826e-03 W_norm:1.554e+00 C_norm:8.377e-01 dphi:1.369e-04
+step:3300 meas attn.q lam:7.670e-02 c:1.352e-06 cos_gE:6.111e-05 W_norm:1.180e+00 C_norm:2.596e-01 dphi:1.747e-04
+step:3300 meas attn.v lam:1.423e-01 c:5.202e-06 cos_gE:-9.999e-04 W_norm:1.439e+00 C_norm:6.982e-01 dphi:1.489e-04
+step:3300 meas mlp.fc lam:8.438e-02 c:2.334e-06 cos_gE:-1.871e-04 W_norm:1.294e+00 C_norm:4.430e-01 dphi:1.594e-04
+step:3300 meas mlp.proj lam:4.701e-02 c:2.057e-06 cos_gE:-1.641e-04 W_norm:1.160e+00 C_norm:2.519e-01 dphi:1.777e-04
+step:3325 meas attn.k lam:6.582e-02 c:5.476e-07 cos_gE:7.948e-06 W_norm:1.121e+00 C_norm:1.668e-01 dphi:6.297e-05
+step:3325 meas attn.proj lam:2.352e-01 c:1.526e-06 cos_gE:-1.934e-03 W_norm:1.554e+00 C_norm:8.377e-01 dphi:4.685e-05
+step:3325 meas attn.q lam:7.090e-02 c:3.938e-07 cos_gE:7.170e-05 W_norm:1.180e+00 C_norm:2.596e-01 dphi:5.977e-05
+step:3325 meas attn.v lam:1.524e-01 c:1.760e-06 cos_gE:-1.202e-03 W_norm:1.439e+00 C_norm:6.982e-01 dphi:5.094e-05
+step:3325 meas mlp.fc lam:1.088e-01 c:6.604e-07 cos_gE:-5.735e-04 W_norm:1.294e+00 C_norm:4.430e-01 dphi:5.452e-05
+step:3325 meas mlp.proj lam:6.090e-02 c:5.869e-07 cos_gE:-3.587e-04 W_norm:1.160e+00 C_norm:2.519e-01 dphi:6.079e-05
+step:3325/3325 val_loss:3.28880 train_time:502.860s step_avg:149.04ms
+step:3325 gains norm1:1.4247 norm2:0.7094

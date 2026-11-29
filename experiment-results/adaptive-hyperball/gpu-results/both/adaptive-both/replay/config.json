@@ -1,0 +1,318 @@
+{
+  "arm": "both",
+  "out": "/persist/data/runs/e78a14af-9e6c-4063-9c4c-6bdc92c95915/adaptive-both/replay",
+  "smoke": false,
+  "steps": 32,
+  "schedule_steps": 3325,
+  "seed": 0,
+  "data_dir": "/tmp/adaptive-hyperball-data",
+  "radius_rate": 0.1,
+  "lr_rate": 1.0,
+  "lr": 0.018,
+  "max_log_change": 0.02,
+  "val_every": null,
+  "threads": 2,
+  "no_compile": false,
+  "wandb": true,
+  "run_name": "adaptive-both-s0-replay",
+  "checkpoint_every": 16,
+  "checkpoint_dir": "/scratch/checkpoints/jackzheng/adaptive-hyperball-20261126/e78a14af-9e6c-4063-9c4c-6bdc92c95915/both/replay",
+  "resume": "/scratch/checkpoints/jackzheng/adaptive-hyperball-20261126/e78a14af-9e6c-4063-9c4c-6bdc92c95915/both/pilot/step_000016",
+  "world_size": 8,
+  "torch_version": "2.11.0+cu128",
+  "device": "cuda:0",
+  "radius_policy": "paper_init_std_1_over_sqrt_fan_in",
+  "historical_baseline_matched": false,
+  "baseline_rerun": false,
+  "controller_settings": "exploratory defaults, not tuned or validated for FineWeb",
+  "initial_weights_sha256": "07cdfce23e39a70789da6964bf4a471f08a0144cd1ed6015243b88eb9ccdeed3",
+  "initial_radii": {
+    "blocks.0.attn.q.weight": 27.710615158081055,
+    "blocks.0.attn.k.weight": 27.726640701293945,
+    "blocks.0.attn.v.weight": 27.734098434448242,
+    "blocks.0.attn.proj.weight": 27.73235511779785,
+    "blocks.0.mlp.fc.weight": 55.419586181640625,
+    "blocks.0.mlp.proj.weight": 27.693885803222656,
+    "blocks.1.attn.q.weight": 27.701034545898438,
+    "blocks.1.attn.k.weight": 27.75396156311035,
+    "blocks.1.attn.v.weight": 27.685272216796875,
+    "blocks.1.attn.proj.weight": 27.71988868713379,
+    "blocks.1.mlp.fc.weight": 55.367576599121094,
+    "blocks.1.mlp.proj.weight": 27.718231201171875,
+    "blocks.2.attn.q.weight": 27.734342575073242,
+    "blocks.2.attn.k.weight": 27.72259521484375,
+    "blocks.2.attn.v.weight": 27.761428833007812,
+    "blocks.2.attn.proj.weight": 27.70966148376465,
+    "blocks.2.mlp.fc.weight": 55.40709686279297,
+    "blocks.2.mlp.proj.weight": 27.712678909301758,
+    "blocks.3.attn.q.weight": 27.7449951171875,
+    "blocks.3.attn.k.weight": 27.745079040527344,
+    "blocks.3.attn.v.weight": 27.729080200195312,
+    "blocks.3.attn.proj.weight": 27.660438537597656,
+    "blocks.3.mlp.fc.weight": 55.432823181152344,
+    "blocks.3.mlp.proj.weight": 27.71187973022461,
+    "blocks.4.attn.q.weight": 27.707130432128906,
+    "blocks.4.attn.k.weight": 27.7273006439209,
+    "blocks.4.attn.v.weight": 27.6965274810791,
+    "blocks.4.attn.proj.weight": 27.715373992919922,
+    "blocks.4.mlp.fc.weight": 55.47125244140625,
+    "blocks.4.mlp.proj.weight": 27.71051597595215,
+    "blocks.5.attn.q.weight": 27.726398468017578,
+    "blocks.5.attn.k.weight": 27.691524505615234,
+    "blocks.5.attn.v.weight": 27.72088623046875,
+    "blocks.5.attn.proj.weight": 27.72713851928711,
+    "blocks.5.mlp.fc.weight": 55.41408920288086,
+    "blocks.5.mlp.proj.weight": 27.712879180908203,
+    "blocks.6.attn.q.weight": 27.759586334228516,
+    "blocks.6.attn.k.weight": 27.683700561523438,
+    "blocks.6.attn.v.weight": 27.70791244506836,
+    "blocks.6.attn.proj.weight": 27.683635711669922,
+    "blocks.6.mlp.fc.weight": 55.428871154785156,
+    "blocks.6.mlp.proj.weight": 27.714754104614258,
+    "blocks.7.attn.q.weight": 27.74678611755371,
+    "blocks.7.attn.k.weight": 27.7246036529541,
+    "blocks.7.attn.v.weight": 27.74077606201172,
+    "blocks.7.attn.proj.weight": 27.67816162109375,
+    "blocks.7.mlp.fc.weight": 55.4266471862793,
+    "blocks.7.mlp.proj.weight": 27.714860916137695,
+    "blocks.8.attn.q.weight": 27.702604293823242,
+    "blocks.8.attn.k.weight": 27.735776901245117,
+    "blocks.8.attn.v.weight": 27.71550178527832,
+    "blocks.8.attn.proj.weight": 27.735837936401367,
+    "blocks.8.mlp.fc.weight": 55.430179595947266,
+    "blocks.8.mlp.proj.weight": 27.723690032958984,
+    "blocks.9.attn.q.weight": 27.711210250854492,
+    "blocks.9.attn.k.weight": 27.747953414916992,
+    "blocks.9.attn.v.weight": 27.753450393676758,
+    "blocks.9.attn.proj.weight": 27.71384048461914,
+    "blocks.9.mlp.fc.weight": 55.45384216308594,
+    "blocks.9.mlp.proj.weight": 27.720216751098633,
+    "blocks.10.attn.q.weight": 27.701740264892578,
+    "blocks.10.attn.k.weight": 27.669466018676758,
+    "blocks.10.attn.v.weight": 27.73586082458496,
+    "blocks.10.attn.proj.weight": 27.70296859741211,
+    "blocks.10.mlp.fc.weight": 55.419429779052734,
+    "blocks.10.mlp.proj.weight": 27.720787048339844,
+    "blocks.11.attn.q.weight": 27.723588943481445,
+    "blocks.11.attn.k.weight": 27.691226959228516,
+    "blocks.11.attn.v.weight": 27.74334144592285,
+    "blocks.11.attn.proj.weight": 27.68179702758789,
+    "blocks.11.mlp.fc.weight": 55.45416259765625,
+    "blocks.11.mlp.proj.weight": 27.73790168762207
+  },
+  "code_sha256": {
+    "model.py": "b10b6bb5c2035bf6aa7f932572319b815f23ffe162f27ad269fe6428bb35152f",
+    "optimizer.py": "0cb29fb2f050e85fdb65545176330954424689cca99cb03841f3c57480ee56a3",
+    "train.py": "21b213f0f34a8f7a2f55fb62b5c7a32304d2933e0c06348b8a76abf3875f805d",
+    "gpu_stage.py": "6206fdce786201bdae9bf6231a7de27c1633ce37e89062a9028afd656a922024",
+    "check_pilot.py": "c287e36772707f5a8fe52bb439b068e4e50624025fa1d9e2f0a910a9087756ad"
+  },
+  "batch_tokens": 524288,
+  "seq_len": 1024,
+  "microbatch_sequences": 64,
+  "data_files": [
+    {
+      "name": "/tmp/adaptive-hyperball-data/fineweb_train_000001.bin",
+      "bytes": 200001024,
+      "mtime_ns": 1793063083235918544
+    },
+    {
+      "name": "/tmp/adaptive-hyperball-data/fineweb_train_000002.bin",
+      "bytes": 200001024,
+      "mtime_ns": 1793063085073785725
+    },
+    {
+      "name": "/tmp/adaptive-hyperball-data/fineweb_train_000003.bin",
+      "bytes": 200001024,
+      "mtime_ns": 1793063119736562453
+    },
+    {
+      "name": "/tmp/adaptive-hyperball-data/fineweb_train_000004.bin",
+      "bytes": 200001024,
+      "mtime_ns": 1793063133556622476
+    },
+    {
+      "name": "/tmp/adaptive-hyperball-data/fineweb_train_000005.bin",
+      "bytes": 200001024,
+      "mtime_ns": 1793063149545777728
+    },
+    {
+      "name": "/tmp/adaptive-hyperball-data/fineweb_train_000006.bin",
+      "bytes": 200001024,
+      "mtime_ns": 1793063166888894245
+    },
+    {
+      "name": "/tmp/adaptive-hyperball-data/fineweb_train_000007.bin",
+      "bytes": 200001024,
+      "mtime_ns": 1793063192027467836
+    },
+    {
+      "name": "/tmp/adaptive-hyperball-data/fineweb_train_000008.bin",
+      "bytes": 200001024,
+      "mtime_ns": 1793063206155745652
+    },
+    {
+      "name": "/tmp/adaptive-hyperball-data/fineweb_train_000009.bin",
+      "bytes": 200001024,
+      "mtime_ns": 1793063212596319143
+    },
+    {
+      "name": "/tmp/adaptive-hyperball-data/fineweb_train_000010.bin",
+      "bytes": 200001024,
+      "mtime_ns": 1793063220405642702
+    },
+    {
+      "name": "/tmp/adaptive-hyperball-data/fineweb_train_000011.bin",
+      "bytes": 200001024,
+      "mtime_ns": 1793063234693770099
+    },
+    {
+      "name": "/tmp/adaptive-hyperball-data/fineweb_train_000012.bin",
+      "bytes": 200001024,
+      "mtime_ns": 1793063241052322426
+    },
+    {
+      "name": "/tmp/adaptive-hyperball-data/fineweb_train_000013.bin",
+      "bytes": 200001024,
+      "mtime_ns": 1793063249201956398
+    },
+    {
+      "name": "/tmp/adaptive-hyperball-data/fineweb_train_000014.bin",
+      "bytes": 200001024,
+      "mtime_ns": 1793063257046764352
+    },
+    {
+      "name": "/tmp/adaptive-hyperball-data/fineweb_train_000015.bin",
+      "bytes": 200001024,
+      "mtime_ns": 1793063268871335413
+    },
+    {
+      "name": "/tmp/adaptive-hyperball-data/fineweb_train_000016.bin",
+      "bytes": 200001024,
+      "mtime_ns": 1793063276190442619
+    },
+    {
+      "name": "/tmp/adaptive-hyperball-data/fineweb_train_000017.bin",
+      "bytes": 200001024,
+      "mtime_ns": 1793063285243217630
+    },
+    {
+      "name": "/tmp/adaptive-hyperball-data/fineweb_train_000018.bin",
+      "bytes": 200001024,
+      "mtime_ns": 1793063295457591021
+    },
+    {
+      "name": "/tmp/adaptive-hyperball-data/fineweb_train_000019.bin",
+      "bytes": 200001024,
+      "mtime_ns": 1793063304590250335
+    },
+    {
+      "name": "/tmp/adaptive-hyperball-data/fineweb_val_000000.bin",
+      "bytes": 200001024,
+      "mtime_ns": 1793063107366022958
+    }
+  ],
+  "data_manifest": [
+    {
+      "name": "fineweb_train_000001.bin",
+      "bytes": 200001024,
+      "sha256": "771fa4a99b9fe0946ffb6e848b4ba5c6a9b0fe87860ebf03bc2c1c7e45f8178e"
+    },
+    {
+      "name": "fineweb_train_000002.bin",
+      "bytes": 200001024,
+      "sha256": "d4ba8d2d740905a836a4222d2aff01750560e7d49a51a745a1b3235520aec2cd"
+    },
+    {
+      "name": "fineweb_train_000003.bin",
+      "bytes": 200001024,
+      "sha256": "f70fa272369730fd9e39f1848bfe4daa3289b6e490c1e7762777f00ea8b66246"
+    },
+    {
+      "name": "fineweb_train_000004.bin",
+      "bytes": 200001024,
+      "sha256": "d8d88850f89fe2030e866380e90d544167467d407080403b830b903543925835"
+    },
+    {
+      "name": "fineweb_train_000005.bin",
+      "bytes": 200001024,
+      "sha256": "36cef3fc41863eb6731b41e986edde38e368853ee6deb87b928990bf445a119c"
+    },
+    {
+      "name": "fineweb_train_000006.bin",
+      "bytes": 200001024,
+      "sha256": "d80e5b209983e636655fc738fdf281f0132f0298bf4c0848f7e7a6bea6ca06f0"
+    },
+    {
+      "name": "fineweb_train_000007.bin",
+      "bytes": 200001024,
+      "sha256": "fa9f94dce61686b5467bc6cd3078424203db23ac254d804a6d8d5d440afc1e11"
+    },
+    {
+      "name": "fineweb_train_000008.bin",
+      "bytes": 200001024,
+      "sha256": "308e6937af5d78b7489a8aac3a3951dced5b46103e613f8bc4eb543f5092526c"
+    },
+    {
+      "name": "fineweb_train_000009.bin",
+      "bytes": 200001024,
+      "sha256": "1635300891634346ecff3a78d6e489a69c647885f0dcd249fe3eb76fac683458"
+    },
+    {
+      "name": "fineweb_train_000010.bin",
+      "bytes": 200001024,
+      "sha256": "72e88f66104dacca163eeb3a00fe40a45a821d2ecd4fb9ce343808996e5d2f5e"
+    },
+    {
+      "name": "fineweb_train_000011.bin",
+      "bytes": 200001024,
+      "sha256": "99edff412654ca6e06d4b3ca563acd8937ee6042f49d009526b8f1074f4d7300"
+    },
+    {
+      "name": "fineweb_train_000012.bin",
+      "bytes": 200001024,
+      "sha256": "92a2dc78e3971ac2a36ef3e9f19c92533bc35ef2dd735bb6759e7b864e301084"
+    },
+    {
+      "name": "fineweb_train_000013.bin",
+      "bytes": 200001024,
+      "sha256": "6cc3884bf19a2d9b4a12d52e4861276da2e3c6614ce97e6bfa0769d701f7a4c5"
+    },
+    {
+      "name": "fineweb_train_000014.bin",
+      "bytes": 200001024,
+      "sha256": "6bc06a838d5a258fb51a3c2a3d14fd784f83b173f408d8d2d3f85b3290094a96"
+    },
+    {
+      "name": "fineweb_train_000015.bin",
+      "bytes": 200001024,
+      "sha256": "09ad252e5d641862f89c31e4f0fa9559933d3e2bc6f657fc05f63166c2d74741"
+    },
+    {
+      "name": "fineweb_train_000016.bin",
+      "bytes": 200001024,
+      "sha256": "56e97975654bb7a1f08f1397dd7894146dd7f8c36bc9fdd71da9675c43ab9a85"
+    },
+    {
+      "name": "fineweb_train_000017.bin",
+      "bytes": 200001024,
+      "sha256": "a51e60d3f9fce16a9dbcb20e5333e1c8e379acf3a703e63b1fecfef49aa17458"
+    },
+    {
+      "name": "fineweb_train_000018.bin",
+      "bytes": 200001024,
+      "sha256": "8a35ee9b00834e085e20383711d1fa13efe9d05d3d20161cebd60d73ac935fe9"
+    },
+    {
+      "name": "fineweb_train_000019.bin",
+      "bytes": 200001024,
+      "sha256": "e4c82c17c1805a8d946580bb09f10575add3fb56dc3305729d75eae083fa2856"
+    },
+    {
+      "name": "fineweb_val_000000.bin",
+      "bytes": 200001024,
+      "sha256": "5b95c8e0966f0861685b307b23dc5ae42b228ef74b28cb499784ae021f201640"
+    }
+  ],
+  "start_step": 16
+}

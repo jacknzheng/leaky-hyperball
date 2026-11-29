@@ -1,0 +1,1 @@
+{"error": "command ('gpu', 'exec', '0d8cb91a-6b3d-4013-8ac8-03d1457c9230', '--') exited 5: error: The pod for gpu 0d8cb91a is gone, so that command did not run. Check `strangeloop gpu status 0d8cb91a`.\n ", "lease": "0d8cb91a-6b3d-4013-8ac8-03d1457c9230"}

@@ -1,0 +1,43 @@
+{
+  "arm": "both",
+  "out": "results/smoke_both_2rank",
+  "smoke": true,
+  "steps": 24,
+  "schedule_steps": 24,
+  "seed": 0,
+  "data_dir": "data/fineweb10B",
+  "radius_rate": 0.1,
+  "lr_rate": 1.0,
+  "lr": 0.018,
+  "max_log_change": 0.02,
+  "val_every": null,
+  "threads": 2,
+  "no_compile": false,
+  "world_size": 2,
+  "torch_version": "2.13.0",
+  "device": "cpu",
+  "radius_policy": "paper_init_std_1_over_sqrt_fan_in",
+  "historical_baseline_matched": false,
+  "baseline_rerun": false,
+  "controller_settings": "exploratory defaults, not tuned or validated for FineWeb",
+  "initial_weights_sha256": "b2b479129e3e5e1ec1ab323da62ec1f2962b481099f4dbf509ba3b4e2bfca91c",
+  "initial_radii": {
+    "blocks.0.attn.q.weight": 11.33862018585205,
+    "blocks.0.attn.k.weight": 11.330403327941895,
+    "blocks.0.attn.v.weight": 11.218179702758789,
+    "blocks.0.attn.proj.weight": 11.342731475830078,
+    "blocks.0.mlp.fc.weight": 22.648237228393555,
+    "blocks.0.mlp.proj.weight": 11.322833061218262
+  },
+  "code_sha256": {
+    "test_optimizer.py": "b937ca25099e1f341eedf6dd6ebc21b969fedb4264adcb80f39ce1bcf5c25b1e",
+    "check_distributed.py": "f70915397e90a3769aefdfda94ece251e7a876435d219c1e78961d0099430f99",
+    "model.py": "b10b6bb5c2035bf6aa7f932572319b815f23ffe162f27ad269fe6428bb35152f",
+    "train.py": "795fc60edcd7fa688987b6ec0bbabe54b7d23688c9c78fe77974b79a09aa94ab",
+    "optimizer.py": "0cb29fb2f050e85fdb65545176330954424689cca99cb03841f3c57480ee56a3"
+  },
+  "batch_tokens": 64,
+  "seq_len": 16,
+  "microbatch_sequences": 2,
+  "data_sha256": "4af31b0ba8c764fd5ece8e5edb08cb0ba8f543fe9842e39bf8bc5cce1a042bf2"
+}

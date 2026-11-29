@@ -1,0 +1,15 @@
+{
+  "mode": "radial",
+  "seed": 0,
+  "peak_lr": 0.025,
+  "start": 0,
+  "step": 4,
+  "val_loss": 7.796586036682129,
+  "training_seconds": 6.676222175000007,
+  "wall_seconds": 12.684471441,
+  "gpu_hours": 0.02818771431333333,
+  "gpu_count": 8,
+  "tokens": 262144,
+  "checkpoint": "/scratch/checkpoints/jackzheng/muon-reference-20261126/smoke/split/step-4",
+  "trainer_sha256": "4114f6bff01334cc8c7f5233ea477be08fe401547bc4681a57938ef1eddee169"
+}

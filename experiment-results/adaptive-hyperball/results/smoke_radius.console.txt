@@ -1,0 +1,4 @@
+{"step": 0, "validation_loss": 4.287502765655518, "elapsed_seconds": 0.008182208985090256}
+{"step": 8, "validation_loss": 4.357358932495117, "elapsed_seconds": 1.2708910839864984}
+{"step": 16, "validation_loss": 4.301987648010254, "elapsed_seconds": 2.452724208997097}
+{"step": 24, "validation_loss": 4.283032417297363, "elapsed_seconds": 3.6595118339755572}

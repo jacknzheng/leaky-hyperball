@@ -1,0 +1,16 @@
+{
+  "passed": 9,
+  "checks": [
+    "unit total update magnitude and baseline momentum for 4x4",
+    "unit damped-metric size and undamped bound for 4x4",
+    "unit total update magnitude and baseline momentum for 8x4",
+    "unit damped-metric size and undamped bound for 8x4",
+    "unit total update magnitude and baseline momentum for 4x8",
+    "unit damped-metric size and undamped bound for 4x8",
+    "zero direction stays zero and finite",
+    "normalization occurs before, not after, the outer inverse root",
+    "normalized formula agrees with independent exact SVD direction"
+  ],
+  "torch": "2.11.0+cu128",
+  "device": "cpu"
+}

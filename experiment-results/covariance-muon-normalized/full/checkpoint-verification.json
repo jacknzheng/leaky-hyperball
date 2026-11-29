@@ -1,0 +1,30 @@
+{
+  "complete": true,
+  "step": 3250,
+  "mode": "covariance_normalized",
+  "files": {
+    "common.pt": 1037127489,
+    "rank0.pt": 155726086,
+    "rank1.pt": 155726086,
+    "rank2.pt": 155726086,
+    "rank3.pt": 155726086,
+    "rank4.pt": 226504966,
+    "rank5.pt": 226504966,
+    "rank6.pt": 226504966,
+    "rank7.pt": 226504966
+  },
+  "total_bytes": 2566051697,
+  "rank_state_counts": [
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9,
+    9
+  ],
+  "source_hash": "88721f66e187372d67809757053a535ce50d7233a6014e75edf69f5c90fdcb1a",
+  "checkpoint": "/scratch/checkpoints/jackzheng/covariance-muon-normalized-20261127/full/step-3250",
+  "verified": "READY, all nine loadable state files, model/AdamW, 72 matrix states, RNG, shapes and source digest"
+}

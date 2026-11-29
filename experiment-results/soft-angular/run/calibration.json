@@ -1,0 +1,10 @@
+{
+  "event": "calibration",
+  "step": 976,
+  "lambda_base": 0.1394913597929981,
+  "target_rms_angle": 0.010216785799667246,
+  "probe_tokens_per_matrix": 1024,
+  "matrices": 72,
+  "method": "one global lambda; finite fixed-input RMS angle; first continuation update only",
+  "lr_multiplier": 1.0
+}

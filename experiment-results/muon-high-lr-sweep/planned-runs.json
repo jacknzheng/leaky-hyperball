@@ -1,0 +1,39 @@
+{
+  "status": "all_six_completed",
+  "source_sha256": "4114f6bff01334cc8c7f5233ea477be08fe401547bc4681a57938ef1eddee169",
+  "steps": 3250,
+  "reference_decay": 0.05,
+  "reference_lr": "each run peak LR",
+  "jobs": [
+    {
+      "mode": "radial",
+      "peak_lr": 0.35,
+      "seed": 1
+    },
+    {
+      "mode": "baseline",
+      "peak_lr": 0.35,
+      "seed": 1
+    },
+    {
+      "mode": "scheduled",
+      "peak_lr": 0.35,
+      "seed": 1
+    },
+    {
+      "mode": "radial",
+      "peak_lr": 0.4,
+      "seed": 1
+    },
+    {
+      "mode": "baseline",
+      "peak_lr": 0.4,
+      "seed": 1
+    },
+    {
+      "mode": "scheduled",
+      "peak_lr": 0.4,
+      "seed": 1
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "same_initial_weights": true,
+  "same_training_code": true,
+  "local_training_source_matches_executed_hashes": true,
+  "same_all_20_data_shards": true,
+  "matrix_rows_verified": 718200,
+  "all_three_leases_released": true
+}

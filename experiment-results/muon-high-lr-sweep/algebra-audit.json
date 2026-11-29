@@ -1,0 +1,24 @@
+{
+  "completed": 6,
+  "paired": [
+    {
+      "seed": 1,
+      "peak_lr": 0.35,
+      "baseline": 3.457970380783081,
+      "scheduled": 3.405583620071411,
+      "radial": 3.4433822631835938,
+      "radial_minus_baseline": -0.014588117599487305,
+      "radial_minus_scheduled": 0.03779864311218262
+    },
+    {
+      "seed": 1,
+      "peak_lr": 0.4,
+      "baseline": 3.4773216247558594,
+      "scheduled": 3.421339750289917,
+      "radial": 3.462010145187378,
+      "radial_minus_baseline": -0.015311479568481445,
+      "radial_minus_scheduled": 0.04067039489746094
+    }
+  ],
+  "training_gpu_hours": 8.910806307504444
+}

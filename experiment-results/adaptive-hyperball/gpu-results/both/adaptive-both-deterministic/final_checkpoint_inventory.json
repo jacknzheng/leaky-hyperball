@@ -1,0 +1,42 @@
+[
+  {
+    "path": "/scratch/checkpoints/jackzheng/adaptive-hyperball-20261126/e78a14af-9e6c-4063-9c4c-6bdc92c95915/adaptive-both-deterministic/full/step_003325/COMPLETE.json",
+    "bytes": 32
+  },
+  {
+    "path": "/scratch/checkpoints/jackzheng/adaptive-hyperball-20261126/e78a14af-9e6c-4063-9c4c-6bdc92c95915/adaptive-both-deterministic/full/step_003325/model.pt",
+    "bytes": 1037117395
+  },
+  {
+    "path": "/scratch/checkpoints/jackzheng/adaptive-hyperball-20261126/e78a14af-9e6c-4063-9c4c-6bdc92c95915/adaptive-both-deterministic/full/step_003325/optimizer.rank0.pt",
+    "bytes": 84956798
+  },
+  {
+    "path": "/scratch/checkpoints/jackzheng/adaptive-hyperball-20261126/e78a14af-9e6c-4063-9c4c-6bdc92c95915/adaptive-both-deterministic/full/step_003325/optimizer.rank1.pt",
+    "bytes": 84956798
+  },
+  {
+    "path": "/scratch/checkpoints/jackzheng/adaptive-hyperball-20261126/e78a14af-9e6c-4063-9c4c-6bdc92c95915/adaptive-both-deterministic/full/step_003325/optimizer.rank2.pt",
+    "bytes": 84956798
+  },
+  {
+    "path": "/scratch/checkpoints/jackzheng/adaptive-hyperball-20261126/e78a14af-9e6c-4063-9c4c-6bdc92c95915/adaptive-both-deterministic/full/step_003325/optimizer.rank3.pt",
+    "bytes": 84956798
+  },
+  {
+    "path": "/scratch/checkpoints/jackzheng/adaptive-hyperball-20261126/e78a14af-9e6c-4063-9c4c-6bdc92c95915/adaptive-both-deterministic/full/step_003325/optimizer.rank4.pt",
+    "bytes": 84956798
+  },
+  {
+    "path": "/scratch/checkpoints/jackzheng/adaptive-hyperball-20261126/e78a14af-9e6c-4063-9c4c-6bdc92c95915/adaptive-both-deterministic/full/step_003325/optimizer.rank5.pt",
+    "bytes": 84956798
+  },
+  {
+    "path": "/scratch/checkpoints/jackzheng/adaptive-hyperball-20261126/e78a14af-9e6c-4063-9c4c-6bdc92c95915/adaptive-both-deterministic/full/step_003325/optimizer.rank6.pt",
+    "bytes": 84956798
+  },
+  {
+    "path": "/scratch/checkpoints/jackzheng/adaptive-hyperball-20261126/e78a14af-9e6c-4063-9c4c-6bdc92c95915/adaptive-both-deterministic/full/step_003325/optimizer.rank7.pt",
+    "bytes": 84956798
+  }
+]

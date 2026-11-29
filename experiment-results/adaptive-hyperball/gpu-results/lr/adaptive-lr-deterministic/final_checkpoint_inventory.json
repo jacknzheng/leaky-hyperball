@@ -1,0 +1,42 @@
+[
+  {
+    "path": "/scratch/checkpoints/jackzheng/adaptive-hyperball-20261126/59ffdb81-16d6-4d10-ae3c-8c4c643591cb/adaptive-lr-deterministic/full/step_003325/COMPLETE.json",
+    "bytes": 32
+  },
+  {
+    "path": "/scratch/checkpoints/jackzheng/adaptive-hyperball-20261126/59ffdb81-16d6-4d10-ae3c-8c4c643591cb/adaptive-lr-deterministic/full/step_003325/model.pt",
+    "bytes": 1037117395
+  },
+  {
+    "path": "/scratch/checkpoints/jackzheng/adaptive-hyperball-20261126/59ffdb81-16d6-4d10-ae3c-8c4c643591cb/adaptive-lr-deterministic/full/step_003325/optimizer.rank0.pt",
+    "bytes": 84956798
+  },
+  {
+    "path": "/scratch/checkpoints/jackzheng/adaptive-hyperball-20261126/59ffdb81-16d6-4d10-ae3c-8c4c643591cb/adaptive-lr-deterministic/full/step_003325/optimizer.rank1.pt",
+    "bytes": 84956798
+  },
+  {
+    "path": "/scratch/checkpoints/jackzheng/adaptive-hyperball-20261126/59ffdb81-16d6-4d10-ae3c-8c4c643591cb/adaptive-lr-deterministic/full/step_003325/optimizer.rank2.pt",
+    "bytes": 84956798
+  },
+  {
+    "path": "/scratch/checkpoints/jackzheng/adaptive-hyperball-20261126/59ffdb81-16d6-4d10-ae3c-8c4c643591cb/adaptive-lr-deterministic/full/step_003325/optimizer.rank3.pt",
+    "bytes": 84956798
+  },
+  {
+    "path": "/scratch/checkpoints/jackzheng/adaptive-hyperball-20261126/59ffdb81-16d6-4d10-ae3c-8c4c643591cb/adaptive-lr-deterministic/full/step_003325/optimizer.rank4.pt",
+    "bytes": 84956798
+  },
+  {
+    "path": "/scratch/checkpoints/jackzheng/adaptive-hyperball-20261126/59ffdb81-16d6-4d10-ae3c-8c4c643591cb/adaptive-lr-deterministic/full/step_003325/optimizer.rank5.pt",
+    "bytes": 84956798
+  },
+  {
+    "path": "/scratch/checkpoints/jackzheng/adaptive-hyperball-20261126/59ffdb81-16d6-4d10-ae3c-8c4c643591cb/adaptive-lr-deterministic/full/step_003325/optimizer.rank6.pt",
+    "bytes": 84956798
+  },
+  {
+    "path": "/scratch/checkpoints/jackzheng/adaptive-hyperball-20261126/59ffdb81-16d6-4d10-ae3c-8c4c643591cb/adaptive-lr-deterministic/full/step_003325/optimizer.rank7.pt",
+    "bytes": 84956798
+  }
+]
