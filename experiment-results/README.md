@@ -2,6 +2,18 @@
 
 The step-zero comparison used seed 0 and the 3,125-update MuonH schedule. With a random one-eighth covariance sample refreshed every 25 updates, weighted MuonH finished at **3.28869** and unweighted MuonH at **3.28917**. The samples matched on all four ranks at all 125 refreshes. [Loss overlay](weighted-step0-refresh25/validation-comparison.png) · [Matched evaluations](weighted-step0-refresh25/validation-comparison.csv) · [Verification](weighted-step0-refresh25/verification.json).
 
+## MuonC and modified MuonH adaptations
+
+Final validation loss at update **3,250**, with peak matrix learning rate **0.0275**. The mean uses seeds 0 and 1 for all three methods. Lower is better.
+
+| Adaptation | Seed 0 | Seed 1 | Two-seed mean |
+|---|---:|---:|---:|
+| MuonC · adaptive radial weight decay | [3.27479](../radial-muon/outputs/muon-radial/runs/s0-lr0.0275-adaptive/result.json) | [3.27667](../radial-muon/outputs/muon-radial/runs/s1-lr0.0275-adaptive/result.json) | 3.275730 |
+| Modified MuonH · fixed radius per matrix | [3.27473](../radial-muon/outputs/muon-radial/runs/s0-lr0.0275-postnorm/result.json) | [3.27664](../radial-muon/outputs/muon-radial/runs/s1-lr0.0275-postnorm-runpod/result.json) | 3.275685 |
+| Modified MuonH · learned radius per matrix | [3.27475](../radial-muon/outputs/muon-radial/runs/s0-lr0.0275-hyperradius-runpod/result.json) | [3.27648](../radial-muon/outputs/muon-radial/runs/s1-lr0.0275-hyperradius-runpod/result.json) | 3.275615 |
+
+Learning the radius raised loss by 0.00002 on seed 0 and lowered it by 0.00016 on seed 1. The [22-run radial index](../radial-muon/outputs/muon-radial/all-run-results.csv) includes the full MuonC learning-rate sweep and all seven MuonC seeds at 0.0275. The separate [adaptive Hyperball study](adaptive-hyperball/GPU_RESULTS.md#results) reports the 3,325-update runs that learned the radius, learning rate, or both.
+
 ## Step-zero runs and matched-step trials
 
 | Series | Arm | Status | Last validation update | Validation loss |
