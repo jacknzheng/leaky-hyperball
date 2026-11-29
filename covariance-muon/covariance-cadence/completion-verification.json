@@ -1,0 +1,101 @@
+{
+  "15": {
+    "complete": true,
+    "training_steps": 2275,
+    "refreshes": 152,
+    "probes": 93,
+    "matrix_norm_records": 163800,
+    "restored_975_loss": 3.6683349609375,
+    "restored_1250_loss": 3.7525289058685303,
+    "checkpoint_files": {
+      "1250": {
+        "common.pt": "10df97c31e91d749688e8b4b3e9293322246aa57ed4064171d772c3d0e298289",
+        "rank0.pt": "af27914b9cd37def6f9fc4c059b295a58b467c3c8648164eba2b4d1418dbebc3",
+        "rank1.pt": "c3609eec0679a7628dd28db9c77be594c4c9fb87a5be444b377726bd9b4f65e5",
+        "rank2.pt": "9fa374b6446e0cd5a57f5878dc1ac996c0be53550ee3e517c8cf4727803bd52e",
+        "rank3.pt": "4c5aab09e3c86f1a35898a52e9e3c95d669bc8798395b7f2409632224687f0e9",
+        "rank4.pt": "bd4d1d8c15f939299b695b11a1f2514fbcffe7a45b90f14fdd9f8b4fa4e6202b",
+        "rank5.pt": "adca2fb6dee618fcce74706046f021139162667d9d33756ebae937ae23cfff13",
+        "rank6.pt": "0558a76b805fd818bb2dc4a28e27409027d4ea7355b81a38cd244c56da3ee1b9",
+        "rank7.pt": "9bcf7d4d49dda23bc60023971d5e79b31a04b9a630e0a66a3193961efbc508c3"
+      },
+      "3250": {
+        "common.pt": "0f8a9bc0562857ed7deb29473b096cbec15b95a9477b5bd33b3efc54628209d7",
+        "rank0.pt": "3ce498a29647d0656097e7fd4d969b736741d678963c189908553091622326b5",
+        "rank1.pt": "1f9476f99f158b21d11aa65154698e8912a78cd6908a4e760155a0f3124fe32a",
+        "rank2.pt": "118ce7657c8b1cf1f1e1b6a2e449c7a40d5caeeacf725271107eaba28da0334e",
+        "rank3.pt": "cc0b180a22fe317d4b497afbc9f032d6b7560161edeb954b6f09f7f46b07de1f",
+        "rank4.pt": "e18886842e7c4bde2aa8803f80cd1a28d1e53830df8701736d7b34e4212d7786",
+        "rank5.pt": "694d021740c7d959b19f6b9248d620ed13b8edca23be73ddaef3461955c760d5",
+        "rank6.pt": "b9d73bad7aab8d04641cd76174ad51c98d4c4191c8abb42af1b926ff15867622",
+        "rank7.pt": "b8e55e1809427b2a8db84d1bf9d55ac895a769499a674b205675f9fbe1137bf6"
+      }
+    }
+  },
+  "5": {
+    "complete": true,
+    "training_steps": 2275,
+    "refreshes": 455,
+    "probes": 93,
+    "matrix_norm_records": 163800,
+    "restored_975_loss": 3.6683349609375,
+    "restored_1250_loss": 3.835298538208008,
+    "checkpoint_files": {
+      "1250": {
+        "common.pt": "42e18192cb0fb09056c561f8dab1324d180b9e011b91c2e9033688bfd42dde8c",
+        "rank0.pt": "ed563dda8ce9906a66532d258210819017f2f4ecb2df4bf2537d9524f672ed5e",
+        "rank1.pt": "864624ee3efcb3b3266fd2e089fa767bf8bdbbd4bba62e4c004bd284c38291fa",
+        "rank2.pt": "95bb51287eab9fc7519866c0a686bc3de11b5bad31167f026c7897ad87d5831c",
+        "rank3.pt": "462e2e04e11168df6b33a6439555c9a64882f0a458bc8d346aac8c5ec2b0b191",
+        "rank4.pt": "e2212672597db641b052e7c921f78f8ea321d03348c6034dc1992181c8fc3d93",
+        "rank5.pt": "4167d132165ffdd5507e75c076f606804f162373087c809ba7c64701083f1046",
+        "rank6.pt": "42695d79e163f38f7c14c1eefa2f186120df8a08826c297074b2a4acb9163ea3",
+        "rank7.pt": "45209ee54b8ae2d25146cbdd7de6d39c4dddaf9c6e1085fb6cdeac36e6713fcf"
+      },
+      "3250": {
+        "common.pt": "cae23a081cc722895d557a1c967cbe7d76e1c3b16efe840bb277aeaceabe49b7",
+        "rank0.pt": "a26ebae16712c192b2843882e866a90f06b5fa67a0fbc5519a6bd827d77e4a4e",
+        "rank1.pt": "1acb48eb57f759a9e4e4f1e46ea3a13f23dd17dacb55719e307e49e303bb3760",
+        "rank2.pt": "59880c90941f057277e23d34e05f440ac8d4ddef9fb0f21c6c88f147a4ecfc10",
+        "rank3.pt": "ba1b37f7f7dd5eaf9492f9beadb91f1a8da8673129c11dc82e8adbb5756029d8",
+        "rank4.pt": "8e4558a9773a6f324a5dcf61d39f5713d125bb0f3bad55188287d3bfc766459b",
+        "rank5.pt": "9e3f5727ae585256a0b9037013b76a11900fa58af2b6f2493b7ce91e49c3ef9a",
+        "rank6.pt": "1e23afde2da7aafc149331710b8745f4899b4c9042d92c22cfd45aa79ff74749",
+        "rank7.pt": "35cb4479ac95691f58755d13a67f4671947513954a3e20e98fe5f4bcf40fe2d1"
+      }
+    }
+  },
+  "1": {
+    "complete": true,
+    "training_steps": 2275,
+    "refreshes": 2275,
+    "probes": 93,
+    "matrix_norm_records": 163800,
+    "restored_975_loss": 3.6683349609375,
+    "restored_1250_loss": 4.093564510345459,
+    "checkpoint_files": {
+      "1250": {
+        "common.pt": "1dfd7a2112717d1bbf6f1d842a82216ffb24e4ffaf244e9fc425e0ea064e75c2",
+        "rank0.pt": "ad6c65088b70014e2c02e3928700364d242fe38ae17887cb615e889c57b8d14a",
+        "rank1.pt": "1e36b0fda0099076a032368b3f3f820f05afd0767e6e8eaa350a3f6be3846c3f",
+        "rank2.pt": "af1735f03e834c2c00b094b4014bdc866a5e79162cdbd2718bccf14ee3c3eb81",
+        "rank3.pt": "a9d5f4d98b09370a0da7d7a8167d771998f2038cee840dfaafb065fc16d134de",
+        "rank4.pt": "b6e065b70596df84127035b9fa995abda4180025fbff005d1cf68ebd3374ee26",
+        "rank5.pt": "8a0c67798b51d6090ad7e27855cb1bfdf512f17f33f10e183d3dc54f4f77000c",
+        "rank6.pt": "d81f085a1db233b93a0acf20fc442c8c895bc134a933671801f822321bfa05cc",
+        "rank7.pt": "8a903b180d8473439fe35ff1eebb61fc05be702bef48e6247729b5829dd7be4a"
+      },
+      "3250": {
+        "common.pt": "e593593cb31611788594d6ae7cf1213e321eeea2d2123cbcc1afbe773d0bae45",
+        "rank0.pt": "fd4982d3015816d1833fee7ba763afd0192a3b98194b4fb070afde2effd29bce",
+        "rank1.pt": "ebd8f32d75e2d2fe6196ed97d9ee5c6c7ddc6e9693b91e032823a16156be7fe5",
+        "rank2.pt": "7dca4ce1d485704495980cb145e2750584b3689be9347a70c6408f9f18652664",
+        "rank3.pt": "f7f9937260f4c7ca3359e95e2cb7c6d1c4f876f365332c8725c015dbcfd23816",
+        "rank4.pt": "ca434fa97eaa322f3d0050ab46fcc70f886e21ea91bac7671512316dd88a8b8a",
+        "rank5.pt": "a73ae1f38bef6f527e3d55d7d4e37293e4ca4af73968e67ee0e002a1653be5c1",
+        "rank6.pt": "e2f086c02d92ef61e16be29fd0bf4efb66daa3ef423532706978d1c9354f45d0",
+        "rank7.pt": "1d6b073437d59eac8494fce15fc018fe6e9671f961cb09951af1c218f5d4f57f"
+      }
+    }
+  }
+}

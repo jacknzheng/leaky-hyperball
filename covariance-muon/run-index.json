@@ -1,0 +1,92 @@
+[
+  {
+    "experiment": "weighted-muonh",
+    "step": 3250,
+    "validation_loss": 3.2834839820861816,
+    "status": "completed",
+    "peak_lr": 0.018,
+    "refresh_every": 25,
+    "sample_fraction": 1.0
+  },
+  {
+    "experiment": "weighted-muonh-15",
+    "step": 3250,
+    "validation_loss": 3.284395217895508,
+    "status": "completed",
+    "peak_lr": 0.018,
+    "refresh_every": 15,
+    "sample_fraction": 1.0
+  },
+  {
+    "experiment": "weighted-muonh-eighth",
+    "step": 3250,
+    "validation_loss": 3.283763885498047,
+    "status": "completed",
+    "peak_lr": 0.018,
+    "refresh_every": 25,
+    "sample_fraction": 0.125
+  },
+  {
+    "experiment": "weighted-muonh-sample8-refresh5",
+    "step": 3250,
+    "validation_loss": 3.2868309020996094,
+    "status": "completed",
+    "peak_lr": 0.018,
+    "refresh_every": 5,
+    "sample_fraction": 0.125
+  },
+  {
+    "experiment": "covariance-cadence-15",
+    "step": 3250,
+    "validation_loss": 3.320777177810669,
+    "status": "full_run_complete",
+    "peak_lr": 0.0275,
+    "refresh_every": 15,
+    "sample_fraction": 1.0
+  },
+  {
+    "experiment": "covariance-cadence-5",
+    "step": 3250,
+    "validation_loss": 3.3674156665802,
+    "status": "full_run_complete",
+    "peak_lr": 0.0275,
+    "refresh_every": 5,
+    "sample_fraction": 1.0
+  },
+  {
+    "experiment": "covariance-cadence-1",
+    "step": 3250,
+    "validation_loss": 3.4600303173065186,
+    "status": "full_run_complete",
+    "peak_lr": 0.0275,
+    "refresh_every": 1,
+    "sample_fraction": 1.0
+  },
+  {
+    "experiment": "covariance-ablation-plain",
+    "step": 3250,
+    "validation_loss": 3.361750841140747,
+    "status": "completed",
+    "peak_lr": 0.0275,
+    "refresh_every": 1,
+    "sample_fraction": 1.0
+  },
+  {
+    "experiment": "covariance-ablation-fixed",
+    "step": 1000,
+    "validation_loss": 3.9096410274505615,
+    "status": "validation_spike",
+    "peak_lr": 0.0275,
+    "refresh_every": 1,
+    "sample_fraction": 1.0
+  },
+  {
+    "experiment": "full-muonh-plain",
+    "step": 3150,
+    "validation_loss": 3.3349263668060303,
+    "status": "partial_record",
+    "peak_lr": 0.0275,
+    "refresh_every": 1,
+    "sample_fraction": 1.0
+  }
+]

@@ -1,0 +1,42 @@
+{
+  "result": {
+    "start": 975,
+    "step": 3250,
+    "val_loss": 3.2834839820861816,
+    "stop_reason": "completed",
+    "checkpoint_complete": true,
+    "source_hash": "772cb901265cc9abf49697b9e6e9602cd29cf014fb41ce8fe22f58de2417803c",
+    "training_seconds": 593.6293591801077,
+    "wall_seconds": 744.8849841640331
+  },
+  "matched_replay_ranks": 8,
+  "matrices": 72,
+  "updates": 2275,
+  "covariance_refreshes": 91,
+  "first_lr": 0.018,
+  "max_relative_radius_error": 2.3484048872202123e-07,
+  "max_relative_proposal_error": 2.642705162481107e-07,
+  "median_first_turn_degrees": 1.0233154833157065,
+  "median_final_turn_degrees": 0.00045332342590839,
+  "final_validation": {
+    "event": "validation",
+    "prior_best": 3.284061908721924,
+    "stop_reason": "completed",
+    "step": 3250,
+    "val_loss": 3.2834839820861816,
+    "baseline": 3.27748,
+    "wall_seconds": 743.3629423540551
+  },
+  "historical_cov25_at_stop": 3.3064942359924316,
+  "step1000": {
+    "event": "validation",
+    "prior_best": 3.6494739055633545,
+    "stop_reason": null,
+    "step": 1000,
+    "val_loss": 3.651578664779663,
+    "baseline": 3.65738,
+    "wall_seconds": 71.67703594407067
+  },
+  "checkpoint_files_verified": 9,
+  "final_checkpoint_tensors_finite": true
+}

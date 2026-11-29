@@ -1,0 +1,194 @@
+{
+  "start": 975,
+  "target": 1250,
+  "approved_compute_cap_usd": 15,
+  "deadline_epoch": 1795906579.1894214,
+  "checkpoint_hashes": {
+    "common.pt": {
+      "bytes": 1037127297,
+      "sha256": "f05051fe66dc87dbc995569b9067c8680bef2c981b274e39449ee3730b687293"
+    },
+    "rank0.pt": {
+      "bytes": 42476320,
+      "sha256": "ef3e8999c9a0135af13287f27a9f3b49771e2aad585359c7626e1590fcc8d69c"
+    },
+    "rank1.pt": {
+      "bytes": 42476320,
+      "sha256": "e3c795dd8c1cecbcc1ee0f8cc91ba63d762e8d501bf83e56641b4578f3b8a44e"
+    },
+    "rank2.pt": {
+      "bytes": 42476320,
+      "sha256": "4ab0c21dff9bbe178bb3bb601559d7a71ac75fe34b13bcb549e815f9cd3ee8ff"
+    },
+    "rank3.pt": {
+      "bytes": 42476320,
+      "sha256": "8a32ce1554c5938300aec3325beeb0d269eb68de2b73372772148b0da4f429b4"
+    },
+    "rank4.pt": {
+      "bytes": 42476320,
+      "sha256": "77c92c236d39e3b6b3f34b64cece0d108c7a372be08ae2d519904e1dd4b3c6c1"
+    },
+    "rank5.pt": {
+      "bytes": 42476320,
+      "sha256": "09632ff86a2424170b6db37b5d757b11d13d7e475e4d02d1cbde0e2c86e295ad"
+    },
+    "rank6.pt": {
+      "bytes": 42476320,
+      "sha256": "8a0937c961e6a085e3f6605a37d3f3aef033738cb44f32071e691ee2a4bc6bad"
+    },
+    "rank7.pt": {
+      "bytes": 42476320,
+      "sha256": "f90b74c78960ef7d8661556e3224d919b1b0ef7b0305adb0e632cddfc58a83f9"
+    }
+  },
+  "runs": [
+    {
+      "name": "covariance-15",
+      "command": [
+        "/usr/local/bin/python",
+        "-m",
+        "torch.distributed.run",
+        "--standalone",
+        "--nproc_per_node=8",
+        "/workspace/covariance-cadence/train.py",
+        "--resume",
+        "/workspace/covariance-cadence/input-step-975",
+        "--audit",
+        "/workspace/covariance-cadence/checkpoint-audit.json",
+        "--data",
+        "/workspace/covariance-cadence/data",
+        "--output",
+        "/workspace/covariance-cadence/pilot/covariance-15",
+        "--checkpoints",
+        "/workspace/covariance-cadence/pilot/covariance-15-checkpoints",
+        "--baseline",
+        "/workspace/covariance-cadence/historical-baseline.log",
+        "--mode",
+        "covariance",
+        "--refresh-every",
+        "15",
+        "--stop",
+        "1250",
+        "--diagnostics",
+        "on",
+        "--max-seconds",
+        "553.060186624527"
+      ],
+      "started_epoch": 1795905966.1292982,
+      "exit_code": 0,
+      "reused_completed_arm": true,
+      "ended_epoch": 1795905966.13203,
+      "result": {
+        "start": 975,
+        "step": 1250,
+        "val_loss": 3.7525289058685303,
+        "stop_reason": "pilot_complete",
+        "checkpoint_complete": true,
+        "source_hash": "3bebbcf16b338f24a2cb2099c14b472d578b5f86bab02fe7bc9b1e24c2250c2f",
+        "training_seconds": 115.37047940888442,
+        "wall_seconds": 136.65366348199314
+      },
+      "checkpoint_verified": true
+    },
+    {
+      "name": "covariance-5",
+      "command": [
+        "/usr/local/bin/python",
+        "-m",
+        "torch.distributed.run",
+        "--standalone",
+        "--nproc_per_node=8",
+        "/workspace/covariance-cadence/train.py",
+        "--resume",
+        "/workspace/covariance-cadence/input-step-975",
+        "--audit",
+        "/workspace/covariance-cadence/checkpoint-audit.json",
+        "--data",
+        "/workspace/covariance-cadence/data",
+        "--output",
+        "/workspace/covariance-cadence/pilot/covariance-5",
+        "--checkpoints",
+        "/workspace/covariance-cadence/pilot/covariance-5-checkpoints",
+        "--baseline",
+        "/workspace/covariance-cadence/historical-baseline.log",
+        "--mode",
+        "covariance",
+        "--refresh-every",
+        "5",
+        "--stop",
+        "1250",
+        "--diagnostics",
+        "on",
+        "--max-seconds",
+        "550.9300649166107",
+        "--reference-replay",
+        "/workspace/covariance-cadence/pilot/covariance-15"
+      ],
+      "started_epoch": 1795905968.2595067,
+      "exit_code": 0,
+      "ended_epoch": 1795906113.4355648,
+      "result": {
+        "start": 975,
+        "step": 1250,
+        "val_loss": 3.835298538208008,
+        "stop_reason": "pilot_complete",
+        "checkpoint_complete": true,
+        "source_hash": "3bebbcf16b338f24a2cb2099c14b472d578b5f86bab02fe7bc9b1e24c2250c2f",
+        "training_seconds": 113.81930427387124,
+        "wall_seconds": 125.87142921198392
+      },
+      "checkpoint_verified": true
+    },
+    {
+      "name": "covariance-1",
+      "command": [
+        "/usr/local/bin/python",
+        "-m",
+        "torch.distributed.run",
+        "--standalone",
+        "--nproc_per_node=8",
+        "/workspace/covariance-cadence/train.py",
+        "--resume",
+        "/workspace/covariance-cadence/input-step-975",
+        "--audit",
+        "/workspace/covariance-cadence/checkpoint-audit.json",
+        "--data",
+        "/workspace/covariance-cadence/data",
+        "--output",
+        "/workspace/covariance-cadence/pilot/covariance-1",
+        "--checkpoints",
+        "/workspace/covariance-cadence/pilot/covariance-1-checkpoints",
+        "--baseline",
+        "/workspace/covariance-cadence/historical-baseline.log",
+        "--mode",
+        "covariance",
+        "--refresh-every",
+        "1",
+        "--stop",
+        "1250",
+        "--diagnostics",
+        "on",
+        "--max-seconds",
+        "403.60520195961",
+        "--reference-replay",
+        "/workspace/covariance-cadence/pilot/covariance-15"
+      ],
+      "started_epoch": 1795906115.5843515,
+      "exit_code": 0,
+      "ended_epoch": 1795906476.9572287,
+      "result": {
+        "start": 975,
+        "step": 1250,
+        "val_loss": 4.093564510345459,
+        "stop_reason": "pilot_complete",
+        "checkpoint_complete": true,
+        "source_hash": "3bebbcf16b338f24a2cb2099c14b472d578b5f86bab02fe7bc9b1e24c2250c2f",
+        "training_seconds": 325.90285010583466,
+        "wall_seconds": 342.4728734039818
+      },
+      "checkpoint_verified": true
+    }
+  ],
+  "complete": true,
+  "ended_epoch": 1795906479.0911407
+}

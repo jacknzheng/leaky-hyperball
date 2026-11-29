@@ -1,0 +1,10 @@
+{
+  "start": 975,
+  "step": 3250,
+  "val_loss": 3.361750841140747,
+  "stop_reason": "completed",
+  "checkpoint_complete": true,
+  "source_hash": "bf5a904b610524b4d191ea5bad9a00fb8a961ad6f5074a97c9dfb927e1d1968b",
+  "training_seconds": 2597.7742846653564,
+  "wall_seconds": 2747.2590762360487
+}

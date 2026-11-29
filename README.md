@@ -1,5 +1,7 @@
 # Radial Muon on modded-nanogpt
 
+The [latest covariance-preconditioned Muon experiments](covariance-muon/README.md) include full-batch and sampled covariance estimates, 1/5/15/25-update refresh schedules, radius constraints, plain-input covariance ablations, trainer snapshots, plots, and compressed per-matrix measurements. Weighted covariance + MuonH reached 3.28348 with a full-batch 25-update refresh and 3.28376 with a random one-eighth sample.
+
 This repository contains training code, measurements and figures for three Muon variants on the 3,250-update modded-nanogpt Track 3 setup.
 
 | Final validation loss at update 3,250 (lower is better) | Seed 0 | Seed 1 |

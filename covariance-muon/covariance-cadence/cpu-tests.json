@@ -1,0 +1,21 @@
+{
+  "passed": 12,
+  "checks": [
+    "known tangent, radial, zero and 180-degree finite-update geometry",
+    "zero weight radius is invalid rather than silently regularized",
+    "feature angles exclude zero vectors and preserve tiny nonzero vectors",
+    "RMS angle uses squared token angles and excludes undefined angles from its denominator",
+    "normalized covariance metric identities for square, tall and wide matrices",
+    "zero covariance direction stays zero",
+    "outer inverse-root scale is retained",
+    "covariance direction agrees with independent exact SVD",
+    "applied ordinary-Muon update and momentum are bit-identical to original source",
+    "covariance, inverse-root, update and loader definitions match prior continuation exactly",
+    "probe does not change toy-network outputs, parameters or random-number state",
+    "refresh phase/count and fixed-physical-half-life control arithmetic"
+  ],
+  "torch": "2.14.1",
+  "device": "cpu",
+  "gpu_replay_performed": false,
+  "limitations": "No full GPU, NCCL or real-batch replay validation; launch gates remain mandatory."
+}

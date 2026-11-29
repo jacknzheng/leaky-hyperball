@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "world_size": 2,
+  "device": "cpu",
+  "backend": "gloo",
+  "checks": [
+    "rank-owned momentum",
+    "all-gather matches sequential update",
+    "norm row ownership",
+    "all checkpoint shards precede READY"
+  ],
+  "limitations": "Does not verify eight-rank CUDA/NCCL execution or the real checkpoint replay."
+}

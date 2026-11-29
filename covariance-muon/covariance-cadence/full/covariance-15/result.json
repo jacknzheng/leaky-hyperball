@@ -1,0 +1,11 @@
+{
+  "start": 1250,
+  "original_fork_step": 975,
+  "step": 3250,
+  "val_loss": 3.320777177810669,
+  "stop_reason": "full_run_complete",
+  "checkpoint_complete": true,
+  "source_hash": "fc49922aad0de90dd59fd1abf9181060cd86d7d06313dfd1d108a4126f3483ea",
+  "training_seconds": 590.6224000789807,
+  "wall_seconds": 644.0638116850168
+}

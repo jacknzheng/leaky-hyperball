@@ -1,0 +1,54 @@
+{
+  "timing_excluding_first_update": {
+    "15": {
+      "mean_core_seconds": 0.29196911615793814,
+      "mean_total_seconds": 0.2969047315975712
+    },
+    "25": {
+      "mean_core_seconds": 0.24242031472024944,
+      "mean_total_seconds": 0.24673267829386727
+    }
+  },
+  "result": {
+    "start": 975,
+    "step": 3250,
+    "val_loss": 3.284395217895508,
+    "stop_reason": "completed",
+    "checkpoint_complete": true,
+    "source_hash": "13000493d03a284d47800c57cd52ebf3f5c39bc76a25ba9f39e0d758b1f0755a",
+    "training_seconds": 702.6246418312658,
+    "wall_seconds": 859.0349596788874
+  },
+  "matched_replay_ranks": 8,
+  "first_model_hashes_match": true,
+  "common_prefix_train_loss_max_abs_difference": 0.0,
+  "matrices": 72,
+  "updates": 2275,
+  "covariance_refreshes": 152,
+  "first_lr": 0.018,
+  "max_relative_radius_error": 2.252586588369354e-07,
+  "max_relative_proposal_error": 2.862420156457546e-07,
+  "median_first_turn_degrees": 1.0233154833157065,
+  "median_final_turn_degrees": 0.00045332452022275594,
+  "final_validation": {
+    "event": "validation",
+    "prior_best": 3.2849948406219482,
+    "stop_reason": "completed",
+    "step": 3250,
+    "val_loss": 3.284395217895508,
+    "baseline": 3.27748,
+    "wall_seconds": 857.536473685992
+  },
+  "weighted_muonh25_at_stop": 3.2834839820861816,
+  "step1000": {
+    "event": "validation",
+    "prior_best": 3.6494739055633545,
+    "stop_reason": null,
+    "step": 1000,
+    "val_loss": 3.6515355110168457,
+    "baseline": 3.65738,
+    "wall_seconds": 69.58211675193161
+  },
+  "checkpoint_files_verified": 9,
+  "final_checkpoint_tensors_finite": true
+}

@@ -1,0 +1,80 @@
+{
+  "step": 1250,
+  "source_sha256": "3bebbcf16b338f24a2cb2099c14b472d578b5f86bab02fe7bc9b1e24c2250c2f",
+  "original_checkpoint_hashes": {
+    "common.pt": {
+      "bytes": 1037127297,
+      "sha256": "f05051fe66dc87dbc995569b9067c8680bef2c981b274e39449ee3730b687293"
+    },
+    "rank0.pt": {
+      "bytes": 42476320,
+      "sha256": "ef3e8999c9a0135af13287f27a9f3b49771e2aad585359c7626e1590fcc8d69c"
+    },
+    "rank1.pt": {
+      "bytes": 42476320,
+      "sha256": "e3c795dd8c1cecbcc1ee0f8cc91ba63d762e8d501bf83e56641b4578f3b8a44e"
+    },
+    "rank2.pt": {
+      "bytes": 42476320,
+      "sha256": "4ab0c21dff9bbe178bb3bb601559d7a71ac75fe34b13bcb549e815f9cd3ee8ff"
+    },
+    "rank3.pt": {
+      "bytes": 42476320,
+      "sha256": "8a32ce1554c5938300aec3325beeb0d269eb68de2b73372772148b0da4f429b4"
+    },
+    "rank4.pt": {
+      "bytes": 42476320,
+      "sha256": "77c92c236d39e3b6b3f34b64cece0d108c7a372be08ae2d519904e1dd4b3c6c1"
+    },
+    "rank5.pt": {
+      "bytes": 42476320,
+      "sha256": "09632ff86a2424170b6db37b5d757b11d13d7e475e4d02d1cbde0e2c86e295ad"
+    },
+    "rank6.pt": {
+      "bytes": 42476320,
+      "sha256": "8a0937c961e6a085e3f6605a37d3f3aef033738cb44f32071e691ee2a4bc6bad"
+    },
+    "rank7.pt": {
+      "bytes": 42476320,
+      "sha256": "f90b74c78960ef7d8661556e3224d919b1b0ef7b0305adb0e632cddfc58a83f9"
+    }
+  },
+  "files": {
+    "common.pt": {
+      "bytes": 1037130113,
+      "sha256": "42e18192cb0fb09056c561f8dab1324d180b9e011b91c2e9033688bfd42dde8c"
+    },
+    "rank0.pt": {
+      "bytes": 155726086,
+      "sha256": "ed563dda8ce9906a66532d258210819017f2f4ecb2df4bf2537d9524f672ed5e"
+    },
+    "rank1.pt": {
+      "bytes": 155726086,
+      "sha256": "864624ee3efcb3b3266fd2e089fa767bf8bdbbd4bba62e4c004bd284c38291fa"
+    },
+    "rank2.pt": {
+      "bytes": 155726086,
+      "sha256": "95bb51287eab9fc7519866c0a686bc3de11b5bad31167f026c7897ad87d5831c"
+    },
+    "rank3.pt": {
+      "bytes": 155726086,
+      "sha256": "462e2e04e11168df6b33a6439555c9a64882f0a458bc8d346aac8c5ec2b0b191"
+    },
+    "rank4.pt": {
+      "bytes": 226504966,
+      "sha256": "e2212672597db641b052e7c921f78f8ea321d03348c6034dc1992181c8fc3d93"
+    },
+    "rank5.pt": {
+      "bytes": 226504966,
+      "sha256": "4167d132165ffdd5507e75c076f606804f162373087c809ba7c64701083f1046"
+    },
+    "rank6.pt": {
+      "bytes": 226504966,
+      "sha256": "42695d79e163f38f7c14c1eefa2f186120df8a08826c297074b2a4acb9163ea3"
+    },
+    "rank7.pt": {
+      "bytes": 226504966,
+      "sha256": "45209ee54b8ae2d25146cbdd7de6d39c4dddaf9c6e1085fb6cdeac36e6713fcf"
+    }
+  }
+}

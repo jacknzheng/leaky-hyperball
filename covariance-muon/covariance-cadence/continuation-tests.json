@@ -1,0 +1,11 @@
+{
+  "passed": 4,
+  "checks": [
+    "cadence 15: save/load preserves weights, momentum, covariance, cached inverse and refresh phase for 20 updates",
+    "cadence 5: save/load preserves weights, momentum, covariance, cached inverse and refresh phase for 20 updates",
+    "cadence 1: save/load preserves weights, momentum, covariance, cached inverse and refresh phase for 20 updates",
+    "all model/optimizer/covariance/loader definitions unchanged"
+  ],
+  "device": "cpu",
+  "real_gpu_resume_pending": true
+}

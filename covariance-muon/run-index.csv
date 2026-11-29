@@ -1,0 +1,11 @@
+experiment,step,validation_loss,status,peak_lr,refresh_every,sample_fraction
+weighted-muonh,3250,3.2834839820861816,completed,0.018,25,1.0
+weighted-muonh-15,3250,3.284395217895508,completed,0.018,15,1.0
+weighted-muonh-eighth,3250,3.283763885498047,completed,0.018,25,0.125
+weighted-muonh-sample8-refresh5,3250,3.2868309020996094,completed,0.018,5,0.125
+covariance-cadence-15,3250,3.320777177810669,full_run_complete,0.0275,15,1.0
+covariance-cadence-5,3250,3.3674156665802,full_run_complete,0.0275,5,1.0
+covariance-cadence-1,3250,3.4600303173065186,full_run_complete,0.0275,1,1.0
+covariance-ablation-plain,3250,3.361750841140747,completed,0.0275,1,1.0
+covariance-ablation-fixed,1000,3.9096410274505615,validation_spike,0.0275,1,1.0
+full-muonh-plain,3150,3.3349263668060303,partial_record,0.0275,1,1.0

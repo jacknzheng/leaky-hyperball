@@ -1,0 +1,211 @@
+{
+  "checkpoint": "LOCAL_ARTIFACT/step-975",
+  "ready": true,
+  "step": 975,
+  "mode_label": "adaptive",
+  "source_sha256": "a6715cd56fbdd8619f8f5f68d4a402f4ff85ce2d42214fc917adc7e9fa81febd",
+  "all_model_adam_momentum_tensors_finite": true,
+  "model_tensor_count": 185,
+  "adam_state_count": 101,
+  "rank_checks": [
+    {
+      "rank": 0,
+      "matrix_states": 9,
+      "state_keys": [
+        "momentum"
+      ],
+      "cpu_rng_bytes": 5056,
+      "gpu_rng_bytes": 16
+    },
+    {
+      "rank": 1,
+      "matrix_states": 9,
+      "state_keys": [
+        "momentum"
+      ],
+      "cpu_rng_bytes": 5056,
+      "gpu_rng_bytes": 16
+    },
+    {
+      "rank": 2,
+      "matrix_states": 9,
+      "state_keys": [
+        "momentum"
+      ],
+      "cpu_rng_bytes": 5056,
+      "gpu_rng_bytes": 16
+    },
+    {
+      "rank": 3,
+      "matrix_states": 9,
+      "state_keys": [
+        "momentum"
+      ],
+      "cpu_rng_bytes": 5056,
+      "gpu_rng_bytes": 16
+    },
+    {
+      "rank": 4,
+      "matrix_states": 9,
+      "state_keys": [
+        "momentum"
+      ],
+      "cpu_rng_bytes": 5056,
+      "gpu_rng_bytes": 16
+    },
+    {
+      "rank": 5,
+      "matrix_states": 9,
+      "state_keys": [
+        "momentum"
+      ],
+      "cpu_rng_bytes": 5056,
+      "gpu_rng_bytes": 16
+    },
+    {
+      "rank": 6,
+      "matrix_states": 9,
+      "state_keys": [
+        "momentum"
+      ],
+      "cpu_rng_bytes": 5056,
+      "gpu_rng_bytes": 16
+    },
+    {
+      "rank": 7,
+      "matrix_states": 9,
+      "state_keys": [
+        "momentum"
+      ],
+      "cpu_rng_bytes": 5056,
+      "gpu_rng_bytes": 16
+    }
+  ],
+  "matrix_radii": {
+    "blocks.0.attn.q.weight": 64.93075308874351,
+    "blocks.0.attn.k.weight": 63.13332424345238,
+    "blocks.0.attn.v.weight": 61.306909046921376,
+    "blocks.0.attn.proj.weight": 59.2673527754727,
+    "blocks.0.mlp.fc.weight": 135.47792398850848,
+    "blocks.0.mlp.proj.weight": 68.69369182253214,
+    "blocks.1.attn.q.weight": 62.55160071233894,
+    "blocks.1.attn.k.weight": 61.55641560531076,
+    "blocks.1.attn.v.weight": 57.42189484013603,
+    "blocks.1.attn.proj.weight": 57.46732809780672,
+    "blocks.1.mlp.fc.weight": 143.02976900724002,
+    "blocks.1.mlp.proj.weight": 72.04547389760671,
+    "blocks.2.attn.q.weight": 62.25195547794012,
+    "blocks.2.attn.k.weight": 62.314950900165485,
+    "blocks.2.attn.v.weight": 62.24886133754602,
+    "blocks.2.attn.proj.weight": 60.6671762977295,
+    "blocks.2.mlp.fc.weight": 144.51043028877936,
+    "blocks.2.mlp.proj.weight": 72.87693595256893,
+    "blocks.3.attn.q.weight": 62.82834890425684,
+    "blocks.3.attn.k.weight": 63.45310092319687,
+    "blocks.3.attn.v.weight": 64.97512244533065,
+    "blocks.3.attn.proj.weight": 62.77186365820305,
+    "blocks.3.mlp.fc.weight": 144.8089445522034,
+    "blocks.3.mlp.proj.weight": 73.57795247551624,
+    "blocks.4.attn.q.weight": 61.04278613791809,
+    "blocks.4.attn.k.weight": 61.831580873636454,
+    "blocks.4.attn.v.weight": 70.35549417844356,
+    "blocks.4.attn.proj.weight": 67.21437663542413,
+    "blocks.4.mlp.fc.weight": 145.86131055749334,
+    "blocks.4.mlp.proj.weight": 74.17422073599636,
+    "blocks.5.attn.q.weight": 61.94873207469853,
+    "blocks.5.attn.k.weight": 62.846424354313854,
+    "blocks.5.attn.v.weight": 74.98049685454107,
+    "blocks.5.attn.proj.weight": 70.38753867901536,
+    "blocks.5.mlp.fc.weight": 146.4563250116598,
+    "blocks.5.mlp.proj.weight": 74.4993407670684,
+    "blocks.6.attn.q.weight": 61.51042018402477,
+    "blocks.6.attn.k.weight": 61.2637470499069,
+    "blocks.6.attn.v.weight": 71.31198132148003,
+    "blocks.6.attn.proj.weight": 66.77032254059151,
+    "blocks.6.mlp.fc.weight": 146.42433234961567,
+    "blocks.6.mlp.proj.weight": 75.23783830412621,
+    "blocks.7.attn.q.weight": 61.17531249144726,
+    "blocks.7.attn.k.weight": 61.235310009506065,
+    "blocks.7.attn.v.weight": 80.28517686140302,
+    "blocks.7.attn.proj.weight": 74.04394082343936,
+    "blocks.7.mlp.fc.weight": 146.70165001615507,
+    "blocks.7.mlp.proj.weight": 75.85535318014797,
+    "blocks.8.attn.q.weight": 61.214925980046274,
+    "blocks.8.attn.k.weight": 61.492137930798826,
+    "blocks.8.attn.v.weight": 79.1371377328604,
+    "blocks.8.attn.proj.weight": 72.83882608095617,
+    "blocks.8.mlp.fc.weight": 146.91968277890732,
+    "blocks.8.mlp.proj.weight": 76.51069694284305,
+    "blocks.9.attn.q.weight": 61.946876872405504,
+    "blocks.9.attn.k.weight": 62.02458342087481,
+    "blocks.9.attn.v.weight": 81.49410206518579,
+    "blocks.9.attn.proj.weight": 75.26319610150263,
+    "blocks.9.mlp.fc.weight": 147.40119576565144,
+    "blocks.9.mlp.proj.weight": 77.30613067762945,
+    "blocks.10.attn.q.weight": 60.74582311180792,
+    "blocks.10.attn.k.weight": 60.78616342337969,
+    "blocks.10.attn.v.weight": 82.40610569618924,
+    "blocks.10.attn.proj.weight": 75.68041926347541,
+    "blocks.10.mlp.fc.weight": 147.13750157950736,
+    "blocks.10.mlp.proj.weight": 77.89856236658954,
+    "blocks.11.attn.q.weight": 61.87242989095259,
+    "blocks.11.attn.k.weight": 61.772437983498044,
+    "blocks.11.attn.v.weight": 80.86577803216431,
+    "blocks.11.attn.proj.weight": 74.4173111161694,
+    "blocks.11.mlp.fc.weight": 145.8042388387239,
+    "blocks.11.mlp.proj.weight": 78.27162043468466
+  },
+  "radius_min": 57.42189484013603,
+  "radius_max": 147.40119576565144,
+  "files": {
+    "common.pt": {
+      "bytes": 1037127297,
+      "sha256": "f05051fe66dc87dbc995569b9067c8680bef2c981b274e39449ee3730b687293"
+    },
+    "rank0.pt": {
+      "bytes": 42476320,
+      "sha256": "ef3e8999c9a0135af13287f27a9f3b49771e2aad585359c7626e1590fcc8d69c"
+    },
+    "rank1.pt": {
+      "bytes": 42476320,
+      "sha256": "e3c795dd8c1cecbcc1ee0f8cc91ba63d762e8d501bf83e56641b4578f3b8a44e"
+    },
+    "rank2.pt": {
+      "bytes": 42476320,
+      "sha256": "4ab0c21dff9bbe178bb3bb601559d7a71ac75fe34b13bcb549e815f9cd3ee8ff"
+    },
+    "rank3.pt": {
+      "bytes": 42476320,
+      "sha256": "8a32ce1554c5938300aec3325beeb0d269eb68de2b73372772148b0da4f429b4"
+    },
+    "rank4.pt": {
+      "bytes": 42476320,
+      "sha256": "77c92c236d39e3b6b3f34b64cece0d108c7a372be08ae2d519904e1dd4b3c6c1"
+    },
+    "rank5.pt": {
+      "bytes": 42476320,
+      "sha256": "09632ff86a2424170b6db37b5d757b11d13d7e475e4d02d1cbde0e2c86e295ad"
+    },
+    "rank6.pt": {
+      "bytes": 42476320,
+      "sha256": "8a0937c961e6a085e3f6605a37d3f3aef033738cb44f32071e691ee2a4bc6bad"
+    },
+    "rank7.pt": {
+      "bytes": 42476320,
+      "sha256": "f90b74c78960ef7d8661556e3224d919b1b0ef7b0305adb0e632cddfc58a83f9"
+    }
+  },
+  "normalized_pilot_parent_metadata_matches": true,
+  "prefix_validation_matches": {
+    "0": "10.82584",
+    "125": "4.60386",
+    "250": "4.10559",
+    "375": "3.93472",
+    "500": "3.83525",
+    "625": "3.77023",
+    "750": "3.73021",
+    "875": "3.69054"
+  },
+  "verification_limit": "CPU artifact audit only; no GPU replay or byte identity with historical baseline established. Historical pilot records parent configuration, not checkpoint file hashes.",
+  "audit_torch": "2.14.1"
+}

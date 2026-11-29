@@ -1,0 +1,2832 @@
+{
+  "audit": {
+    "15": {
+      "maximum_floor_fraction": 0.0,
+      "negative_ema_eigenvalues": 0,
+      "feature_undefined_angles": 0,
+      "common_probe_count": 93,
+      "final_damping_floor_fraction": 0.0,
+      "maximum_damping_floor_fraction": 0.0,
+      "final_negative_eigenvalues": 0,
+      "final_minimum_eigenvalue_to_maximum_ratio": 4.5753438371320954e-08
+    },
+    "5": {
+      "maximum_floor_fraction": 0.0,
+      "negative_ema_eigenvalues": 18437,
+      "feature_undefined_angles": 0,
+      "common_probe_count": 93,
+      "final_damping_floor_fraction": 0.0,
+      "maximum_damping_floor_fraction": 0.0,
+      "final_negative_eigenvalues": 270,
+      "final_minimum_eigenvalue_to_maximum_ratio": -7.291663450814667e-08
+    },
+    "1": {
+      "maximum_floor_fraction": 0.0,
+      "negative_ema_eigenvalues": 4369,
+      "feature_undefined_angles": 0,
+      "common_probe_count": 93,
+      "final_damping_floor_fraction": 0.16666666666666666,
+      "maximum_damping_floor_fraction": 0.16666666666666666,
+      "final_negative_eigenvalues": 18,
+      "final_minimum_eigenvalue_to_maximum_ratio": -3.655445652839262e-07
+    }
+  },
+  "history": {
+    "15": [
+      {
+        "step": 976,
+        "damped_condition": 1915.6347716218143,
+        "inverse_root": 353.31343809514624,
+        "amplification": 2.0690979957580566,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.1314379717181811,
+        "fixed_input_relative_rms": 0.02687050122767687
+      },
+      {
+        "step": 1001,
+        "damped_condition": 1904.8202337716652,
+        "inverse_root": 353.1835375343775,
+        "amplification": 1.5219599604606628,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.19379996202091557,
+        "fixed_input_relative_rms": 0.023264468647539616
+      },
+      {
+        "step": 1026,
+        "damped_condition": 1922.3987652124529,
+        "inverse_root": 356.4351888876497,
+        "amplification": 1.2088362574577332,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.18047508991876046,
+        "fixed_input_relative_rms": 0.019326813519001007
+      },
+      {
+        "step": 1051,
+        "damped_condition": 1978.3536414013226,
+        "inverse_root": 359.4079669327907,
+        "amplification": 1.041045606136322,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.17316884484110498,
+        "fixed_input_relative_rms": 0.0168671952560544
+      },
+      {
+        "step": 1076,
+        "damped_condition": 2002.711654928656,
+        "inverse_root": 362.9671240887461,
+        "amplification": 0.9333645403385162,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.1839930516539072,
+        "fixed_input_relative_rms": 0.015275097452104092
+      },
+      {
+        "step": 1101,
+        "damped_condition": 2045.955924117343,
+        "inverse_root": 372.43894862807554,
+        "amplification": 0.8877763450145721,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.16412079673332436,
+        "fixed_input_relative_rms": 0.014333104714751244
+      },
+      {
+        "step": 1126,
+        "damped_condition": 2096.2559807222187,
+        "inverse_root": 383.75780551749165,
+        "amplification": 0.8599931597709656,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.16381825172338976,
+        "fixed_input_relative_rms": 0.013594790361821651
+      },
+      {
+        "step": 1151,
+        "damped_condition": 2141.0410029095146,
+        "inverse_root": 389.88551738235503,
+        "amplification": 0.8259526491165161,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.1365231294602475,
+        "fixed_input_relative_rms": 0.012872067745774984
+      },
+      {
+        "step": 1176,
+        "damped_condition": 2241.7346277802817,
+        "inverse_root": 403.1261073589998,
+        "amplification": 0.81581249833107,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.14721163997384412,
+        "fixed_input_relative_rms": 0.012548371683806181
+      },
+      {
+        "step": 1201,
+        "damped_condition": 2317.6751267130967,
+        "inverse_root": 417.5939585007676,
+        "amplification": 0.8110558986663818,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.1213064886873293,
+        "fixed_input_relative_rms": 0.012203733902424574
+      },
+      {
+        "step": 1226,
+        "damped_condition": 2363.895476040709,
+        "inverse_root": 424.7004288647279,
+        "amplification": 0.7938461303710938,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.14037380667692623,
+        "fixed_input_relative_rms": 0.011739925481379032
+      },
+      {
+        "step": 1250,
+        "damped_condition": 2417.129213567283,
+        "inverse_root": 440.00976597488034,
+        "amplification": 0.7964834272861481,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.12590856272704376,
+        "fixed_input_relative_rms": 0.01150362053886056
+      },
+      {
+        "step": 1251,
+        "damped_condition": 2417.129213567283,
+        "inverse_root": 440.00976597488034,
+        "amplification": 0.795264482498169,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.11693051974359281,
+        "fixed_input_relative_rms": 0.011460801586508751
+      },
+      {
+        "step": 1276,
+        "damped_condition": 2473.4588126470085,
+        "inverse_root": 456.093321029343,
+        "amplification": 0.7986597120761871,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.1394233279731872,
+        "fixed_input_relative_rms": 0.01123566972091794
+      },
+      {
+        "step": 1301,
+        "damped_condition": 2513.9992889023133,
+        "inverse_root": 464.49194551157495,
+        "amplification": 0.7861928045749664,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.13414917123027184,
+        "fixed_input_relative_rms": 0.010946924332529306
+      },
+      {
+        "step": 1326,
+        "damped_condition": 2617.5681672447276,
+        "inverse_root": 481.9268995782093,
+        "amplification": 0.7906891107559204,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.12681291024186578,
+        "fixed_input_relative_rms": 0.010802998207509518
+      },
+      {
+        "step": 1351,
+        "damped_condition": 2717.63034134348,
+        "inverse_root": 500.17920088736446,
+        "amplification": 0.7969898581504822,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.12260029570131589,
+        "fixed_input_relative_rms": 0.010775974486023188
+      },
+      {
+        "step": 1376,
+        "damped_condition": 2765.3462303557917,
+        "inverse_root": 509.84440563724695,
+        "amplification": 0.7858348190784454,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.12765770487886097,
+        "fixed_input_relative_rms": 0.010509063955396414
+      },
+      {
+        "step": 1401,
+        "damped_condition": 2884.255260098449,
+        "inverse_root": 529.6381687723103,
+        "amplification": 0.7907646000385284,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.1267828302316304,
+        "fixed_input_relative_rms": 0.010479189455509186
+      },
+      {
+        "step": 1426,
+        "damped_condition": 2985.487313770784,
+        "inverse_root": 550.1662585653185,
+        "amplification": 0.7962678074836731,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.14749046832381477,
+        "fixed_input_relative_rms": 0.01035547349601984
+      },
+      {
+        "step": 1451,
+        "damped_condition": 3032.711594214735,
+        "inverse_root": 560.8362419490339,
+        "amplification": 0.7898756563663483,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.1202205254289682,
+        "fixed_input_relative_rms": 0.010152294300496578
+      },
+      {
+        "step": 1476,
+        "damped_condition": 3108.2145036097654,
+        "inverse_root": 582.6614662239509,
+        "amplification": 0.7987545430660248,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.12495058259573583,
+        "fixed_input_relative_rms": 0.010077609680593014
+      },
+      {
+        "step": 1501,
+        "damped_condition": 3215.483921080035,
+        "inverse_root": 605.7629862600477,
+        "amplification": 0.8085585832595825,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.11960498591175703,
+        "fixed_input_relative_rms": 0.00996916089206934
+      },
+      {
+        "step": 1526,
+        "damped_condition": 3269.8516332479894,
+        "inverse_root": 617.4846990345484,
+        "amplification": 0.8031657040119171,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.13637818437885135,
+        "fixed_input_relative_rms": 0.009812272619456053
+      },
+      {
+        "step": 1551,
+        "damped_condition": 3443.7727051354614,
+        "inverse_root": 641.3910149103647,
+        "amplification": 0.814817875623703,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.12430655794942909,
+        "fixed_input_relative_rms": 0.009667150676250458
+      },
+      {
+        "step": 1576,
+        "damped_condition": 3563.354211401541,
+        "inverse_root": 666.5770154652637,
+        "amplification": 0.8261633813381195,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.11386101573518134,
+        "fixed_input_relative_rms": 0.009637776296585798
+      },
+      {
+        "step": 1601,
+        "damped_condition": 3624.0576775058007,
+        "inverse_root": 679.5927761813855,
+        "amplification": 0.8210236430168152,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.11949176195914339,
+        "fixed_input_relative_rms": 0.00951468851417303
+      },
+      {
+        "step": 1626,
+        "damped_condition": 3762.127910834791,
+        "inverse_root": 705.815433401683,
+        "amplification": 0.8328543305397034,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.11402220152588184,
+        "fixed_input_relative_rms": 0.009496230632066727
+      },
+      {
+        "step": 1651,
+        "damped_condition": 3923.3867844723477,
+        "inverse_root": 733.158333321445,
+        "amplification": 0.8443577587604523,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.11120618083569025,
+        "fixed_input_relative_rms": 0.0093724993057549
+      },
+      {
+        "step": 1676,
+        "damped_condition": 4005.773335054283,
+        "inverse_root": 747.3831632737415,
+        "amplification": 0.8398042023181915,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.11049117711683436,
+        "fixed_input_relative_rms": 0.009202447719871998
+      },
+      {
+        "step": 1701,
+        "damped_condition": 4157.773799245275,
+        "inverse_root": 776.2955072549529,
+        "amplification": 0.852098137140274,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.10487635322166279,
+        "fixed_input_relative_rms": 0.00918678566813469
+      },
+      {
+        "step": 1726,
+        "damped_condition": 4306.038146409763,
+        "inverse_root": 806.7047268831412,
+        "amplification": 0.8645117282867432,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.0981155718013414,
+        "fixed_input_relative_rms": 0.00908860843628645
+      },
+      {
+        "step": 1751,
+        "damped_condition": 4400.040807369573,
+        "inverse_root": 821.4606616959409,
+        "amplification": 0.8604514300823212,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.09965874285675476,
+        "fixed_input_relative_rms": 0.008944811299443245
+      },
+      {
+        "step": 1776,
+        "damped_condition": 4565.514225701156,
+        "inverse_root": 854.2299589857162,
+        "amplification": 0.8730300664901733,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.11207956673924761,
+        "fixed_input_relative_rms": 0.008930043317377567
+      },
+      {
+        "step": 1801,
+        "damped_condition": 4737.070317329294,
+        "inverse_root": 886.712785537677,
+        "amplification": 0.8860497772693634,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.10608914317237485,
+        "fixed_input_relative_rms": 0.008825921919196844
+      },
+      {
+        "step": 1826,
+        "damped_condition": 4828.112242973588,
+        "inverse_root": 903.5397807962215,
+        "amplification": 0.8826307356357574,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.12499078081153475,
+        "fixed_input_relative_rms": 0.008717379532754421
+      },
+      {
+        "step": 1851,
+        "damped_condition": 5027.78695019379,
+        "inverse_root": 939.283461184182,
+        "amplification": 0.8964966535568237,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.11978188483599032,
+        "fixed_input_relative_rms": 0.008694242686033249
+      },
+      {
+        "step": 1876,
+        "damped_condition": 5237.265012524134,
+        "inverse_root": 961.2240458308295,
+        "amplification": 0.9103273153305054,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.10818177794197634,
+        "fixed_input_relative_rms": 0.008564786985516548
+      },
+      {
+        "step": 1901,
+        "damped_condition": 5333.139674262247,
+        "inverse_root": 969.830558597735,
+        "amplification": 0.9076402187347412,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.10560449305052244,
+        "fixed_input_relative_rms": 0.008379178587347269
+      },
+      {
+        "step": 1926,
+        "damped_condition": 5564.419470301489,
+        "inverse_root": 987.9520297182405,
+        "amplification": 0.9214984476566315,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.10293562459881961,
+        "fixed_input_relative_rms": 0.008341803681105375
+      },
+      {
+        "step": 1951,
+        "damped_condition": 5810.183423777729,
+        "inverse_root": 1009.0690222856201,
+        "amplification": 0.9360585808753967,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.09144071151750166,
+        "fixed_input_relative_rms": 0.008245210163295269
+      },
+      {
+        "step": 1976,
+        "damped_condition": 5916.67967373094,
+        "inverse_root": 1027.7748349630087,
+        "amplification": 0.9336648881435394,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.10844642698911673,
+        "fixed_input_relative_rms": 0.008125317748636007
+      },
+      {
+        "step": 2001,
+        "damped_condition": 6119.059544179,
+        "inverse_root": 1064.4675643822588,
+        "amplification": 0.9482789933681488,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.09825941273257553,
+        "fixed_input_relative_rms": 0.008026753086596727
+      },
+      {
+        "step": 2026,
+        "damped_condition": 6343.624499953732,
+        "inverse_root": 1103.7167791474558,
+        "amplification": 0.9642509520053864,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.09768115083801518,
+        "fixed_input_relative_rms": 0.007903103716671467
+      },
+      {
+        "step": 2051,
+        "damped_condition": 6457.427667332078,
+        "inverse_root": 1124.5775444739197,
+        "amplification": 0.9635931551456451,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.09451916563139767,
+        "fixed_input_relative_rms": 0.0077639224473387
+      },
+      {
+        "step": 2076,
+        "damped_condition": 6675.255213450811,
+        "inverse_root": 1165.1312846051114,
+        "amplification": 0.9796223342418671,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.10187129950936494,
+        "fixed_input_relative_rms": 0.00768032344058156
+      },
+      {
+        "step": 2101,
+        "damped_condition": 6904.571749329645,
+        "inverse_root": 1206.4776790192097,
+        "amplification": 0.9955206513404846,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.08952119330173203,
+        "fixed_input_relative_rms": 0.007539085811004043
+      },
+      {
+        "step": 2126,
+        "damped_condition": 6991.942458781607,
+        "inverse_root": 1227.1721718616027,
+        "amplification": 0.9947673082351685,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.096891298310719,
+        "fixed_input_relative_rms": 0.007440138375386596
+      },
+      {
+        "step": 2151,
+        "damped_condition": 7194.578679943853,
+        "inverse_root": 1271.793814274421,
+        "amplification": 1.0113583207130432,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.09349144303942047,
+        "fixed_input_relative_rms": 0.007305069360882044
+      },
+      {
+        "step": 2176,
+        "damped_condition": 7423.97698567269,
+        "inverse_root": 1314.7864597414964,
+        "amplification": 1.0287072658538818,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.08003875680806176,
+        "fixed_input_relative_rms": 0.007210813695564866
+      },
+      {
+        "step": 2201,
+        "damped_condition": 7567.54198745676,
+        "inverse_root": 1337.8011400123578,
+        "amplification": 1.0280459523200989,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.09171778489217262,
+        "fixed_input_relative_rms": 0.007034515263512731
+      },
+      {
+        "step": 2226,
+        "damped_condition": 7824.064986596943,
+        "inverse_root": 1380.074935353842,
+        "amplification": 1.0449450612068176,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.08537010183563773,
+        "fixed_input_relative_rms": 0.00697317929007113
+      },
+      {
+        "step": 2251,
+        "damped_condition": 8097.907701144732,
+        "inverse_root": 1429.2861179265165,
+        "amplification": 1.0625401735305786,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.07965447258434367,
+        "fixed_input_relative_rms": 0.006879517808556557
+      },
+      {
+        "step": 2276,
+        "damped_condition": 8231.189250067968,
+        "inverse_root": 1455.114198670805,
+        "amplification": 1.0633788108825684,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.08767080563575401,
+        "fixed_input_relative_rms": 0.006690538953989744
+      },
+      {
+        "step": 2301,
+        "damped_condition": 8499.56683946661,
+        "inverse_root": 1502.413253000528,
+        "amplification": 1.0811606645584106,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.08552643264720387,
+        "fixed_input_relative_rms": 0.006585770519450307
+      },
+      {
+        "step": 2326,
+        "damped_condition": 8747.325593201138,
+        "inverse_root": 1550.942128419872,
+        "amplification": 1.0997101068496704,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.08306376740320885,
+        "fixed_input_relative_rms": 0.006514690583571792
+      },
+      {
+        "step": 2351,
+        "damped_condition": 8836.53155291043,
+        "inverse_root": 1565.217371610674,
+        "amplification": 1.1018708944320679,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.07697318354615636,
+        "fixed_input_relative_rms": 0.0063604379538446665
+      },
+      {
+        "step": 2376,
+        "damped_condition": 9104.97023794003,
+        "inverse_root": 1592.4796996239802,
+        "amplification": 1.121269404888153,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.07165758191539714,
+        "fixed_input_relative_rms": 0.006232906132936478
+      },
+      {
+        "step": 2401,
+        "damped_condition": 9397.119255631982,
+        "inverse_root": 1619.925484604464,
+        "amplification": 1.140483796596527,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.08098527397675509,
+        "fixed_input_relative_rms": 0.0061204079538583755
+      },
+      {
+        "step": 2426,
+        "damped_condition": 9561.979771950362,
+        "inverse_root": 1635.884107702051,
+        "amplification": 1.142953097820282,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.07262958659812746,
+        "fixed_input_relative_rms": 0.005967539269477129
+      },
+      {
+        "step": 2451,
+        "damped_condition": 9909.990883453731,
+        "inverse_root": 1658.1574422880758,
+        "amplification": 1.162175714969635,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.07496946625124155,
+        "fixed_input_relative_rms": 0.005857058800756931
+      },
+      {
+        "step": 2476,
+        "damped_condition": 10281.319874551753,
+        "inverse_root": 1688.2337482235585,
+        "amplification": 1.182182252407074,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.06268033574550978,
+        "fixed_input_relative_rms": 0.0057253483682870865
+      },
+      {
+        "step": 2501,
+        "damped_condition": 10446.907324833164,
+        "inverse_root": 1700.1756228100471,
+        "amplification": 1.1859501004219055,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.06346040137513852,
+        "fixed_input_relative_rms": 0.005570402834564447
+      },
+      {
+        "step": 2526,
+        "damped_condition": 10790.411823979066,
+        "inverse_root": 1736.5605208329912,
+        "amplification": 1.2069182991981506,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.06597427722155619,
+        "fixed_input_relative_rms": 0.005445094779133797
+      },
+      {
+        "step": 2551,
+        "damped_condition": 11162.388871631374,
+        "inverse_root": 1780.3754595289456,
+        "amplification": 1.227629542350769,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.057997619717673005,
+        "fixed_input_relative_rms": 0.005315240006893873
+      },
+      {
+        "step": 2576,
+        "damped_condition": 11356.803134250113,
+        "inverse_root": 1802.6221385747685,
+        "amplification": 1.2323070764541626,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.05575357082246376,
+        "fixed_input_relative_rms": 0.005137753207236528
+      },
+      {
+        "step": 2601,
+        "damped_condition": 11721.832845088193,
+        "inverse_root": 1847.1059888972886,
+        "amplification": 1.2563952207565308,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.06639171426816194,
+        "fixed_input_relative_rms": 0.005029712803661823
+      },
+      {
+        "step": 2626,
+        "damped_condition": 12089.689112816242,
+        "inverse_root": 1888.8751873374613,
+        "amplification": 1.2801851034164429,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.06155766092549919,
+        "fixed_input_relative_rms": 0.004897187929600477
+      },
+      {
+        "step": 2651,
+        "damped_condition": 12291.462333430874,
+        "inverse_root": 1909.9556236467838,
+        "amplification": 1.2857889533042908,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.056619217420366276,
+        "fixed_input_relative_rms": 0.00470856623724103
+      },
+      {
+        "step": 2676,
+        "damped_condition": 12610.673592857027,
+        "inverse_root": 1956.583719712512,
+        "amplification": 1.3074865937232971,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.061581421880935606,
+        "fixed_input_relative_rms": 0.004577795043587685
+      },
+      {
+        "step": 2701,
+        "damped_condition": 13059.976615423559,
+        "inverse_root": 2000.7476725825693,
+        "amplification": 1.3292021751403809,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.05545066798633152,
+        "fixed_input_relative_rms": 0.0044334763661026955
+      },
+      {
+        "step": 2726,
+        "damped_condition": 13215.696893045848,
+        "inverse_root": 2021.5949907721938,
+        "amplification": 1.3359050154685974,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.0547941853574533,
+        "fixed_input_relative_rms": 0.004258847329765558
+      },
+      {
+        "step": 2751,
+        "damped_condition": 13620.987328923009,
+        "inverse_root": 2061.4556562819375,
+        "amplification": 1.3578454852104187,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.04329736937970941,
+        "fixed_input_relative_rms": 0.004098975565284491
+      },
+      {
+        "step": 2776,
+        "damped_condition": 14125.227797211606,
+        "inverse_root": 2100.2769659848973,
+        "amplification": 1.3793020844459534,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.04852769667348525,
+        "fixed_input_relative_rms": 0.003945896169170737
+      },
+      {
+        "step": 2801,
+        "damped_condition": 14316.503174604859,
+        "inverse_root": 2121.2490250249293,
+        "amplification": 1.3876365423202515,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.050459683411375945,
+        "fixed_input_relative_rms": 0.0037544381339102983
+      },
+      {
+        "step": 2826,
+        "damped_condition": 14790.70939249215,
+        "inverse_root": 2164.216043182193,
+        "amplification": 1.410695731639862,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.0414813962270596,
+        "fixed_input_relative_rms": 0.003580010263249278
+      },
+      {
+        "step": 2851,
+        "damped_condition": 15300.728973130294,
+        "inverse_root": 2181.7622547387555,
+        "amplification": 1.43274986743927,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.03968980922199468,
+        "fixed_input_relative_rms": 0.0034288314636796713
+      },
+      {
+        "step": 2876,
+        "damped_condition": 15563.333150721963,
+        "inverse_root": 2198.9438383065226,
+        "amplification": 1.4420608282089233,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.03816994702668344,
+        "fixed_input_relative_rms": 0.0032361596822738647
+      },
+      {
+        "step": 2901,
+        "damped_condition": 16117.551446658841,
+        "inverse_root": 2233.1514128775034,
+        "amplification": 1.4643216133117676,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.040511586483939654,
+        "fixed_input_relative_rms": 0.0030502636218443513
+      },
+      {
+        "step": 2926,
+        "damped_condition": 16716.137671677665,
+        "inverse_root": 2271.8945686549387,
+        "amplification": 1.4860153794288635,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.036093362402016015,
+        "fixed_input_relative_rms": 0.0028590091969817877
+      },
+      {
+        "step": 2951,
+        "damped_condition": 17009.00290846648,
+        "inverse_root": 2288.3329016143484,
+        "amplification": 1.4965270161628723,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.03497143304029826,
+        "fixed_input_relative_rms": 0.0026559116085991263
+      },
+      {
+        "step": 2976,
+        "damped_condition": 17592.647730331293,
+        "inverse_root": 2320.1446222799573,
+        "amplification": 1.5179443359375,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.031715007476353044,
+        "fixed_input_relative_rms": 0.00246722309384495
+      },
+      {
+        "step": 3001,
+        "damped_condition": 18104.407722138345,
+        "inverse_root": 2329.951521709202,
+        "amplification": 1.5388526916503906,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.029013341708707518,
+        "fixed_input_relative_rms": 0.0022636563517153263
+      },
+      {
+        "step": 3026,
+        "damped_condition": 18400.82924655916,
+        "inverse_root": 2336.237287750041,
+        "amplification": 1.5494696497917175,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.029589360099408175,
+        "fixed_input_relative_rms": 0.00204863038379699
+      },
+      {
+        "step": 3051,
+        "damped_condition": 19026.98362592396,
+        "inverse_root": 2349.6913556635063,
+        "amplification": 1.5682125687599182,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.026753695071153015,
+        "fixed_input_relative_rms": 0.0018388086464256048
+      },
+      {
+        "step": 3076,
+        "damped_condition": 19650.782352555194,
+        "inverse_root": 2360.0343265190127,
+        "amplification": 1.5865166187286377,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.024641669958961464,
+        "fixed_input_relative_rms": 0.0016281890566460788
+      },
+      {
+        "step": 3101,
+        "damped_condition": 19961.629146753072,
+        "inverse_root": 2360.4457926594137,
+        "amplification": 1.596291720867157,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.023916305409119737,
+        "fixed_input_relative_rms": 0.0014026887365616858
+      },
+      {
+        "step": 3126,
+        "damped_condition": 20652.340158124367,
+        "inverse_root": 2360.030771334774,
+        "amplification": 1.6134612560272217,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.022435207999789784,
+        "fixed_input_relative_rms": 0.0011786113609559834
+      },
+      {
+        "step": 3151,
+        "damped_condition": 21349.828593769867,
+        "inverse_root": 2370.378451840348,
+        "amplification": 1.6296855807304382,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.020981410963888943,
+        "fixed_input_relative_rms": 0.0009524175839032978
+      },
+      {
+        "step": 3176,
+        "damped_condition": 21617.674790839912,
+        "inverse_root": 2380.239912880082,
+        "amplification": 1.6383291482925415,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.019436903082793378,
+        "fixed_input_relative_rms": 0.0007170417520683259
+      },
+      {
+        "step": 3201,
+        "damped_condition": 22019.582238438023,
+        "inverse_root": 2386.804452164726,
+        "amplification": 1.6523383855819702,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.017982263526748067,
+        "fixed_input_relative_rms": 0.00048162034363485873
+      },
+      {
+        "step": 3226,
+        "damped_condition": 22455.239992169976,
+        "inverse_root": 2415.5650661911277,
+        "amplification": 1.6653000116348267,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.01630072003187593,
+        "fixed_input_relative_rms": 0.00024239432968897745
+      },
+      {
+        "step": 3250,
+        "damped_condition": 22765.585731438292,
+        "inverse_root": 2425.749765303423,
+        "amplification": 1.6707024574279785,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.014262649047976252,
+        "fixed_input_relative_rms": 9.771965324034682e-06
+      }
+    ],
+    "5": [
+      {
+        "step": 976,
+        "damped_condition": 1915.6347716218143,
+        "inverse_root": 353.31343809514624,
+        "amplification": 2.0690979957580566,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.1314379717181811,
+        "fixed_input_relative_rms": 0.02687050122767687
+      },
+      {
+        "step": 1001,
+        "damped_condition": 1884.145887058818,
+        "inverse_root": 352.96138118313456,
+        "amplification": 1.5379687547683716,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.17739760589867704,
+        "fixed_input_relative_rms": 0.023177540861070156
+      },
+      {
+        "step": 1026,
+        "damped_condition": 1977.1774609080885,
+        "inverse_root": 355.11998223956675,
+        "amplification": 1.2460212707519531,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.17159749045761866,
+        "fixed_input_relative_rms": 0.019763978198170662
+      },
+      {
+        "step": 1051,
+        "damped_condition": 2128.38166087923,
+        "inverse_root": 369.2084713728348,
+        "amplification": 1.1036145091056824,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.16995304633591907,
+        "fixed_input_relative_rms": 0.01773240976035595
+      },
+      {
+        "step": 1076,
+        "damped_condition": 2284.4916451962104,
+        "inverse_root": 389.604055703668,
+        "amplification": 1.0360551476478577,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.1821779530589835,
+        "fixed_input_relative_rms": 0.016463504172861576
+      },
+      {
+        "step": 1101,
+        "damped_condition": 2469.2138534979886,
+        "inverse_root": 416.1273747378375,
+        "amplification": 1.004277914762497,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.16361816987094122,
+        "fixed_input_relative_rms": 0.015892923809587955
+      },
+      {
+        "step": 1126,
+        "damped_condition": 2664.026079606572,
+        "inverse_root": 445.25513404567334,
+        "amplification": 0.9951063990592957,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.19460375642534872,
+        "fixed_input_relative_rms": 0.015400716569274664
+      },
+      {
+        "step": 1151,
+        "damped_condition": 2888.983912346586,
+        "inverse_root": 479.4106378185384,
+        "amplification": 0.9873338937759399,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.1529757455065014,
+        "fixed_input_relative_rms": 0.015043663792312145
+      },
+      {
+        "step": 1176,
+        "damped_condition": 3137.6719835687495,
+        "inverse_root": 516.2272973414256,
+        "amplification": 0.9854284226894379,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.19066710026452302,
+        "fixed_input_relative_rms": 0.014990359544754028
+      },
+      {
+        "step": 1201,
+        "damped_condition": 3375.1069418390157,
+        "inverse_root": 556.745473369135,
+        "amplification": 0.9853448569774628,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.20048500758824303,
+        "fixed_input_relative_rms": 0.014820723794400692
+      },
+      {
+        "step": 1226,
+        "damped_condition": 3667.625865712401,
+        "inverse_root": 603.6192590826008,
+        "amplification": 0.9909108579158783,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.17651621474545187,
+        "fixed_input_relative_rms": 0.01454033562913537
+      },
+      {
+        "step": 1250,
+        "damped_condition": 3876.677018730674,
+        "inverse_root": 645.1907434149242,
+        "amplification": 0.9834731817245483,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.2011207773657834,
+        "fixed_input_relative_rms": 0.014420310966670513
+      },
+      {
+        "step": 1251,
+        "damped_condition": 3966.8632929981463,
+        "inverse_root": 656.0355927397658,
+        "amplification": 0.9964819848537445,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.16913680501431833,
+        "fixed_input_relative_rms": 0.014466905035078526
+      },
+      {
+        "step": 1276,
+        "damped_condition": 4274.607730101438,
+        "inverse_root": 715.2075324757976,
+        "amplification": 1.0015282928943634,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.1557825607804128,
+        "fixed_input_relative_rms": 0.014319869223982096
+      },
+      {
+        "step": 1301,
+        "damped_condition": 4571.010349941146,
+        "inverse_root": 780.3527854050042,
+        "amplification": 1.008228600025177,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.16722965808358686,
+        "fixed_input_relative_rms": 0.014162813778966665
+      },
+      {
+        "step": 1326,
+        "damped_condition": 4873.339929336877,
+        "inverse_root": 851.6429830964712,
+        "amplification": 1.0151281356811523,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.1686598311370675,
+        "fixed_input_relative_rms": 0.01398411113768816
+      },
+      {
+        "step": 1351,
+        "damped_condition": 5187.834095811055,
+        "inverse_root": 928.5870611690759,
+        "amplification": 1.0231162309646606,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.19245936484797407,
+        "fixed_input_relative_rms": 0.013794568367302418
+      },
+      {
+        "step": 1376,
+        "damped_condition": 5597.702947031365,
+        "inverse_root": 1009.8697478809061,
+        "amplification": 1.0329588651657104,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.15599818136987942,
+        "fixed_input_relative_rms": 0.013764731120318174
+      },
+      {
+        "step": 1401,
+        "damped_condition": 5869.261898477531,
+        "inverse_root": 1095.0384077195738,
+        "amplification": 1.0413501262664795,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.19395656563884564,
+        "fixed_input_relative_rms": 0.01353764021769166
+      },
+      {
+        "step": 1426,
+        "damped_condition": 6169.8254438998365,
+        "inverse_root": 1159.4175223285765,
+        "amplification": 1.0478030443191528,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.19012311410960028,
+        "fixed_input_relative_rms": 0.013444319367408752
+      },
+      {
+        "step": 1451,
+        "damped_condition": 6399.199835192336,
+        "inverse_root": 1221.1361498984602,
+        "amplification": 1.0576093196868896,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.1836934671272146,
+        "fixed_input_relative_rms": 0.01323861163109541
+      },
+      {
+        "step": 1476,
+        "damped_condition": 6683.502579117712,
+        "inverse_root": 1289.0176254923538,
+        "amplification": 1.066525399684906,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.19911221896904976,
+        "fixed_input_relative_rms": 0.013025521766394377
+      },
+      {
+        "step": 1501,
+        "damped_condition": 7038.978353167882,
+        "inverse_root": 1398.9458640831067,
+        "amplification": 1.0724788308143616,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.17220933012379858,
+        "fixed_input_relative_rms": 0.012889077886939049
+      },
+      {
+        "step": 1526,
+        "damped_condition": 7183.786479581428,
+        "inverse_root": 1519.3132310004544,
+        "amplification": 1.0784413814544678,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.20930032730401646,
+        "fixed_input_relative_rms": 0.012728553730994463
+      },
+      {
+        "step": 1551,
+        "damped_condition": 7546.272390215541,
+        "inverse_root": 1646.5143095045487,
+        "amplification": 1.0876697301864624,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.19821219438903245,
+        "fixed_input_relative_rms": 0.012570934370160103
+      },
+      {
+        "step": 1576,
+        "damped_condition": 7864.471669200053,
+        "inverse_root": 1784.3058624258483,
+        "amplification": 1.096758484840393,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.22857716541845607,
+        "fixed_input_relative_rms": 0.012471713125705719
+      },
+      {
+        "step": 1601,
+        "damped_condition": 8128.11414766523,
+        "inverse_root": 1932.376181652788,
+        "amplification": 1.1062661409378052,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.20082828429107533,
+        "fixed_input_relative_rms": 0.012314656749367714
+      },
+      {
+        "step": 1626,
+        "damped_condition": 8449.591445612503,
+        "inverse_root": 2088.116047998947,
+        "amplification": 1.1167635917663574,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.21369868052968222,
+        "fixed_input_relative_rms": 0.012147271074354649
+      },
+      {
+        "step": 1651,
+        "damped_condition": 8890.09863292114,
+        "inverse_root": 2226.2356843497682,
+        "amplification": 1.1245149374008179,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.17573457032049786,
+        "fixed_input_relative_rms": 0.01203699316829443
+      },
+      {
+        "step": 1676,
+        "damped_condition": 9332.469403254792,
+        "inverse_root": 2324.509638018155,
+        "amplification": 1.133897602558136,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.17907596715739613,
+        "fixed_input_relative_rms": 0.011897698044776917
+      },
+      {
+        "step": 1701,
+        "damped_condition": 9833.236446030844,
+        "inverse_root": 2459.3300625515203,
+        "amplification": 1.1439653038978577,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.20209474734911256,
+        "fixed_input_relative_rms": 0.011747390497475863
+      },
+      {
+        "step": 1726,
+        "damped_condition": 10237.169207535117,
+        "inverse_root": 2554.1628436812757,
+        "amplification": 1.154435932636261,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.17539015028140187,
+        "fixed_input_relative_rms": 0.011588950641453266
+      },
+      {
+        "step": 1751,
+        "damped_condition": 10589.0164236844,
+        "inverse_root": 2689.9291589451036,
+        "amplification": 1.1653136014938354,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.18148461108896358,
+        "fixed_input_relative_rms": 0.01152017479762435
+      },
+      {
+        "step": 1776,
+        "damped_condition": 10909.30443381276,
+        "inverse_root": 2828.9959086109816,
+        "amplification": 1.1742331981658936,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.19156258505143098,
+        "fixed_input_relative_rms": 0.011318746954202652
+      },
+      {
+        "step": 1801,
+        "damped_condition": 11353.092316873874,
+        "inverse_root": 2978.485464548521,
+        "amplification": 1.1837093234062195,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.17501327377509765,
+        "fixed_input_relative_rms": 0.0111007378436625
+      },
+      {
+        "step": 1826,
+        "damped_condition": 11797.8558300355,
+        "inverse_root": 3136.5973199025716,
+        "amplification": 1.1934053897857666,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.1941078271425609,
+        "fixed_input_relative_rms": 0.01095636235550046
+      },
+      {
+        "step": 1851,
+        "damped_condition": 12122.769446585658,
+        "inverse_root": 3311.3579180597935,
+        "amplification": 1.203172743320465,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.215573251542637,
+        "fixed_input_relative_rms": 0.01083692628890276
+      },
+      {
+        "step": 1876,
+        "damped_condition": 12403.238324804148,
+        "inverse_root": 3484.8827586018588,
+        "amplification": 1.2124871611595154,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.16020092742410905,
+        "fixed_input_relative_rms": 0.010705780703574419
+      },
+      {
+        "step": 1901,
+        "damped_condition": 12691.182200069044,
+        "inverse_root": 3681.8676689181866,
+        "amplification": 1.2220083475112915,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.1853926111990659,
+        "fixed_input_relative_rms": 0.010476990602910519
+      },
+      {
+        "step": 1926,
+        "damped_condition": 13017.902245721129,
+        "inverse_root": 3865.792153930467,
+        "amplification": 1.2325047254562378,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.17034898345653465,
+        "fixed_input_relative_rms": 0.01037820940837264
+      },
+      {
+        "step": 1951,
+        "damped_condition": 13281.01133700019,
+        "inverse_root": 4054.7263899996624,
+        "amplification": 1.2420707941055298,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.19394160897902313,
+        "fixed_input_relative_rms": 0.010168433655053377
+      },
+      {
+        "step": 1976,
+        "damped_condition": 13596.106946687172,
+        "inverse_root": 4237.989374214743,
+        "amplification": 1.2533540725708008,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.17307319532702053,
+        "fixed_input_relative_rms": 0.00999875320121646
+      },
+      {
+        "step": 2001,
+        "damped_condition": 13846.933197085476,
+        "inverse_root": 4477.514148280172,
+        "amplification": 1.2625441551208496,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.1855416546228036,
+        "fixed_input_relative_rms": 0.00979890301823616
+      },
+      {
+        "step": 2026,
+        "damped_condition": 14219.671035132073,
+        "inverse_root": 4730.188768159284,
+        "amplification": 1.2734311819076538,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.17737173149930174,
+        "fixed_input_relative_rms": 0.009722772985696793
+      },
+      {
+        "step": 2051,
+        "damped_condition": 14671.184579685509,
+        "inverse_root": 4912.166669307492,
+        "amplification": 1.2829908728599548,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.19021521721674733,
+        "fixed_input_relative_rms": 0.00947929685935378
+      },
+      {
+        "step": 2076,
+        "damped_condition": 15076.871013982607,
+        "inverse_root": 5192.62318953041,
+        "amplification": 1.2936736345291138,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.20177852483050024,
+        "fixed_input_relative_rms": 0.00933368830010295
+      },
+      {
+        "step": 2101,
+        "damped_condition": 15403.904795508324,
+        "inverse_root": 5441.492043989067,
+        "amplification": 1.3034735918045044,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.16162917452923653,
+        "fixed_input_relative_rms": 0.009109167847782373
+      },
+      {
+        "step": 2126,
+        "damped_condition": 15761.955480218325,
+        "inverse_root": 5727.322172119391,
+        "amplification": 1.3136131167411804,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.16394101391750765,
+        "fixed_input_relative_rms": 0.009010112378746271
+      },
+      {
+        "step": 2151,
+        "damped_condition": 16129.460019379707,
+        "inverse_root": 6043.568753998235,
+        "amplification": 1.3250749111175537,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.14230747643560962,
+        "fixed_input_relative_rms": 0.00887569086626172
+      },
+      {
+        "step": 2176,
+        "damped_condition": 16500.75880289321,
+        "inverse_root": 6350.41947709,
+        "amplification": 1.3352257013320923,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.17007298586502337,
+        "fixed_input_relative_rms": 0.008681716863065958
+      },
+      {
+        "step": 2201,
+        "damped_condition": 16856.94198073461,
+        "inverse_root": 6672.492967772869,
+        "amplification": 1.3451411128044128,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.15018263082797814,
+        "fixed_input_relative_rms": 0.008550724480301142
+      },
+      {
+        "step": 2226,
+        "damped_condition": 17258.003130037316,
+        "inverse_root": 6992.748723961049,
+        "amplification": 1.3562527298927307,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.15644756846786348,
+        "fixed_input_relative_rms": 0.008417348843067884
+      },
+      {
+        "step": 2251,
+        "damped_condition": 17653.872050897604,
+        "inverse_root": 7317.410787079243,
+        "amplification": 1.3695061802864075,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.17577106443008783,
+        "fixed_input_relative_rms": 0.008185177110135555
+      },
+      {
+        "step": 2276,
+        "damped_condition": 18012.121224821363,
+        "inverse_root": 7603.842249310749,
+        "amplification": 1.3822504878044128,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.15838797154262826,
+        "fixed_input_relative_rms": 0.008028581272810698
+      },
+      {
+        "step": 2301,
+        "damped_condition": 18379.49702807283,
+        "inverse_root": 7829.789282720837,
+        "amplification": 1.392770767211914,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.15000743929872135,
+        "fixed_input_relative_rms": 0.007882543839514256
+      },
+      {
+        "step": 2326,
+        "damped_condition": 18658.98274782231,
+        "inverse_root": 8045.564608543735,
+        "amplification": 1.4049540758132935,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.12808502431036425,
+        "fixed_input_relative_rms": 0.00776276970282197
+      },
+      {
+        "step": 2351,
+        "damped_condition": 19124.19205649187,
+        "inverse_root": 8192.076766674243,
+        "amplification": 1.418535053730011,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.13773545115298044,
+        "fixed_input_relative_rms": 0.007564755855128169
+      },
+      {
+        "step": 2376,
+        "damped_condition": 19422.416844196214,
+        "inverse_root": 8300.954876266365,
+        "amplification": 1.4311131834983826,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.1264661383608608,
+        "fixed_input_relative_rms": 0.007383317220956087
+      },
+      {
+        "step": 2401,
+        "damped_condition": 19775.932231475555,
+        "inverse_root": 8464.982221357144,
+        "amplification": 1.4405489563941956,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.126734819506125,
+        "fixed_input_relative_rms": 0.007181506371125579
+      },
+      {
+        "step": 2426,
+        "damped_condition": 20181.42909235139,
+        "inverse_root": 8632.614554572687,
+        "amplification": 1.4515917897224426,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.13794378436301918,
+        "fixed_input_relative_rms": 0.006995935691520572
+      },
+      {
+        "step": 2451,
+        "damped_condition": 20525.215247578883,
+        "inverse_root": 8837.231878631748,
+        "amplification": 1.461341917514801,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.10412496269629878,
+        "fixed_input_relative_rms": 0.00687055429443717
+      },
+      {
+        "step": 2476,
+        "damped_condition": 20894.301339574304,
+        "inverse_root": 9080.567046546512,
+        "amplification": 1.4716269969940186,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.12767102353625673,
+        "fixed_input_relative_rms": 0.00669888942502439
+      },
+      {
+        "step": 2501,
+        "damped_condition": 21201.856921423216,
+        "inverse_root": 9305.801967695334,
+        "amplification": 1.4814607501029968,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.11245855951517789,
+        "fixed_input_relative_rms": 0.0065263016149401665
+      },
+      {
+        "step": 2526,
+        "damped_condition": 21589.15552918343,
+        "inverse_root": 9528.666482492787,
+        "amplification": 1.493239402770996,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.09747819208001227,
+        "fixed_input_relative_rms": 0.006312207318842411
+      },
+      {
+        "step": 2551,
+        "damped_condition": 22307.298950692908,
+        "inverse_root": 9701.753186093132,
+        "amplification": 1.502859890460968,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.11461981909236059,
+        "fixed_input_relative_rms": 0.0061061689630150795
+      },
+      {
+        "step": 2576,
+        "damped_condition": 22873.21014058739,
+        "inverse_root": 9851.972359881594,
+        "amplification": 1.5117227435112,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.1089931094733087,
+        "fixed_input_relative_rms": 0.0059280917048454285
+      },
+      {
+        "step": 2601,
+        "damped_condition": 23496.811990717648,
+        "inverse_root": 10000.365211155557,
+        "amplification": 1.5217734575271606,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.1114000133774836,
+        "fixed_input_relative_rms": 0.005752949044108391
+      },
+      {
+        "step": 2626,
+        "damped_condition": 24346.44465195386,
+        "inverse_root": 10151.013069406048,
+        "amplification": 1.532390058040619,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.09988505909300277,
+        "fixed_input_relative_rms": 0.005518710007891059
+      },
+      {
+        "step": 2651,
+        "damped_condition": 25187.872002029242,
+        "inverse_root": 10284.433556634172,
+        "amplification": 1.541869580745697,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.09052174862275819,
+        "fixed_input_relative_rms": 0.005338733084499836
+      },
+      {
+        "step": 2676,
+        "damped_condition": 26221.664915087495,
+        "inverse_root": 10423.652072548473,
+        "amplification": 1.5521098971366882,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.11442472500149932,
+        "fixed_input_relative_rms": 0.00512143736705184
+      },
+      {
+        "step": 2701,
+        "damped_condition": 27052.491131074872,
+        "inverse_root": 10564.74067056206,
+        "amplification": 1.5631673336029053,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.0843126432692711,
+        "fixed_input_relative_rms": 0.004904991015791893
+      },
+      {
+        "step": 2726,
+        "damped_condition": 27760.009581863254,
+        "inverse_root": 10724.01521858001,
+        "amplification": 1.572450041770935,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.0836342089829755,
+        "fixed_input_relative_rms": 0.0047323210164904594
+      },
+      {
+        "step": 2751,
+        "damped_condition": 28545.97857052232,
+        "inverse_root": 10886.185620020926,
+        "amplification": 1.5821115970611572,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.0767693361365932,
+        "fixed_input_relative_rms": 0.004516026237979531
+      },
+      {
+        "step": 2776,
+        "damped_condition": 29165.758759362136,
+        "inverse_root": 11030.629284687453,
+        "amplification": 1.591271698474884,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.07866343725406622,
+        "fixed_input_relative_rms": 0.004291328135877848
+      },
+      {
+        "step": 2801,
+        "damped_condition": 29885.616159125573,
+        "inverse_root": 11148.459260293595,
+        "amplification": 1.6004748940467834,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.06842482965450222,
+        "fixed_input_relative_rms": 0.0041426378302276134
+      },
+      {
+        "step": 2826,
+        "damped_condition": 30226.447280413387,
+        "inverse_root": 11267.932778871702,
+        "amplification": 1.6097450852394104,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.06293974903765433,
+        "fixed_input_relative_rms": 0.00391420116648078
+      },
+      {
+        "step": 2851,
+        "damped_condition": 30729.58457753691,
+        "inverse_root": 11386.554594716177,
+        "amplification": 1.6187034249305725,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.05853924206891359,
+        "fixed_input_relative_rms": 0.0037033515982329845
+      },
+      {
+        "step": 2876,
+        "damped_condition": 31284.494381944096,
+        "inverse_root": 11480.359508455258,
+        "amplification": 1.627052903175354,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.060820047996880414,
+        "fixed_input_relative_rms": 0.0034721436677500606
+      },
+      {
+        "step": 2901,
+        "damped_condition": 31671.946967340995,
+        "inverse_root": 11575.380913470191,
+        "amplification": 1.6353207230567932,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.060257491594561695,
+        "fixed_input_relative_rms": 0.0032584365690127015
+      },
+      {
+        "step": 2926,
+        "damped_condition": 32073.347826598554,
+        "inverse_root": 11641.294341165307,
+        "amplification": 1.644127070903778,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.04981725213495335,
+        "fixed_input_relative_rms": 0.003023266326636076
+      },
+      {
+        "step": 2951,
+        "damped_condition": 32371.651886477284,
+        "inverse_root": 11667.866484775195,
+        "amplification": 1.6516603827476501,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.04771907052245654,
+        "fixed_input_relative_rms": 0.002800373826175928
+      },
+      {
+        "step": 2976,
+        "damped_condition": 32793.34954323633,
+        "inverse_root": 11751.566687374514,
+        "amplification": 1.6583589315414429,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.04574757749732456,
+        "fixed_input_relative_rms": 0.002566409413702786
+      },
+      {
+        "step": 3001,
+        "damped_condition": 33117.74971038672,
+        "inverse_root": 11796.4705191336,
+        "amplification": 1.665087640285492,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.04375969950940419,
+        "fixed_input_relative_rms": 0.0023631848162040114
+      },
+      {
+        "step": 3026,
+        "damped_condition": 33315.868986455374,
+        "inverse_root": 11824.505069054678,
+        "amplification": 1.6718729138374329,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.04195607999212685,
+        "fixed_input_relative_rms": 0.00212763634044677
+      },
+      {
+        "step": 3051,
+        "damped_condition": 33703.60980151398,
+        "inverse_root": 11835.191343461884,
+        "amplification": 1.6770999431610107,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.0388238548617446,
+        "fixed_input_relative_rms": 0.0018881727592088282
+      },
+      {
+        "step": 3076,
+        "damped_condition": 33903.61081160132,
+        "inverse_root": 11875.762977841776,
+        "amplification": 1.682717204093933,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.03507797889409139,
+        "fixed_input_relative_rms": 0.0016611962346360087
+      },
+      {
+        "step": 3101,
+        "damped_condition": 34245.56763066944,
+        "inverse_root": 11874.906487026716,
+        "amplification": 1.6877130270004272,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.03224732147736088,
+        "fixed_input_relative_rms": 0.0014258789015002549
+      },
+      {
+        "step": 3126,
+        "damped_condition": 34529.56504635044,
+        "inverse_root": 11897.814028526158,
+        "amplification": 1.692377746105194,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.030122506778238266,
+        "fixed_input_relative_rms": 0.0011832668678835034
+      },
+      {
+        "step": 3151,
+        "damped_condition": 34822.0163748206,
+        "inverse_root": 11883.372792398863,
+        "amplification": 1.6964106559753418,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.028199236250882605,
+        "fixed_input_relative_rms": 0.0009508208313491195
+      },
+      {
+        "step": 3176,
+        "damped_condition": 35010.90932549712,
+        "inverse_root": 11882.787349020695,
+        "amplification": 1.6997048258781433,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.02617214146489775,
+        "fixed_input_relative_rms": 0.000714313646312803
+      },
+      {
+        "step": 3201,
+        "damped_condition": 35188.77361478908,
+        "inverse_root": 11857.726116689239,
+        "amplification": 1.702344298362732,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.023679904675308287,
+        "fixed_input_relative_rms": 0.0004765553749166429
+      },
+      {
+        "step": 3226,
+        "damped_condition": 35362.66270416945,
+        "inverse_root": 11880.084740586546,
+        "amplification": 1.704090178012848,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.021473917213826695,
+        "fixed_input_relative_rms": 0.00023764604702591896
+      },
+      {
+        "step": 3250,
+        "damped_condition": 35451.23914163601,
+        "inverse_root": 11879.070654790203,
+        "amplification": 1.7051549553871155,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.017502821047755662,
+        "fixed_input_relative_rms": 9.552439223625697e-06
+      }
+    ],
+    "1": [
+      {
+        "step": 976,
+        "damped_condition": 1915.6347716218143,
+        "inverse_root": 353.31343809514624,
+        "amplification": 2.0690979957580566,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.1314379717181811,
+        "fixed_input_relative_rms": 0.02687050122767687
+      },
+      {
+        "step": 1001,
+        "damped_condition": 1980.2883312904264,
+        "inverse_root": 351.66215996687777,
+        "amplification": 1.6042612195014954,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.1715816112631837,
+        "fixed_input_relative_rms": 0.023495564237236977
+      },
+      {
+        "step": 1026,
+        "damped_condition": 2593.0702687236762,
+        "inverse_root": 400.1610388664361,
+        "amplification": 1.4208433032035828,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.19139083004120272,
+        "fixed_input_relative_rms": 0.02183655370026827
+      },
+      {
+        "step": 1051,
+        "damped_condition": 3433.2672840067626,
+        "inverse_root": 476.70315839654694,
+        "amplification": 1.3675332069396973,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.2378663003768741,
+        "fixed_input_relative_rms": 0.021375747397542
+      },
+      {
+        "step": 1076,
+        "damped_condition": 4217.331047585574,
+        "inverse_root": 581.090646273205,
+        "amplification": 1.354860544204712,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.22918506903473368,
+        "fixed_input_relative_rms": 0.021170574240386486
+      },
+      {
+        "step": 1101,
+        "damped_condition": 4768.06315202215,
+        "inverse_root": 703.0228936648567,
+        "amplification": 1.3475077748298645,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.2882371377100967,
+        "fixed_input_relative_rms": 0.020986855030059814
+      },
+      {
+        "step": 1126,
+        "damped_condition": 4947.410428652174,
+        "inverse_root": 830.5388209888808,
+        "amplification": 1.330640733242035,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.3308941942534035,
+        "fixed_input_relative_rms": 0.020636809058487415
+      },
+      {
+        "step": 1151,
+        "damped_condition": 5112.81275241299,
+        "inverse_root": 949.8842419550616,
+        "amplification": 1.316545009613037,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.306174078937619,
+        "fixed_input_relative_rms": 0.020360550843179226
+      },
+      {
+        "step": 1176,
+        "damped_condition": 4962.469201199403,
+        "inverse_root": 1107.1033963612529,
+        "amplification": 1.3020901679992676,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.37930813669904606,
+        "fixed_input_relative_rms": 0.020121530629694462
+      },
+      {
+        "step": 1201,
+        "damped_condition": 4685.914823111228,
+        "inverse_root": 1340.5515478526531,
+        "amplification": 1.2963952422142029,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.30550687384555586,
+        "fixed_input_relative_rms": 0.019815735518932343
+      },
+      {
+        "step": 1226,
+        "damped_condition": 4522.574291080908,
+        "inverse_root": 1640.420012830809,
+        "amplification": 1.2842381000518799,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.3163114841918747,
+        "fixed_input_relative_rms": 0.01954109501093626
+      },
+      {
+        "step": 1250,
+        "damped_condition": 4393.206927062284,
+        "inverse_root": 1982.0302479420216,
+        "amplification": 1.284440279006958,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.409709955418395,
+        "fixed_input_relative_rms": 0.019350646063685417
+      },
+      {
+        "step": 1251,
+        "damped_condition": 4391.800723317481,
+        "inverse_root": 1997.53848558534,
+        "amplification": 1.284994661808014,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.41158978408630786,
+        "fixed_input_relative_rms": 0.01927891280502081
+      },
+      {
+        "step": 1276,
+        "damped_condition": 4263.016073434275,
+        "inverse_root": 2408.8025410440855,
+        "amplification": 1.2858319282531738,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.3069352505554231,
+        "fixed_input_relative_rms": 0.019087360240519047
+      },
+      {
+        "step": 1301,
+        "damped_condition": 4174.263278133472,
+        "inverse_root": 2913.581674464247,
+        "amplification": 1.2799670100212097,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.4237379873723985,
+        "fixed_input_relative_rms": 0.018925177864730358
+      },
+      {
+        "step": 1326,
+        "damped_condition": 4141.106701710902,
+        "inverse_root": 3467.6612572201425,
+        "amplification": 1.2823516726493835,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.3749840417262319,
+        "fixed_input_relative_rms": 0.01850847899913788
+      },
+      {
+        "step": 1351,
+        "damped_condition": 4140.7388045752705,
+        "inverse_root": 3993.4549769783516,
+        "amplification": 1.2752082347869873,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.3764367421197285,
+        "fixed_input_relative_rms": 0.018331929109990597
+      },
+      {
+        "step": 1376,
+        "damped_condition": 4227.098977806105,
+        "inverse_root": 4603.439682262384,
+        "amplification": 1.2741314768791199,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.3284003989642778,
+        "fixed_input_relative_rms": 0.017965382896363735
+      },
+      {
+        "step": 1401,
+        "damped_condition": 4292.786246955404,
+        "inverse_root": 5391.245848680717,
+        "amplification": 1.2737151980400085,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.3984557098376585,
+        "fixed_input_relative_rms": 0.017726130783557892
+      },
+      {
+        "step": 1426,
+        "damped_condition": 4457.842628530971,
+        "inverse_root": 6290.317105919222,
+        "amplification": 1.2792347073554993,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.3220583905397165,
+        "fixed_input_relative_rms": 0.017457609064877033
+      },
+      {
+        "step": 1451,
+        "damped_condition": 4603.307136366213,
+        "inverse_root": 7299.337774196571,
+        "amplification": 1.285665214061737,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.3480873664176873,
+        "fixed_input_relative_rms": 0.017248102463781834
+      },
+      {
+        "step": 1476,
+        "damped_condition": 4748.601275765948,
+        "inverse_root": 8371.600811242497,
+        "amplification": 1.2905107736587524,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.33656037103869363,
+        "fixed_input_relative_rms": 0.017050636932253838
+      },
+      {
+        "step": 1501,
+        "damped_condition": 4929.417761467002,
+        "inverse_root": 9722.584847404702,
+        "amplification": 1.2972983717918396,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.25393307833668527,
+        "fixed_input_relative_rms": 0.01672257948666811
+      },
+      {
+        "step": 1526,
+        "damped_condition": 5200.172946078979,
+        "inverse_root": 11191.832616229298,
+        "amplification": 1.2994475364685059,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.24441604473167217,
+        "fixed_input_relative_rms": 0.016542188823223114
+      },
+      {
+        "step": 1551,
+        "damped_condition": 5280.008948917405,
+        "inverse_root": 12846.829411315255,
+        "amplification": 1.298940896987915,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.3264968238342538,
+        "fixed_input_relative_rms": 0.01640210021287203
+      },
+      {
+        "step": 1576,
+        "damped_condition": 5420.073062883619,
+        "inverse_root": 14499.714938549816,
+        "amplification": 1.2998504638671875,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.3392231987667104,
+        "fixed_input_relative_rms": 0.016228591091930866
+      },
+      {
+        "step": 1601,
+        "damped_condition": 5463.376075390567,
+        "inverse_root": 16175.335031159359,
+        "amplification": 1.303466260433197,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.3603910744352659,
+        "fixed_input_relative_rms": 0.016034558415412903
+      },
+      {
+        "step": 1626,
+        "damped_condition": 5418.309330065129,
+        "inverse_root": 18352.467148018914,
+        "amplification": 1.309791088104248,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.30843074898125367,
+        "fixed_input_relative_rms": 0.01573125459253788
+      },
+      {
+        "step": 1651,
+        "damped_condition": 5470.823279905186,
+        "inverse_root": 20414.43352772909,
+        "amplification": 1.30987149477005,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.3579501316713804,
+        "fixed_input_relative_rms": 0.01563905505463481
+      },
+      {
+        "step": 1676,
+        "damped_condition": 5597.780926873506,
+        "inverse_root": 22040.960475416796,
+        "amplification": 1.3136500716209412,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.4147575229773794,
+        "fixed_input_relative_rms": 0.015425016172230244
+      },
+      {
+        "step": 1701,
+        "damped_condition": 5792.4243527359995,
+        "inverse_root": 23712.456282731473,
+        "amplification": 1.3170287013053894,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.4500676519293734,
+        "fixed_input_relative_rms": 0.01515422435477376
+      },
+      {
+        "step": 1726,
+        "damped_condition": 5824.813439343867,
+        "inverse_root": 26273.067604198888,
+        "amplification": 1.3156392574310303,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.2773266825791165,
+        "fixed_input_relative_rms": 0.014765480067580938
+      },
+      {
+        "step": 1751,
+        "damped_condition": 5823.625066939695,
+        "inverse_root": 29198.120585772325,
+        "amplification": 1.3186327815055847,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.278182807100078,
+        "fixed_input_relative_rms": 0.014564971439540386
+      },
+      {
+        "step": 1776,
+        "damped_condition": 5930.293442943101,
+        "inverse_root": 31959.3372361131,
+        "amplification": 1.3180897235870361,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.30530336118883517,
+        "fixed_input_relative_rms": 0.014356513042002916
+      },
+      {
+        "step": 1801,
+        "damped_condition": 6065.666218402339,
+        "inverse_root": 34817.11620671135,
+        "amplification": 1.3202841877937317,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.3617563851277593,
+        "fixed_input_relative_rms": 0.014137027319520712
+      },
+      {
+        "step": 1826,
+        "damped_condition": 6214.532433289086,
+        "inverse_root": 37807.39190072134,
+        "amplification": 1.3258955478668213,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.344133405748999,
+        "fixed_input_relative_rms": 0.013793031219393015
+      },
+      {
+        "step": 1851,
+        "damped_condition": 6175.088948024726,
+        "inverse_root": 41427.108463488745,
+        "amplification": 1.3315858244895935,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.35885609941632224,
+        "fixed_input_relative_rms": 0.013584357686340809
+      },
+      {
+        "step": 1876,
+        "damped_condition": 6411.269959904072,
+        "inverse_root": 45653.77610137346,
+        "amplification": 1.3347285985946655,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.29747902150796646,
+        "fixed_input_relative_rms": 0.013326311483979225
+      },
+      {
+        "step": 1901,
+        "damped_condition": 6627.554533421021,
+        "inverse_root": 49980.95649159366,
+        "amplification": 1.3391414284706116,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.35604909048867917,
+        "fixed_input_relative_rms": 0.013301010243594646
+      },
+      {
+        "step": 1926,
+        "damped_condition": 6610.869239867414,
+        "inverse_root": 53965.60958217012,
+        "amplification": 1.3440364599227905,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.2920408807752318,
+        "fixed_input_relative_rms": 0.012824049219489098
+      },
+      {
+        "step": 1951,
+        "damped_condition": 6949.243138576851,
+        "inverse_root": 58541.30297582084,
+        "amplification": 1.3545458912849426,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.21032054679180895,
+        "fixed_input_relative_rms": 0.012589449528604746
+      },
+      {
+        "step": 1976,
+        "damped_condition": 7212.593708987895,
+        "inverse_root": 61419.281372200196,
+        "amplification": 1.3530706763267517,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.3030212320775496,
+        "fixed_input_relative_rms": 0.01238064095377922
+      },
+      {
+        "step": 2001,
+        "damped_condition": 7405.709734902538,
+        "inverse_root": 65960.75438936705,
+        "amplification": 1.358862042427063,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.24888779823974225,
+        "fixed_input_relative_rms": 0.012069090735167265
+      },
+      {
+        "step": 2026,
+        "damped_condition": 7647.775825133705,
+        "inverse_root": 69312.90559223994,
+        "amplification": 1.364095151424408,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.2529921496294428,
+        "fixed_input_relative_rms": 0.011855387594550848
+      },
+      {
+        "step": 2051,
+        "damped_condition": 7763.000276290923,
+        "inverse_root": 73174.61918116489,
+        "amplification": 1.3680177330970764,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.27517692259776944,
+        "fixed_input_relative_rms": 0.011598522774875164
+      },
+      {
+        "step": 2076,
+        "damped_condition": 7999.278843539383,
+        "inverse_root": 77015.66172558203,
+        "amplification": 1.3713973760604858,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.0,
+        "network_angle": 0.2593958258598833,
+        "fixed_input_relative_rms": 0.011392238549888134
+      },
+      {
+        "step": 2101,
+        "damped_condition": 8243.344944153388,
+        "inverse_root": 81028.4754763905,
+        "amplification": 1.3752806782722473,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.013888888888888888,
+        "network_angle": 0.2936912110250957,
+        "fixed_input_relative_rms": 0.011106326710432768
+      },
+      {
+        "step": 2126,
+        "damped_condition": 8337.106112322177,
+        "inverse_root": 85503.62348654127,
+        "amplification": 1.383552610874176,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.027777777777777776,
+        "network_angle": 0.2582815154427307,
+        "fixed_input_relative_rms": 0.010851636528968811
+      },
+      {
+        "step": 2151,
+        "damped_condition": 8556.091803636078,
+        "inverse_root": 89593.95660476945,
+        "amplification": 1.3910030126571655,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.027777777777777776,
+        "network_angle": 0.24565565154718605,
+        "fixed_input_relative_rms": 0.010644446592777967
+      },
+      {
+        "step": 2176,
+        "damped_condition": 8715.68206533589,
+        "inverse_root": 93597.8061332419,
+        "amplification": 1.3954370021820068,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.027777777777777776,
+        "network_angle": 0.23560543066471407,
+        "fixed_input_relative_rms": 0.010405982844531536
+      },
+      {
+        "step": 2201,
+        "damped_condition": 8893.96242740731,
+        "inverse_root": 97424.81294882763,
+        "amplification": 1.4015724062919617,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.027777777777777776,
+        "network_angle": 0.21429774650668312,
+        "fixed_input_relative_rms": 0.010135553311556578
+      },
+      {
+        "step": 2226,
+        "damped_condition": 9180.268056199839,
+        "inverse_root": 100639.41923767951,
+        "amplification": 1.4064868688583374,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.027777777777777776,
+        "network_angle": 0.28437749299245807,
+        "fixed_input_relative_rms": 0.009924743324518204
+      },
+      {
+        "step": 2251,
+        "damped_condition": 9498.284643987976,
+        "inverse_root": 104355.87606006322,
+        "amplification": 1.412729263305664,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.027777777777777776,
+        "network_angle": 0.21558546703283513,
+        "fixed_input_relative_rms": 0.009703494608402252
+      },
+      {
+        "step": 2276,
+        "damped_condition": 9725.5960752188,
+        "inverse_root": 107738.71022750458,
+        "amplification": 1.418641746044159,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.027777777777777776,
+        "network_angle": 0.20757193243479607,
+        "fixed_input_relative_rms": 0.009470007382333279
+      },
+      {
+        "step": 2301,
+        "damped_condition": 9981.991562447485,
+        "inverse_root": 111266.91043573689,
+        "amplification": 1.4254277348518372,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.027777777777777776,
+        "network_angle": 0.22062215219229883,
+        "fixed_input_relative_rms": 0.009189009666442871
+      },
+      {
+        "step": 2326,
+        "damped_condition": 10283.173903753792,
+        "inverse_root": 113546.8713442551,
+        "amplification": 1.4298516511917114,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.027777777777777776,
+        "network_angle": 0.19939656918450493,
+        "fixed_input_relative_rms": 0.008907461538910866
+      },
+      {
+        "step": 2351,
+        "damped_condition": 10575.64051072764,
+        "inverse_root": 116361.18649303529,
+        "amplification": 1.4369500279426575,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.027777777777777776,
+        "network_angle": 0.19409065547393575,
+        "fixed_input_relative_rms": 0.008653874043375254
+      },
+      {
+        "step": 2376,
+        "damped_condition": 10914.390250884917,
+        "inverse_root": 118729.00280487127,
+        "amplification": 1.4446370601654053,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.027777777777777776,
+        "network_angle": 0.18005403222982114,
+        "fixed_input_relative_rms": 0.008393408730626106
+      },
+      {
+        "step": 2401,
+        "damped_condition": 11192.64819550993,
+        "inverse_root": 121459.87070196652,
+        "amplification": 1.451214849948883,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.027777777777777776,
+        "network_angle": 0.1574956055141622,
+        "fixed_input_relative_rms": 0.008122904691845179
+      },
+      {
+        "step": 2426,
+        "damped_condition": 11615.922795812075,
+        "inverse_root": 124135.24118751903,
+        "amplification": 1.4567480087280273,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.041666666666666664,
+        "network_angle": 0.1597980710583035,
+        "fixed_input_relative_rms": 0.00787244364619255
+      },
+      {
+        "step": 2451,
+        "damped_condition": 11961.763322860646,
+        "inverse_root": 126136.4209952506,
+        "amplification": 1.4611703157424927,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.08333333333333333,
+        "network_angle": 0.1956332336506937,
+        "fixed_input_relative_rms": 0.007599439704790711
+      },
+      {
+        "step": 2476,
+        "damped_condition": 12412.544558779904,
+        "inverse_root": 128445.65561230823,
+        "amplification": 1.4671308994293213,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.08333333333333333,
+        "network_angle": 0.17176179744402612,
+        "fixed_input_relative_rms": 0.0073230883572250605
+      },
+      {
+        "step": 2501,
+        "damped_condition": 12805.617879699395,
+        "inverse_root": 130308.21632714743,
+        "amplification": 1.4652959704399109,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.08333333333333333,
+        "network_angle": 0.1592196933577239,
+        "fixed_input_relative_rms": 0.007086731027811766
+      },
+      {
+        "step": 2526,
+        "damped_condition": 13164.03986303814,
+        "inverse_root": 132216.57990847895,
+        "amplification": 1.4700302481651306,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.08333333333333333,
+        "network_angle": 0.13624512895019764,
+        "fixed_input_relative_rms": 0.006849580677226186
+      },
+      {
+        "step": 2551,
+        "damped_condition": 13424.97735938018,
+        "inverse_root": 134267.35025559552,
+        "amplification": 1.4743639826774597,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.09722222222222222,
+        "network_angle": 0.13973633365541682,
+        "fixed_input_relative_rms": 0.0065664059948176146
+      },
+      {
+        "step": 2576,
+        "damped_condition": 13939.39206044855,
+        "inverse_root": 135787.3066383056,
+        "amplification": 1.4776341915130615,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.1111111111111111,
+        "network_angle": 0.1510980013399848,
+        "fixed_input_relative_rms": 0.006298580905422568
+      },
+      {
+        "step": 2601,
+        "damped_condition": 14283.930946513075,
+        "inverse_root": 137209.9042422993,
+        "amplification": 1.480724275112152,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.1388888888888889,
+        "network_angle": 0.1301242033548817,
+        "fixed_input_relative_rms": 0.0060765857342630625
+      },
+      {
+        "step": 2626,
+        "damped_condition": 14773.938494487023,
+        "inverse_root": 138117.7522284309,
+        "amplification": 1.484755516052246,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.1388888888888889,
+        "network_angle": 0.11534179682656447,
+        "fixed_input_relative_rms": 0.00578802265226841
+      },
+      {
+        "step": 2651,
+        "damped_condition": 15148.19944732315,
+        "inverse_root": 139058.59468885083,
+        "amplification": 1.4883674383163452,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.16666666666666666,
+        "network_angle": 0.11920062097524121,
+        "fixed_input_relative_rms": 0.005557265132665634
+      },
+      {
+        "step": 2676,
+        "damped_condition": 15571.86948184718,
+        "inverse_root": 139453.00862803328,
+        "amplification": 1.4903001189231873,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.16666666666666666,
+        "network_angle": 0.12845132361068104,
+        "fixed_input_relative_rms": 0.005324344150722027
+      },
+      {
+        "step": 2701,
+        "damped_condition": 15926.15823463009,
+        "inverse_root": 140154.77895069012,
+        "amplification": 1.493700385093689,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.16666666666666666,
+        "network_angle": 0.09756844615858244,
+        "fixed_input_relative_rms": 0.005118584493175149
+      },
+      {
+        "step": 2726,
+        "damped_condition": 16449.188528750492,
+        "inverse_root": 141036.67156307306,
+        "amplification": 1.496562421321869,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.16666666666666666,
+        "network_angle": 0.12551821349939074,
+        "fixed_input_relative_rms": 0.004826792748644948
+      },
+      {
+        "step": 2751,
+        "damped_condition": 16853.94318306029,
+        "inverse_root": 141149.52117855876,
+        "amplification": 1.500792920589447,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.16666666666666666,
+        "network_angle": 0.0988127871208596,
+        "fixed_input_relative_rms": 0.004606395028531551
+      },
+      {
+        "step": 2776,
+        "damped_condition": 17360.626208065274,
+        "inverse_root": 141910.38980817478,
+        "amplification": 1.506139874458313,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.16666666666666666,
+        "network_angle": 0.09245935920426543,
+        "fixed_input_relative_rms": 0.0043780021369457245
+      },
+      {
+        "step": 2801,
+        "damped_condition": 17815.944720445514,
+        "inverse_root": 142165.19771802874,
+        "amplification": 1.5100500583648682,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.16666666666666666,
+        "network_angle": 0.09508425088681627,
+        "fixed_input_relative_rms": 0.004149742424488068
+      },
+      {
+        "step": 2826,
+        "damped_condition": 18132.93561276692,
+        "inverse_root": 142113.1358576066,
+        "amplification": 1.5140731930732727,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.16666666666666666,
+        "network_angle": 0.08336682337131399,
+        "fixed_input_relative_rms": 0.0038963997503742576
+      },
+      {
+        "step": 2851,
+        "damped_condition": 18457.82039410466,
+        "inverse_root": 141908.63516506366,
+        "amplification": 1.5203905701637268,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.16666666666666666,
+        "network_angle": 0.07165321156577933,
+        "fixed_input_relative_rms": 0.003686729120090604
+      },
+      {
+        "step": 2876,
+        "damped_condition": 18759.619839688472,
+        "inverse_root": 142037.95880521505,
+        "amplification": 1.528493881225586,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.16666666666666666,
+        "network_angle": 0.06803129299029012,
+        "fixed_input_relative_rms": 0.00344002281781286
+      },
+      {
+        "step": 2901,
+        "damped_condition": 19046.590036221092,
+        "inverse_root": 142062.9929950544,
+        "amplification": 1.5342788696289062,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.16666666666666666,
+        "network_angle": 0.0727123281857473,
+        "fixed_input_relative_rms": 0.003225993365049362
+      },
+      {
+        "step": 2926,
+        "damped_condition": 19356.406301535004,
+        "inverse_root": 141789.15200805187,
+        "amplification": 1.5388872623443604,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.16666666666666666,
+        "network_angle": 0.06518998250150246,
+        "fixed_input_relative_rms": 0.002965954365208745
+      },
+      {
+        "step": 2951,
+        "damped_condition": 19636.340767568214,
+        "inverse_root": 141760.22956067516,
+        "amplification": 1.5418269634246826,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.16666666666666666,
+        "network_angle": 0.05897388459910674,
+        "fixed_input_relative_rms": 0.0027395845390856266
+      },
+      {
+        "step": 2976,
+        "damped_condition": 19881.260944031346,
+        "inverse_root": 141293.08926869865,
+        "amplification": 1.5453585386276245,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.16666666666666666,
+        "network_angle": 0.055918459682467676,
+        "fixed_input_relative_rms": 0.00250891107134521
+      },
+      {
+        "step": 3001,
+        "damped_condition": 20167.58066128911,
+        "inverse_root": 141162.2938465558,
+        "amplification": 1.547148585319519,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.16666666666666666,
+        "network_angle": 0.04950863490147267,
+        "fixed_input_relative_rms": 0.002286292612552643
+      },
+      {
+        "step": 3026,
+        "damped_condition": 20330.74805516316,
+        "inverse_root": 140861.56729416116,
+        "amplification": 1.5484086275100708,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.16666666666666666,
+        "network_angle": 0.04946425848753262,
+        "fixed_input_relative_rms": 0.0020616702968254685
+      },
+      {
+        "step": 3051,
+        "damped_condition": 20484.742195316045,
+        "inverse_root": 140537.35527944757,
+        "amplification": 1.5480230450630188,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.16666666666666666,
+        "network_angle": 0.04568256501255054,
+        "fixed_input_relative_rms": 0.001827831962145865
+      },
+      {
+        "step": 3076,
+        "damped_condition": 20647.480025142053,
+        "inverse_root": 140275.10347118782,
+        "amplification": 1.550104796886444,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.16666666666666666,
+        "network_angle": 0.040225039387351114,
+        "fixed_input_relative_rms": 0.0015998983290046453
+      },
+      {
+        "step": 3101,
+        "damped_condition": 20718.700138630775,
+        "inverse_root": 140360.27049751536,
+        "amplification": 1.5496627688407898,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.16666666666666666,
+        "network_angle": 0.03900493820520894,
+        "fixed_input_relative_rms": 0.0013723766314797103
+      },
+      {
+        "step": 3126,
+        "damped_condition": 20915.88361848315,
+        "inverse_root": 139826.65461960848,
+        "amplification": 1.5488755702972412,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.16666666666666666,
+        "network_angle": 0.035623309641147044,
+        "fixed_input_relative_rms": 0.0011417760979384184
+      },
+      {
+        "step": 3151,
+        "damped_condition": 20911.224829811206,
+        "inverse_root": 139697.98174761893,
+        "amplification": 1.5486199259757996,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.16666666666666666,
+        "network_angle": 0.03258353302941637,
+        "fixed_input_relative_rms": 0.0009138359455391765
+      },
+      {
+        "step": 3176,
+        "damped_condition": 20943.140270433898,
+        "inverse_root": 139167.37150440225,
+        "amplification": 1.5490858554840088,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.16666666666666666,
+        "network_angle": 0.029306488715962888,
+        "fixed_input_relative_rms": 0.0006851711950730532
+      },
+      {
+        "step": 3201,
+        "damped_condition": 21113.00832668084,
+        "inverse_root": 139291.93047609608,
+        "amplification": 1.549574375152588,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.16666666666666666,
+        "network_angle": 0.026951246078686084,
+        "fixed_input_relative_rms": 0.00045680887706112117
+      },
+      {
+        "step": 3226,
+        "damped_condition": 21187.361131433812,
+        "inverse_root": 139236.61898678576,
+        "amplification": 1.5508034229278564,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.16666666666666666,
+        "network_angle": 0.024037120721206118,
+        "fixed_input_relative_rms": 0.0002284297370351851
+      },
+      {
+        "step": 3250,
+        "damped_condition": 21321.16556936773,
+        "inverse_root": 139033.84259382857,
+        "amplification": 1.550602674484253,
+        "floor_fraction": 0.0,
+        "damping_floor_fraction": 0.16666666666666666,
+        "network_angle": 0.02015644390032768,
+        "fixed_input_relative_rms": 9.246965873899171e-06
+      }
+    ]
+  }
+}
