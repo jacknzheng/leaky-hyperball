@@ -2,7 +2,26 @@
 
 [Browse all experiment results and logs](experiment-results/README.md), including the step-zero weighted versus unweighted comparison, matched-step trials, and earlier optimizer sweeps.
 
-The [latest covariance-preconditioned Muon experiments](covariance-muon/README.md) include full-batch and sampled covariance estimates, 1/5/15/25-update refresh schedules, radius constraints, plain-input covariance ablations, trainer snapshots, plots, and compressed per-matrix measurements. Weighted covariance + MuonH reached 3.28348 with a full-batch 25-update refresh and 3.28376 with a random one-eighth sample.
+## Spike-capped MuonH runs
+
+These seed-zero runs used a peak matrix learning rate of 0.018. Every refresh estimated covariance from one eighth of the current batch. The input preconditioner reduces the contribution of high-variance directions before the matrix sign. The two-sided variant also applies it after the matrix sign.
+
+| Preconditioner | Normalize update | Refresh every (updates) | Validation loss at 3,250 ↓ |
+|---|---|---:|---:|
+| Input only | Yes | 5 | [3.274371](experiment-results/spike-capped-muonh/normalized-input-refresh-ablation/refresh5/inner/result.json) |
+| Input only | Yes | 15 | [3.274692](experiment-results/spike-capped-muonh/input-only-full/RESULTS.md) |
+| Input only | Yes | 25 | [3.274996](experiment-results/spike-capped-muonh/normalized-input-refresh-ablation/refresh25/inner/result.json) |
+| Input only | No | 15 | [3.289326](experiment-results/spike-capped-muonh/input-only-no-update-normalization/RESULTS.md) |
+| Two-sided | Yes | 10 | [3.280486](experiment-results/spike-capped-muonh/refresh10/RESULTS.md) |
+| Two-sided | Yes | 15 | [3.280080](experiment-results/spike-capped-muonh/RESULTS.md) |
+
+At refresh-15, removing update normalization raised final loss by 0.014634. With normalization enabled, the full spread across refresh intervals was 0.000625 on this seed. [Validation curves and refresh timings](experiment-results/spike-capped-muonh/normalized-input-refresh-ablation/RESULTS.md)
+
+An earlier normalized input-only run at refresh-15 stopped after 990 updates. Its last measured validation loss was 3.710331 at update 875. [Partial run and logs](experiment-results/spike-capped-muonh/stopped-inner-only/README.md)
+
+## Radial Muon and earlier covariance experiments
+
+The [earlier covariance-preconditioned Muon experiments](covariance-muon/README.md) include full-batch and sampled covariance estimates, 1/5/15/25-update refresh schedules, radius constraints, plain-input covariance ablations, trainer snapshots, plots, and compressed per-matrix measurements. Weighted covariance + MuonH reached 3.28348 with a full-batch 25-update refresh and 3.28376 with a random one-eighth sample.
 
 This repository contains training code, measurements and figures for three Muon variants on the 3,250-update modded-nanogpt Track 3 setup.
 
