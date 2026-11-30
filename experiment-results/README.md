@@ -2,6 +2,12 @@
 
 The step-zero comparison used seed 0 and the 3,125-update MuonH schedule. With a random one-eighth covariance sample refreshed every 25 updates, weighted MuonH finished at **3.28869** and unweighted MuonH at **3.28917**. The samples matched on all four ranks at all 125 refreshes. [Loss overlay](weighted-step0-refresh25/validation-comparison.png) · [Matched evaluations](weighted-step0-refresh25/validation-comparison.csv) · [Verification](weighted-step0-refresh25/verification.json).
 
+## Spike-capped weighted MuonH
+
+Applying the same capped preconditioner twice, `msign(M B) B`, reached **3.280080** validation loss on seed 0 after 3,250 updates. Tuned Muon reached **3.278141** on seed 0, and tuned MuonH averaged **3.278635** over ten runs with undocumented seeds. Lower is better. The capped run used the tuned MuonH schedule with peak matrix LR **0.018** and sampled **⅛ of the current batch every 15 updates** for covariance. [Report and loss curves](spike-capped-muonh/RESULTS.md) · [Validation data](spike-capped-muonh/validation-comparison.csv)
+
+The earlier inner-only run stopped after **990 updates**. Its last validation loss was **3.710331** at update 875. [Partial run and logs](spike-capped-muonh/stopped-inner-only/README.md)
+
 ## MuonC and modified MuonH adaptations
 
 Final validation loss at update **3,250**, with peak matrix learning rate **0.0275**. The mean uses seeds 0 and 1 for all three methods. Lower is better.
