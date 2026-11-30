@@ -2,14 +2,6 @@
 
 The step-zero comparison used seed 0 and the 3,125-update MuonH schedule. With a random one-eighth covariance sample refreshed every 25 updates, weighted MuonH finished at **3.28869** and unweighted MuonH at **3.28917**. The samples matched on all four ranks at all 125 refreshes. [Loss overlay](weighted-step0-refresh25/validation-comparison.png) · [Matched evaluations](weighted-step0-refresh25/validation-comparison.csv) · [Verification](weighted-step0-refresh25/verification.json).
 
-## Spike-capped weighted MuonH
-
-Applying the same capped preconditioner twice, `msign(M B) B`, reached **3.280080** validation loss on seed 0 after 3,250 updates. Tuned Muon reached **3.278141** on seed 0, and tuned MuonH averaged **3.278635** over ten runs with undocumented seeds. Lower is better. The capped run used the tuned MuonH schedule with peak matrix LR **0.018** and sampled **⅛ of the current batch every 15 updates** for covariance. [Report and loss curves](spike-capped-muonh/RESULTS.md) · [Validation data](spike-capped-muonh/validation-comparison.csv)
-
-Refreshing every **10 updates** raised final loss by **0.000407** on the same seed. The 10-update run had higher loss at 24 of 26 evaluations after initialization. [Refresh-rate comparison and layer measurements](spike-capped-muonh/refresh10/RESULTS.md)
-
-The earlier inner-only run stopped after **990 updates**. Its last validation loss was **3.710331** at update 875. [Partial run and logs](spike-capped-muonh/stopped-inner-only/README.md)
-
 ## MuonC and modified MuonH adaptations
 
 Final validation loss at update **3,250**, with peak matrix learning rate **0.0275**. The mean uses seeds 0 and 1 for all three methods. Lower is better.
@@ -38,6 +30,11 @@ Track 3 result #37 is the separate **3,250-update tuned MuonH benchmark**. It us
 
 | Series | Arm | Status | Last validation update | Validation loss |
 |---|---|---|---:|---:|
+| Spike-capped MuonH · seed 0 | [Inner + outer, refresh every 15](spike-capped-muonh/RESULTS.md) | completed | 3,250 | [3.280080](spike-capped-muonh/validation-comparison.csv) |
+| Spike-capped MuonH · seed 0 | [Inner + outer, refresh every 10](spike-capped-muonh/refresh10/RESULTS.md) | completed | 3,250 | 3.280486 |
+| Spike-capped MuonH · seed 0 | [Inner only, refresh every 15](spike-capped-muonh/stopped-inner-only/README.md) | stopped after 990 updates | 875 | 3.710331 |
+| Benchmark · seed 0 | [Tuned Muon](muon-reference-sweep/runs/s0-lr0.025-baseline/result.json) | completed | 3,250 | 3.278141 |
+| Benchmark · 10 runs, seeds undocumented | [Tuned MuonH](https://github.com/KellerJordan/modded-nanogpt/pull/324) | completed | 3,250 | 3.278635 (mean) |
 | Step zero | [weighted-25](weighted-step0-refresh25/weighted25/validation.jsonl.gz) | completed | 3,125 | 3.288687 |
 | Step zero | [whitened-25](step0-pair/run/whitened-25/validation.jsonl.gz) | completed | 3,125 | 3.289172 |
 | Step zero | [whitened-15](step0-pair/run/whitened-15/validation.jsonl.gz) | completed | 3,125 | 3.290754 |
@@ -50,6 +47,8 @@ Track 3 result #37 is the separate **3,250-update tuned MuonH benchmark**. It us
 | Matched step from 975 | [weighted](matched-step/results-weighted/metrics.jsonl.gz) | stopped early | 1,200 | 3.737803 |
 | Matched step from 975 | [weighted-d1](matched-step/results-weighted-d1/metrics.jsonl.gz) | stopped early | 1,250 | 3.662621 |
 | Matched step from 975 | [weighted-half](matched-step/results-weighted-half/metrics.jsonl.gz) | stopped early | 1,950 | 3.482201 |
+
+The spike-capped runs used the tuned MuonH schedule with peak matrix LR 0.018 and sampled ⅛ of the current batch per covariance refresh. Both completed runs applied the same brake twice (`msign(M B) B`). On seed 0, refreshing every 10 updates raised final loss by 0.000407 relative to every 15 and gave higher loss at 24 of 26 evaluations after initialization.
 
 The seven matched-step trials used the update-975 checkpoint and sized each matrix update by its effect on outputs. The last observed validation for each stopped arm is shown above. The [CSV](step0-and-matched-runs.csv) also gives the last recorded training update. The separate [ten-run index](../covariance-muon/run-index.csv) covers the original covariance cadence and radius experiments, including the partial plain-covariance MuonH record.
 
