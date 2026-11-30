@@ -41,6 +41,20 @@ On seed 0, refreshing the two-sided spike-capped preconditioner every 10 updates
 
 The seven matched-step trials used the update-975 checkpoint and sized each matrix update by its effect on outputs. The last observed validation for each stopped arm is shown above. The [original step-zero and matched-step CSV](step0-and-matched-runs.csv) also gives the last recorded training update. The separate [ten-run index](../covariance-muon/run-index.csv) covers the original covariance cadence and radius experiments, including the partial plain-covariance MuonH record.
 
+## H100-hours to validation loss ≤ 3.28
+
+For these five seed-0 runs, estimated H100-hours to target equal the **cumulative training seconds at the first logged validation loss ≤ 3.28 × H100 count ÷ 3,600**. Lower is better. The timers exclude validation. This measures hardware time as a proxy for compute cost. Actual floating-point operation counts also depend on achieved throughput.
+
+| Run (training log) | H100s | First qualifying update | Validation loss there | Training seconds to target | H100-hours to target | H100-hours through 3,250 |
+|---|---:|---:|---:|---:|---:|---:|
+| [Input-only MuonH, refresh every 25](spike-capped-muonh/normalized-input-refresh-ablation/refresh25/training.log) | 4 | 3,250 | 3.27500 | 1,126.178 | **1.251** | 1.251 |
+| [Input-only MuonH, refresh every 15](spike-capped-muonh/input-only-full/training.log) | 4 | 3,250 | 3.27469 | 1,167.411 | 1.297 | 1.297 |
+| [MuonC, adaptive radial decay](../radial-muon/outputs/muon-radial/runs/s0-lr0.0275-adaptive/console.log) | 8 | 3,175 | 3.27831 | 594.529 | 1.321 | 1.351 |
+| [Tuned Muon](muon-reference-sweep/runs/s0-lr0.025-baseline/validation.jsonl.gz) | 8 | 3,225 | 3.27880 | 601.821 | 1.337 | 1.347 |
+| [Input-only MuonH, refresh every 5](spike-capped-muonh/normalized-input-refresh-ablation/refresh5/training.log) | 4 | 3,250 | 3.27437 | 1,427.119 | 1.586 | 1.586 |
+
+Refresh-25 used **6.4% fewer H100-hours** than tuned Muon to record a qualifying loss on this seed. Near the target, Muon and MuonC validated every 25 updates and the input-only runs every 125. The table uses the observed evaluations without interpolation, so each time is an upper bound on the first crossing. GPU count and diagnostic logging also differed across runs. [Refresh-run timing details](spike-capped-muonh/normalized-input-refresh-ablation/RESULTS.md)
+
 ## Collections
 
 | Experiment or comparison | Files |
