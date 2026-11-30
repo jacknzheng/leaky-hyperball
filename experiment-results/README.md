@@ -19,6 +19,7 @@ Lower validation loss is better. The update column gives the last validation mea
 | Spike-capped MuonH | [Inner only, no update normalization, refresh every 15](spike-capped-muonh/input-only-no-update-normalization/RESULTS.md) | completed | 3,250 | 3.289326 | — | — |
 | Spike-capped MuonH | [Inner only, refresh every 15](spike-capped-muonh/stopped-inner-only/README.md) | stopped after 990 updates | 875 | 3.710331 | — | — |
 | Benchmark | [Tuned Muon](muon-reference-sweep/runs/s0-lr0.025-baseline/result.json) | completed | 3,250 | 3.278141 | — | — |
+| Benchmark | [Vanilla tuned MuonH, matched seed-zero control](spike-capped-muonh/vanilla-tuned-seed0/) | completed | 3,250 | 3.276420 | — | — |
 | Benchmark | [Tuned MuonH](https://github.com/KellerJordan/modded-nanogpt/pull/324) (seeds undocumented) | completed | 3,250 | — | — | 3.278635 (10) |
 | Step zero | [weighted-25](weighted-step0-refresh25/weighted25/validation.jsonl.gz) | completed | 3,125 | 3.288687 | — | — |
 | Step zero | [whitened-25](step0-pair/run/whitened-25/validation.jsonl.gz) | completed | 3,125 | 3.289172 | — | — |
