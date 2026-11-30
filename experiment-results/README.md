@@ -6,6 +6,8 @@ The step-zero comparison used seed 0 and the 3,125-update MuonH schedule. With a
 
 Applying the same capped preconditioner twice, `msign(M B) B`, reached **3.280080** validation loss on seed 0 after 3,250 updates. Tuned Muon reached **3.278141** on seed 0, and tuned MuonH averaged **3.278635** over ten runs with undocumented seeds. Lower is better. The capped run used the tuned MuonH schedule with peak matrix LR **0.018** and sampled **⅛ of the current batch every 15 updates** for covariance. [Report and loss curves](spike-capped-muonh/RESULTS.md) · [Validation data](spike-capped-muonh/validation-comparison.csv)
 
+Refreshing every **10 updates** raised final loss by **0.000407** on the same seed. The 10-update run had higher loss at 24 of 26 evaluations after initialization. [Refresh-rate comparison and layer measurements](spike-capped-muonh/refresh10/RESULTS.md)
+
 The earlier inner-only run stopped after **990 updates**. Its last validation loss was **3.710331** at update 875. [Partial run and logs](spike-capped-muonh/stopped-inner-only/README.md)
 
 ## MuonC and modified MuonH adaptations
