@@ -6,33 +6,35 @@
 
 Lower validation loss is better. The update column gives the last validation measurement, including for runs that stopped early. Seeds are identified where recorded. [Run setups and hyperparameters](#run-setups-and-hyperparameters)
 
-| Series | Run | Status | Validation update | Seed 0 | Seed 1 | Mean (runs) |
-|---|---|---|---:|---:|---:|---:|
-| Radial | MuonC · adaptive radial weight decay | completed | 3,250 | [3.27479](../radial-muon/outputs/muon-radial/runs/s0-lr0.0275-adaptive/result.json) | [3.27667](../radial-muon/outputs/muon-radial/runs/s1-lr0.0275-adaptive/result.json) | 3.275730 (2) |
-| Radial | Modified MuonH · fixed radius per matrix | completed | 3,250 | [3.27473](../radial-muon/outputs/muon-radial/runs/s0-lr0.0275-postnorm/result.json) | [3.27664](../radial-muon/outputs/muon-radial/runs/s1-lr0.0275-postnorm-runpod/result.json) | 3.275685 (2) |
-| Radial | Modified MuonH · learned radius per matrix | completed | 3,250 | [3.27475](../radial-muon/outputs/muon-radial/runs/s0-lr0.0275-hyperradius-runpod/result.json) | [3.27648](../radial-muon/outputs/muon-radial/runs/s1-lr0.0275-hyperradius-runpod/result.json) | 3.275615 (2) |
-| Spike-capped MuonH | [Inner + outer, refresh every 15](spike-capped-muonh/RESULTS.md) | completed | 3,250 | [3.280080](spike-capped-muonh/validation-comparison.csv) | — | — |
-| Spike-capped MuonH | [Inner + outer, refresh every 10](spike-capped-muonh/refresh10/RESULTS.md) | completed | 3,250 | 3.280486 | — | — |
-| Spike-capped MuonH | [Normalized inner only, refresh every 5](spike-capped-muonh/normalized-input-refresh-ablation/RESULTS.md) | completed | 3,250 | 3.274371 | — | — |
-| Spike-capped MuonH | [Normalized inner only, refresh every 15](spike-capped-muonh/input-only-full/RESULTS.md) | completed | 3,250 | 3.274692 | — | — |
-| Spike-capped MuonH | [Normalized inner only, refresh every 25](spike-capped-muonh/normalized-input-refresh-ablation/RESULTS.md) | completed | 3,250 | 3.274996 | — | — |
-| Spike-capped MuonH | [Inner only, no update normalization, refresh every 15](spike-capped-muonh/input-only-no-update-normalization/RESULTS.md) | completed | 3,250 | 3.289326 | — | — |
-| Spike-capped MuonH | [Inner only, refresh every 15](spike-capped-muonh/stopped-inner-only/README.md) | stopped after 990 updates | 875 | 3.710331 | — | — |
-| Benchmark | [Tuned Muon](muon-reference-sweep/runs/s0-lr0.025-baseline/result.json) | completed | 3,250 | 3.278141 | — | — |
-| Benchmark | [Vanilla tuned MuonH, matched seed-zero control](spike-capped-muonh/vanilla-tuned-seed0/) | completed | 3,250 | 3.276420 | — | — |
-| Benchmark | [Tuned MuonH](https://github.com/KellerJordan/modded-nanogpt/pull/324) (seeds undocumented) | completed | 3,250 | — | — | 3.278635 (10) |
-| Step zero | [weighted-25](weighted-step0-refresh25/weighted25/validation.jsonl.gz) | completed | 3,125 | 3.288687 | — | — |
-| Step zero | [whitened-25](step0-pair/run/whitened-25/validation.jsonl.gz) | completed | 3,125 | 3.289172 | — | — |
-| Step zero | [whitened-15](step0-pair/run/whitened-15/validation.jsonl.gz) | completed | 3,125 | 3.290754 | — | — |
-| Step zero | [whitened-5](step0-pair/run/whitened-5/validation.jsonl.gz) | completed | 3,125 | 3.298554 | — | — |
-| Step zero | [muon](step0-pair/run/muon/validation.jsonl.gz) | partial record | 1,500 | 3.496017 | — | — |
-| Matched step from 975 | [control-d1e6](matched-step/results-control-d1e6/metrics.jsonl.gz) | stopped early | 1,175 | 3.617586 | — | — |
-| Matched step from 975 | [control-half](matched-step/results-control-half/metrics.jsonl.gz) | stopped early | 1,175 | 3.547958 | — | — |
-| Matched step from 975 | [late2600](matched-step/results-late2600/metrics.jsonl.gz) | stopped early | 2,750 | 3.342725 | — | — |
-| Matched step from 975 | [plain](matched-step/results-plain/metrics.jsonl.gz) | stopped early | 1,025 | 3.713627 | — | — |
-| Matched step from 975 | [weighted](matched-step/results-weighted/metrics.jsonl.gz) | stopped early | 1,200 | 3.737803 | — | — |
-| Matched step from 975 | [weighted-d1](matched-step/results-weighted-d1/metrics.jsonl.gz) | stopped early | 1,250 | 3.662621 | — | — |
-| Matched step from 975 | [weighted-half](matched-step/results-weighted-half/metrics.jsonl.gz) | stopped early | 1,950 | 3.482201 | — | — |
+| Series | Run | Status | Validation update | Seed 0 | Seed 1 | Mean (runs) | Seed 0 H100-hours to loss ≤ 3.28 |
+|---|---|---|---:|---:|---:|---:|---:|
+| Radial | MuonC · adaptive radial weight decay | completed | 3,250 | [3.27479](../radial-muon/outputs/muon-radial/runs/s0-lr0.0275-adaptive/result.json) | [3.27667](../radial-muon/outputs/muon-radial/runs/s1-lr0.0275-adaptive/result.json) | 3.275730 (2) | [1.321](../radial-muon/outputs/muon-radial/runs/s0-lr0.0275-adaptive/console.log) |
+| Radial | Modified MuonH · fixed radius per matrix | completed | 3,250 | [3.27473](../radial-muon/outputs/muon-radial/runs/s0-lr0.0275-postnorm/result.json) | [3.27664](../radial-muon/outputs/muon-radial/runs/s1-lr0.0275-postnorm-runpod/result.json) | 3.275685 (2) | — |
+| Radial | Modified MuonH · learned radius per matrix | completed | 3,250 | [3.27475](../radial-muon/outputs/muon-radial/runs/s0-lr0.0275-hyperradius-runpod/result.json) | [3.27648](../radial-muon/outputs/muon-radial/runs/s1-lr0.0275-hyperradius-runpod/result.json) | 3.275615 (2) | — |
+| Spike-capped MuonH | [Inner + outer, refresh every 15](spike-capped-muonh/RESULTS.md) | completed | 3,250 | [3.280080](spike-capped-muonh/validation-comparison.csv) | — | — | — |
+| Spike-capped MuonH | [Inner + outer, refresh every 10](spike-capped-muonh/refresh10/RESULTS.md) | completed | 3,250 | 3.280486 | — | — | — |
+| Spike-capped MuonH | [Normalized inner only, refresh every 5](spike-capped-muonh/normalized-input-refresh-ablation/RESULTS.md) | completed | 3,250 | 3.274371 | — | — | [1.586](spike-capped-muonh/normalized-input-refresh-ablation/refresh5/training.log) |
+| Spike-capped MuonH | [Normalized inner only, refresh every 15](spike-capped-muonh/input-only-full/RESULTS.md) | completed | 3,250 | 3.274692 | — | — | [1.297](spike-capped-muonh/input-only-full/training.log) |
+| Spike-capped MuonH | [Normalized inner only, refresh every 25](spike-capped-muonh/normalized-input-refresh-ablation/RESULTS.md) | completed | 3,250 | 3.274996 | — | — | [**1.251**](spike-capped-muonh/normalized-input-refresh-ablation/refresh25/training.log) |
+| Spike-capped MuonH | [Inner only, no update normalization, refresh every 15](spike-capped-muonh/input-only-no-update-normalization/RESULTS.md) | completed | 3,250 | 3.289326 | — | — | — |
+| Spike-capped MuonH | [Inner only, refresh every 15](spike-capped-muonh/stopped-inner-only/README.md) | stopped after 990 updates | 875 | 3.710331 | — | — | — |
+| Benchmark | [Tuned Muon](muon-reference-sweep/runs/s0-lr0.025-baseline/result.json) | completed | 3,250 | 3.278141 | — | — | [1.337](muon-reference-sweep/runs/s0-lr0.025-baseline/validation.jsonl.gz) |
+| Benchmark | [Vanilla tuned MuonH, matched seed-zero control](spike-capped-muonh/vanilla-tuned-seed0/) | completed | 3,250 | 3.276420 | — | — | — |
+| Benchmark | [Tuned MuonH](https://github.com/KellerJordan/modded-nanogpt/pull/324) (seeds undocumented) | completed | 3,250 | — | — | 3.278635 (10) | — |
+| Step zero | [weighted-25](weighted-step0-refresh25/weighted25/validation.jsonl.gz) | completed | 3,125 | 3.288687 | — | — | — |
+| Step zero | [whitened-25](step0-pair/run/whitened-25/validation.jsonl.gz) | completed | 3,125 | 3.289172 | — | — | — |
+| Step zero | [whitened-15](step0-pair/run/whitened-15/validation.jsonl.gz) | completed | 3,125 | 3.290754 | — | — | — |
+| Step zero | [whitened-5](step0-pair/run/whitened-5/validation.jsonl.gz) | completed | 3,125 | 3.298554 | — | — | — |
+| Step zero | [muon](step0-pair/run/muon/validation.jsonl.gz) | partial record | 1,500 | 3.496017 | — | — | — |
+| Matched step from 975 | [control-d1e6](matched-step/results-control-d1e6/metrics.jsonl.gz) | stopped early | 1,175 | 3.617586 | — | — | — |
+| Matched step from 975 | [control-half](matched-step/results-control-half/metrics.jsonl.gz) | stopped early | 1,175 | 3.547958 | — | — | — |
+| Matched step from 975 | [late2600](matched-step/results-late2600/metrics.jsonl.gz) | stopped early | 2,750 | 3.342725 | — | — | — |
+| Matched step from 975 | [plain](matched-step/results-plain/metrics.jsonl.gz) | stopped early | 1,025 | 3.713627 | — | — | — |
+| Matched step from 975 | [weighted](matched-step/results-weighted/metrics.jsonl.gz) | stopped early | 1,200 | 3.737803 | — | — | — |
+| Matched step from 975 | [weighted-d1](matched-step/results-weighted-d1/metrics.jsonl.gz) | stopped early | 1,250 | 3.662621 | — | — | — |
+| Matched step from 975 | [weighted-half](matched-step/results-weighted-half/metrics.jsonl.gz) | stopped early | 1,950 | 3.482201 | — | — | — |
+
+H100-hours count training time across all GPUs through the first logged seed-0 validation loss ≤ 3.28. Validation time is excluded. Muon and MuonC evaluated every 25 updates near the target, and the input-only runs evaluated every 125, so the target may have been reached earlier. A dash means no time to target is reported.
 
 Learning the radius raised loss by 0.00002 on seed 0 and lowered it by 0.00016 on seed 1. The [22-run radial index](../radial-muon/outputs/muon-radial/all-run-results.csv) includes the full MuonC learning-rate sweep and all seven MuonC seeds at 0.0275. The separate [adaptive Hyperball study](adaptive-hyperball/GPU_RESULTS.md#results) reports the 3,325-update runs that learned the radius, learning rate, or both.
 
@@ -41,20 +43,6 @@ The step-zero comparison used seed 0 and the 3,125-update MuonH schedule. With a
 On seed 0, refreshing the two-sided spike-capped preconditioner every 10 updates raised final loss by 0.000407 relative to every 15 and gave higher loss at 24 of 26 evaluations after initialization.
 
 The seven matched-step trials used the update-975 checkpoint and sized each matrix update by its effect on outputs. The last observed validation for each stopped arm is shown above. The [original step-zero and matched-step CSV](step0-and-matched-runs.csv) also gives the last recorded training update. The separate [ten-run index](../covariance-muon/run-index.csv) covers the original covariance cadence and radius experiments, including the partial plain-covariance MuonH record.
-
-## H100-hours to validation loss ≤ 3.28
-
-For these five seed-0 runs, estimated H100-hours to target equal the **cumulative training seconds at the first logged validation loss ≤ 3.28 × H100 count ÷ 3,600**. Lower is better. The timers exclude validation. This measures hardware time as a proxy for compute cost. Actual floating-point operation counts also depend on achieved throughput.
-
-| Run (training log) | H100s | First qualifying update | Validation loss there | Training seconds to target | H100-hours to target | H100-hours through 3,250 |
-|---|---:|---:|---:|---:|---:|---:|
-| [Input-only MuonH, refresh every 25](spike-capped-muonh/normalized-input-refresh-ablation/refresh25/training.log) | 4 | 3,250 | 3.27500 | 1,126.178 | **1.251** | 1.251 |
-| [Input-only MuonH, refresh every 15](spike-capped-muonh/input-only-full/training.log) | 4 | 3,250 | 3.27469 | 1,167.411 | 1.297 | 1.297 |
-| [MuonC, adaptive radial decay](../radial-muon/outputs/muon-radial/runs/s0-lr0.0275-adaptive/console.log) | 8 | 3,175 | 3.27831 | 594.529 | 1.321 | 1.351 |
-| [Tuned Muon](muon-reference-sweep/runs/s0-lr0.025-baseline/validation.jsonl.gz) | 8 | 3,225 | 3.27880 | 601.821 | 1.337 | 1.347 |
-| [Input-only MuonH, refresh every 5](spike-capped-muonh/normalized-input-refresh-ablation/refresh5/training.log) | 4 | 3,250 | 3.27437 | 1,427.119 | 1.586 | 1.586 |
-
-Refresh-25 used **6.4% fewer H100-hours** than tuned Muon to record a qualifying loss on this seed. Near the target, Muon and MuonC validated every 25 updates and the input-only runs every 125. The table uses the observed evaluations without interpolation, so each time is an upper bound on the first crossing. GPU count and diagnostic logging also differed across runs. [Refresh-run timing details](spike-capped-muonh/normalized-input-refresh-ablation/RESULTS.md)
 
 ## Collections
 
