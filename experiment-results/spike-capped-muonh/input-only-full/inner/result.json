@@ -1,0 +1,8 @@
+{
+  "step": 3250,
+  "loss": 3.2746922969818115,
+  "refresh_count": 217,
+  "tokens": 1703936000,
+  "training_seconds": 1167.411,
+  "source": "Completed-step log and final validation; final checkpoint suppressed by request."
+}
