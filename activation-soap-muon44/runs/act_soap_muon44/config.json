@@ -1,0 +1,12 @@
+{
+  "run_id": "act_soap_muon44",
+  "mode": "act_soap",
+  "seed": 0,
+  "v_gamma": 0.01,
+  "cov_gamma": 0.2,
+  "act_frac": 8,
+  "train_steps": 2900,
+  "stop_step": 2900,
+  "world_size": 4,
+  "base_record": "Track 3 #44 (PR #321, clean-simplified-soaph)"
+}

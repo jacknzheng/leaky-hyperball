@@ -1,0 +1,15 @@
+{
+  "run_id": "act_soap_muon44",
+  "mode": "act_soap",
+  "seed": 0,
+  "v_gamma": 0.01,
+  "cov_gamma": 0.2,
+  "step": 2900,
+  "final_val_loss": 3.2773380279541016,
+  "best_val_loss": 3.2773380279541016,
+  "first_step_le_328": 2800,
+  "delta_vs_ref44": 0.004288027954101548,
+  "training_seconds": 4417.675518984004,
+  "stop_reason": "completed",
+  "world_size": 4
+}
