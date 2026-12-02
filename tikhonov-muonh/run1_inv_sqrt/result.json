@@ -1,0 +1,17 @@
+{
+  "run_id": "tikhonov_inv_sqrt_g0.2_r15",
+  "mode": "tikhonov_inv_sqrt",
+  "gamma": 0.2,
+  "exponent": -0.5,
+  "refresh_every": 15,
+  "step": 3250,
+  "loss": 3.2758350372314453,
+  "delta_vs_clip15": 0.001142740249633789,
+  "delta_vs_vanilla_muonh": -0.0005848407745361328,
+  "last_validation_step": 3250,
+  "stop_reason": "completed",
+  "refresh_count": 217,
+  "tokens": 1703936000,
+  "training_seconds": 1792.5388608500011,
+  "world_size": 8
+}
