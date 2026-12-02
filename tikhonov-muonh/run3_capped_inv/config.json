@@ -28,7 +28,7 @@
   "covariance_tokens": 65536,
   "batch_tokens": 524288,
   "validation_tokens": 10485760,
-  "world": 8,
+  "world": 4,
   "update_normalization": true,
   "weight_projection": "pre_update_frobenius_norm",
   "stop_rule": {

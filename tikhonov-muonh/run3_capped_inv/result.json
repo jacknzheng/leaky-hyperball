@@ -1,0 +1,17 @@
+{
+  "run_id": "spike_capped_inv_r15",
+  "mode": "spike_capped_inv",
+  "gamma": null,
+  "exponent": -1.0,
+  "refresh_every": 15,
+  "step": 3250,
+  "loss": 3.277700901031494,
+  "delta_vs_clip15": 0.003008604049682617,
+  "delta_vs_vanilla_muonh": 0.0012810230255126953,
+  "last_validation_step": 3250,
+  "stop_reason": "completed",
+  "refresh_count": 217,
+  "tokens": 1703936000,
+  "training_seconds": 3327.814958401,
+  "world_size": 4
+}

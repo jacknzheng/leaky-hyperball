@@ -839,14 +839,34 @@ if __name__ == "__main__":
     main()
 
 ====================================================================================================
-Running PyTorch 2.11.0+cu128 compiled for CUDA 12.8 on NVIDIA A100-SXM4-80GB with world_size 8
+Running PyTorch 2.11.0+cu128 compiled for CUDA 12.8 on NVIDIA A100-SXM4-80GB with world_size 4
 Args: {'mode': 'spike_capped_inv', 'gamma': 0.2, 'ridge_eps': 1e-08, 'refresh_every': 15, 'steps': 3250, 'val_every': 125, 'out_dir': 'tikhonov-muonh/run3_capped_inv', 'run_id': 'spike_capped_inv_r15', 'no_qualia_tables': False}
 ====================================================================================================
-step:0/3250 val_loss:10.98962 vs_clip15:+0.00427 train_time:0.001s step_avg:nanms
-step:125/3250 val_loss:4.78125 vs_clip15:+0.00281 train_time:90.877s step_avg:727.01ms
-step:250/3250 val_loss:4.15239 vs_clip15:-0.01489 train_time:161.630s step_avg:566.02ms
-step:375/3250 val_loss:3.97635 vs_clip15:-0.01160 train_time:232.544s step_avg:567.31ms
-step:500/3250 val_loss:3.87952 vs_clip15:+0.00329 train_time:303.912s step_avg:570.94ms
-step:625/3250 val_loss:3.81098 vs_clip15:+0.00187 train_time:371.629s step_avg:541.74ms
-step:750/3250 val_loss:3.75573 vs_clip15:-0.00508 train_time:440.253s step_avg:548.99ms
-step:875/3250 val_loss:3.70983 vs_clip15:-0.00447 train_time:506.107s step_avg:526.83ms
+step:0/3250 val_loss:10.98962 vs_clip15:+0.00427 train_time:0.000s step_avg:nanms
+step:125/3250 val_loss:4.76518 vs_clip15:-0.01326 train_time:275.468s step_avg:2203.74ms
+step:250/3250 val_loss:4.15536 vs_clip15:-0.01192 train_time:400.180s step_avg:997.69ms
+step:375/3250 val_loss:3.97791 vs_clip15:-0.01004 train_time:515.266s step_avg:920.69ms
+step:500/3250 val_loss:3.87012 vs_clip15:-0.00611 train_time:641.269s step_avg:1008.03ms
+step:625/3250 val_loss:3.80531 vs_clip15:-0.00380 train_time:768.016s step_avg:1013.98ms
+step:750/3250 val_loss:3.75455 vs_clip15:-0.00626 train_time:884.141s step_avg:929.00ms
+step:875/3250 val_loss:3.70846 vs_clip15:-0.00583 train_time:1004.851s step_avg:965.68ms
+step:1000/3250 val_loss:3.67055 vs_clip15:-0.00267 train_time:1125.785s step_avg:967.47ms
+step:1125/3250 val_loss:3.64991 vs_clip15:+0.00152 train_time:1244.278s step_avg:947.94ms
+step:1250/3250 val_loss:3.61779 vs_clip15:+0.00332 train_time:1373.216s step_avg:1031.51ms
+step:1375/3250 val_loss:3.59011 vs_clip15:-0.00039 train_time:1500.700s step_avg:1019.87ms
+step:1500/3250 val_loss:3.55947 vs_clip15:-0.00057 train_time:1613.942s step_avg:905.94ms
+step:1625/3250 val_loss:3.53708 vs_clip15:-0.00091 train_time:1751.377s step_avg:1099.48ms
+step:1750/3250 val_loss:3.51330 vs_clip15:+0.00285 train_time:1867.341s step_avg:927.71ms
+step:1875/3250 val_loss:3.49077 vs_clip15:+0.00258 train_time:1996.383s step_avg:1032.33ms
+step:2000/3250 val_loss:3.46672 vs_clip15:+0.00325 train_time:2115.635s step_avg:954.02ms
+step:2125/3250 val_loss:3.44619 vs_clip15:+0.00306 train_time:2241.868s step_avg:1009.87ms
+step:2250/3250 val_loss:3.42433 vs_clip15:+0.00419 train_time:2368.344s step_avg:1011.80ms
+step:2375/3250 val_loss:3.40319 vs_clip15:+0.00281 train_time:2493.646s step_avg:1002.42ms
+step:2500/3250 val_loss:3.38260 vs_clip15:+0.00344 train_time:2614.894s step_avg:969.98ms
+step:2625/3250 val_loss:3.36170 vs_clip15:+0.00391 train_time:2731.913s step_avg:936.15ms
+step:2750/3250 val_loss:3.34145 vs_clip15:+0.00385 train_time:2858.213s step_avg:1010.40ms
+step:2875/3250 val_loss:3.32190 vs_clip15:+0.00361 train_time:2979.107s step_avg:967.15ms
+step:3000/3250 val_loss:3.30332 vs_clip15:+0.00337 train_time:3095.381s step_avg:930.19ms
+step:3125/3250 val_loss:3.28686 vs_clip15:+0.00323 train_time:3211.742s step_avg:930.89ms
+step:3250/3250 val_loss:3.27770 vs_clip15:+0.00301 train_time:3327.815s step_avg:928.58ms
+DONE: {"run_id": "spike_capped_inv_r15", "mode": "spike_capped_inv", "gamma": null, "exponent": -1.0, "refresh_every": 15, "step": 3250, "loss": 3.277700901031494, "delta_vs_clip15": 0.003008604049682617, "delta_vs_vanilla_muonh": 0.0012810230255126953, "last_validation_step": 3250, "stop_reason": "completed", "refresh_count": 217, "tokens": 1703936000, "training_seconds": 3327.814958401, "world_size": 4}
