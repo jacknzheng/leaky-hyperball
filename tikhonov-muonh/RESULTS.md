@@ -11,6 +11,14 @@ Controlled replacements of the spike-capped clipping gain rule (`max(v, 1)^{-1/2
 | `run1_inv_sqrt` | `tikhonov_inv_sqrt` ($\gamma=0.2$) | $(\max(v_i, 0) + 0.2)^{-1/2}$ | **3.275835** | +0.001143 | -0.000585 | 1,792.5 |
 | Reference: Vanilla tuned MuonH | — | $1$ | 3.276420 | +0.001728 | +0.000000 | — |
 
+## Partial run (stopped early)
+
+| Run | Mode | Gain rule on $v_i = \lambda_i / \bar{\lambda}$ | Last val update | Val loss | vs Spike-capped r15 (same step) |
+|---|---|---|---:|---:|---:|
+| `run3_capped_inv` | `spike_capped_inv` | $\max(v_i, 1)^{-1}$ | 875 | 3.709826 | -0.004467 |
+
+`run3_capped_inv` was stopped early by user request after update 875 (506.1s training time on 8x A100).
+
 ## Key observations
 
 - Replacing spike-capped clipping with Newton-Muon's heavy Tikhonov damping ($\gamma = 0.2\bar{\lambda}$) beats vanilla tuned MuonH for both inverse square root (`3.275835`) and full inverse (`3.275210`), with full inverse outperforming inverse square root by `0.000625` nats/token.
