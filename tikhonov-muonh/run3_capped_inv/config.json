@@ -1,0 +1,52 @@
+{
+  "run_id": "spike_capped_inv_r15",
+  "mode": "spike_capped_inv",
+  "gamma": null,
+  "ridge_eps": 1e-08,
+  "exponent": -1.0,
+  "arm": "inner",
+  "seed": 0,
+  "steps": 3250,
+  "schedule_steps": 3250,
+  "peak_lr": 0.018,
+  "matrix_cooldown": 1.0,
+  "adam_rates": [
+    0.91,
+    0.0064,
+    0.0195
+  ],
+  "adam_cooldown": 0.85,
+  "adam_decay": 0.001,
+  "adam_betas": [
+    0.8,
+    0.95
+  ],
+  "adam_eps": 1e-10,
+  "refresh_every": 15,
+  "fraction": 0.125,
+  "cov_ema": 0.95,
+  "covariance_tokens": 65536,
+  "batch_tokens": 524288,
+  "validation_tokens": 10485760,
+  "world": 8,
+  "update_normalization": true,
+  "weight_projection": "pre_update_frobenius_norm",
+  "stop_rule": {
+    "validation_every": 125,
+    "rise_from_best": 0.2,
+    "gap_vs_tuned_muon": 0.4,
+    "stop_on_nonfinite_loss": true
+  },
+  "geometry_fields": [
+    "matrix",
+    "fraction_above_mean",
+    "min_gain",
+    "max_gain",
+    "gain_ratio",
+    "max_relative_variance",
+    "proposal_norm",
+    "delta_norm",
+    "median_pc_output_shift",
+    "top_pc_output_shift"
+  ]
+}
