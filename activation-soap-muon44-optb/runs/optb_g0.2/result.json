@@ -1,0 +1,16 @@
+{
+  "run_id": "optb_g0.2",
+  "mode": "act_soap",
+  "seed": 0,
+  "v_gamma": 0.01,
+  "cov_gamma": 0.2,
+  "gain_gamma": 0.2,
+  "step": 2900,
+  "final_val_loss": 3.2946317195892334,
+  "best_val_loss": 3.2946317195892334,
+  "first_step_le_328": null,
+  "delta_vs_ref44": 0.021581719589233384,
+  "training_seconds": 4478.138104100999,
+  "stop_reason": "completed",
+  "world_size": 4
+}
