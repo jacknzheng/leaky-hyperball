@@ -1,0 +1,10 @@
+=== [2026-12-02T21:59:59Z] STARTING LR=0.016 -> lr_0.016 ===
+=== [2026-12-02T22:25:42Z] FINISHED LR=0.016 rc=0 ===
+{"step": 3250, "loss": 3.275239944458008, "last_validation_step": 3250, "stop_reason": "completed", "refresh_count": 650, "tokens": 1703936000, "training_seconds": 1457.754402342718}
+=== [2026-12-02T22:25:42Z] STARTING LR=0.020 -> lr_0.020 ===
+=== [2026-12-02T22:50:59Z] FINISHED LR=0.020 rc=0 ===
+{"step": 3250, "loss": 3.2746453285217285, "last_validation_step": 3250, "stop_reason": "completed", "refresh_count": 650, "tokens": 1703936000, "training_seconds": 1438.9975456604734}
+=== [2026-12-02T22:50:59Z] STARTING LR=0.022 -> lr_0.022 ===
+=== [2026-12-02T23:16:25Z] FINISHED LR=0.022 rc=0 ===
+{"step": 3250, "loss": 3.275784730911255, "last_validation_step": 3250, "stop_reason": "completed", "refresh_count": 650, "tokens": 1703936000, "training_seconds": 1449.2775395368226}
+=== [2026-12-02T23:16:25Z] ALL_DONE ===
