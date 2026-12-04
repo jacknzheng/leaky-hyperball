@@ -1,0 +1,17 @@
+{
+  "run_id": "pr302_baseline",
+  "seed": 1,
+  "beta_s": 0.0,
+  "beta_l": 0.9,
+  "beta_r": 0.9,
+  "beta2": 0.9,
+  "v_gamma": 0.0,
+  "denom_mode": "pr302",
+  "step": 3125,
+  "final_val_loss": 3.2814090251922607,
+  "best_val_loss": 3.2814090251922607,
+  "first_step_le_328": null,
+  "training_seconds": 3905.3756472058594,
+  "stop_reason": "completed",
+  "world_size": 4
+}

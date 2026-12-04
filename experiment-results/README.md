@@ -21,6 +21,9 @@ Lower validation loss is better. The update column gives the last validation mea
 | Benchmark | [Tuned Muon](muon-reference-sweep/runs/s0-lr0.025-baseline/result.json) | completed | 3,250 | 3.278141 | — | — | [1.337](muon-reference-sweep/runs/s0-lr0.025-baseline/validation.jsonl.gz) |
 | Benchmark | [Vanilla tuned MuonH, matched seed-zero control](spike-capped-muonh/vanilla-tuned-seed0/) | completed | 3,250 | 3.276420 | — | — | — |
 | Benchmark | [Tuned MuonH](https://github.com/KellerJordan/modded-nanogpt/pull/324) (seeds undocumented) | completed | 3,250 | — | — | 3.278635 (10) | — |
+| Benchmark | [SOAPH (PR #302), matched seed-1 control](soaph-pr302/pr302_baseline/result.json) | completed | 3,125 | — | [3.28141](soaph-pr302/pr302_baseline/result.json) | — | — |
+| Slow-EMA SOAPH | [Slow-EMA basis (`β_s=0.90, β_LR=0.95, γ=0`)](soaph-pr302/RESULTS.md) | completed | 3,125 | — | [3.28531](soaph-pr302/pr302_slow_ema_bs090_blr095_vg0/result.json) | — | — |
+| Slow-EMA SOAPH | [Slow-EMA basis + damping (`β_s=0.90, β_LR=0.95, γ=0.01`)](soaph-pr302/RESULTS.md) | completed | 3,125 | — | [3.28817](soaph-pr302/pr302_slow_ema_bs090_blr095_vg001/result.json) | — | — |
 | Step zero | [weighted-25](weighted-step0-refresh25/weighted25/validation.jsonl.gz) | completed | 3,125 | 3.288687 | — | — | — |
 | Step zero | [whitened-25](step0-pair/run/whitened-25/validation.jsonl.gz) | completed | 3,125 | 3.289172 | — | — | — |
 | Step zero | [whitened-15](step0-pair/run/whitened-15/validation.jsonl.gz) | completed | 3,125 | 3.290754 | — | — | — |
@@ -65,6 +68,7 @@ The seven matched-step trials used the update-975 checkpoint and sized each matr
 | muon-reference-sweep | [Results and logs](muon-reference-sweep/) |
 | sampled-5-vs-25 | [Original archive](../covariance-muon/comparisons/sampled-5-vs-25/) · [Results and logs](sampled-5-vs-25/) |
 | selected-three-comparison | [Results and logs](selected-three-comparison/) |
+| soaph-pr302 | [Results and logs](soaph-pr302/) |
 | soft-angular | [Results and logs](soft-angular/) |
 | step0-pair | [Results and logs](step0-pair/) |
 | tangential-muon | [Results and logs](tangential-muon/) |

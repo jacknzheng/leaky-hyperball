@@ -1,0 +1,21 @@
+{
+  "run_id": "pr302_slow_ema_bs090_blr095_vg001",
+  "seed": 1,
+  "beta_s": 0.9,
+  "beta_l": 0.95,
+  "beta_r": 0.95,
+  "beta2": 0.9,
+  "v_gamma": 0.01,
+  "denom_mode": "boxed",
+  "momentum": 0.95,
+  "lr": 0.018,
+  "lr_steps": 3200,
+  "lr_power": 1.25,
+  "lr_floor": 0.0,
+  "train_steps": 3125,
+  "stop_step": 3125,
+  "diag_interval": 125,
+  "probe_seqs_per_rank": 64,
+  "world_size": 4,
+  "base_record": "Track 3 #27 / PR #302 (20260518_soaph)"
+}

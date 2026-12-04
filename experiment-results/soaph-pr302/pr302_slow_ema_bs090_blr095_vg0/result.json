@@ -1,0 +1,17 @@
+{
+  "run_id": "pr302_slow_ema_bs090_blr095_vg0",
+  "seed": 1,
+  "beta_s": 0.9,
+  "beta_l": 0.95,
+  "beta_r": 0.95,
+  "beta2": 0.9,
+  "v_gamma": 0.0,
+  "denom_mode": "pr302",
+  "step": 3125,
+  "final_val_loss": 3.2853126525878906,
+  "best_val_loss": 3.2853126525878906,
+  "first_step_le_328": null,
+  "training_seconds": 3920.1314308883157,
+  "stop_reason": "completed",
+  "world_size": 4
+}
