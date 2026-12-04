@@ -1,6 +1,6 @@
 # Slow-EMA-SOAP vs. PR #302 (`SOAPH`) — Matched 4× H100 Seed-1 Comparison
 
-Exact single-rule swap on Track 3 Record #27 / PR #302 (`20260518_soaph`, [`../../soaph-pr302/train_soaph_pr302.py`](../../soaph-pr302/train_soaph_pr302.py)), preserving architecture, initialization, seed 1, AdamW aux groups, constant `momentum = 0.95`, Hyperball (`scale_invariant_update_`), `lr = 0.018`, `lr_steps = 3200`, `lr_power = 1.25`, `lr_floor = 0.0`, and `train_steps = 3125` verbatim on 4× `NVIDIA H100 80GB HBM3` (`PyTorch 2.8.0+cu128`).
+Exact single-rule swap on Track 3 Record #27 / PR #302 (`20260518_soaph`, [`source/train_soaph_pr302.py`](source/train_soaph_pr302.py)), preserving architecture, initialization, seed 1, AdamW aux groups, constant `momentum = 0.95`, Hyperball (`scale_invariant_update_`), `lr = 0.018`, `lr_steps = 3200`, `lr_power = 1.25`, `lr_floor = 0.0`, and `train_steps = 3125` verbatim on 4× `NVIDIA H100 80GB HBM3` (`PyTorch 2.8.0+cu128`).
 
 - **Baseline (`pr302_baseline`):** $\beta_s = 0.0$, $\beta_L = \beta_R = \beta_2 = 0.90$, $\gamma = 0$, $\sqrt{S_t} + \varepsilon$ ([result.json](pr302_baseline/result.json))
 - **Slow-EMA Undamped (`pr302_slow_ema_bs090_blr095_vg0`):** $\beta_s = 0.90$, $\beta_L = \beta_R = 0.95$, $\beta_2 = 0.90$, $\gamma = 0$, $\sqrt{S_t} + \varepsilon$ ([result.json](pr302_slow_ema_bs090_blr095_vg0/result.json))

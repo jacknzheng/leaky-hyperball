@@ -23,7 +23,7 @@ All methods preserve the complete Muon update. The reference learning rate is ea
 
 Lower validation loss is better. Negative paired differences favor the correction. Two seeds are preliminary evidence; this sweep does not establish statistical significance or robustness outside this narrow LR interval.
 
-![Learning-rate sweep](LOCAL_HOME/Documents/Codex/2026-11-26/referenced-chatgpt-conversation-this-is-an-3/outputs/muon-reference-sweep/lr-sweep.png)
+![Learning-rate sweep](lr-sweep.png)
 
 ## Norms and signed decay
 
@@ -52,7 +52,7 @@ Weight change compares pre-update norms at updates 975 and 3250. Ratio windows a
 
 The leading-order correction cancels explicit scheduled LR dependence in the equilibrium expression while holding b fixed. It does not make the measured ratio constant when b, gradients, and the training trajectory evolve. The raw gradient and the transformed Muon direction Q are separate measurements.
 
-![Cooldown diagnostics](LOCAL_HOME/Documents/Codex/2026-11-26/referenced-chatgpt-conversation-this-is-an-3/outputs/muon-reference-sweep/cooldown-diagnostics.png)
+![Cooldown diagnostics](cooldown-diagnostics.png)
 
 ## Exact-root diagnostic
 

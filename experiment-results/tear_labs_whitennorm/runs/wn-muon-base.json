@@ -1,0 +1,176 @@
+{
+  "name": "wn-muon-base",
+  "config": {
+    "seed": 1337,
+    "batch_size": 32,
+    "seq_len": 1024,
+    "grad_accum": 8,
+    "total_steps": 1000,
+    "eval_every": 50,
+    "val_batches": 64,
+    "cooldown_frac": 0.5,
+    "wn_refresh": 32,
+    "wn_damping": 0.2,
+    "wn_ema_alpha": 0.05,
+    "wn_freeze_frac": 0.85,
+    "alpha_lr": 0.05,
+    "name": "wn-muon-base",
+    "optimizer": "muon",
+    "wn_where": "none",
+    "data_dir": "/data/fineweb10B",
+    "out_path": "/runs/whitennorm/wn-muon-base.json"
+  },
+  "summary": {
+    "final_val_loss": 3.66686,
+    "best_val_loss": 3.66686,
+    "total_train_time_s": 644.664,
+    "final_alphas": {}
+  },
+  "history": [
+    {
+      "step": 0,
+      "train_time_s": 0.0,
+      "val_loss": 10.82589
+    },
+    {
+      "step": 50,
+      "train_time_s": 35.139,
+      "step_ms": 642.87,
+      "train_ce": 5.60746,
+      "val_loss": 5.62018
+    },
+    {
+      "step": 100,
+      "train_time_s": 67.19,
+      "step_ms": 640.1,
+      "train_ce": 5.00147,
+      "val_loss": 5.04318
+    },
+    {
+      "step": 150,
+      "train_time_s": 99.317,
+      "step_ms": 646.78,
+      "train_ce": 4.67673,
+      "val_loss": 4.71537
+    },
+    {
+      "step": 200,
+      "train_time_s": 131.423,
+      "step_ms": 637.66,
+      "train_ce": 4.3968,
+      "val_loss": 4.46901
+    },
+    {
+      "step": 250,
+      "train_time_s": 163.475,
+      "step_ms": 639.98,
+      "train_ce": 4.30776,
+      "val_loss": 4.32209
+    },
+    {
+      "step": 300,
+      "train_time_s": 195.616,
+      "step_ms": 639.33,
+      "train_ce": 4.18443,
+      "val_loss": 4.22765
+    },
+    {
+      "step": 350,
+      "train_time_s": 227.704,
+      "step_ms": 644.06,
+      "train_ce": 4.18791,
+      "val_loss": 4.16342
+    },
+    {
+      "step": 400,
+      "train_time_s": 259.716,
+      "step_ms": 639.55,
+      "train_ce": 4.09352,
+      "val_loss": 4.10388
+    },
+    {
+      "step": 450,
+      "train_time_s": 291.718,
+      "step_ms": 639.2,
+      "train_ce": 4.06787,
+      "val_loss": 4.06174
+    },
+    {
+      "step": 500,
+      "train_time_s": 323.783,
+      "step_ms": 644.59,
+      "train_ce": 4.04167,
+      "val_loss": 4.02349
+    },
+    {
+      "step": 550,
+      "train_time_s": 355.849,
+      "step_ms": 639.52,
+      "train_ce": 4.01041,
+      "val_loss": 3.98117
+    },
+    {
+      "step": 600,
+      "train_time_s": 387.906,
+      "step_ms": 646.31,
+      "train_ce": 3.92103,
+      "val_loss": 3.92798
+    },
+    {
+      "step": 650,
+      "train_time_s": 419.956,
+      "step_ms": 640.66,
+      "train_ce": 3.92035,
+      "val_loss": 3.88388
+    },
+    {
+      "step": 700,
+      "train_time_s": 452.041,
+      "step_ms": 641.17,
+      "train_ce": 3.73174,
+      "val_loss": 3.84925
+    },
+    {
+      "step": 750,
+      "train_time_s": 484.114,
+      "step_ms": 642.61,
+      "train_ce": 3.83485,
+      "val_loss": 3.80695
+    },
+    {
+      "step": 800,
+      "train_time_s": 516.32,
+      "step_ms": 640.03,
+      "train_ce": 3.76328,
+      "val_loss": 3.77116
+    },
+    {
+      "step": 850,
+      "train_time_s": 548.387,
+      "step_ms": 639.3,
+      "train_ce": 3.71095,
+      "val_loss": 3.73669
+    },
+    {
+      "step": 900,
+      "train_time_s": 580.52,
+      "step_ms": 648.68,
+      "train_ce": 3.75524,
+      "val_loss": 3.70613
+    },
+    {
+      "step": 950,
+      "train_time_s": 612.605,
+      "step_ms": 640.65,
+      "train_ce": 3.70516,
+      "val_loss": 3.68118
+    },
+    {
+      "step": 1000,
+      "train_time_s": 644.664,
+      "step_ms": 640.01,
+      "train_ce": 3.71331,
+      "val_loss": 3.66686
+    }
+  ]
+}

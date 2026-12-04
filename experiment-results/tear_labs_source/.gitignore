@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+*.log
+.data/
+data/*.bin
+*.pt
+*.safetensors
+modal_*.tmp

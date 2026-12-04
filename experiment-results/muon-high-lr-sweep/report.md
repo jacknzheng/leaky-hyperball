@@ -9,9 +9,9 @@ All six runs completed 3,250 updates on eight H100 GPUs. One fixed seed (1), no 
 
 Lower validation loss is better. One seed provides a direct matched comparison but no estimate of seed-to-seed uncertainty. These LRs are literal 0.35 and 0.4, not 0.035 and 0.04.
 
-![Validation curves](LOCAL_HOME/Documents/Codex/2026-11-26/referenced-chatgpt-conversation-this-is-an-3/outputs/muon-high-lr-sweep/validation-curves.png)
+![Validation curves](validation-curves.png)
 
-![Actual relative updates](LOCAL_HOME/Documents/Codex/2026-11-26/referenced-chatgpt-conversation-this-is-an-3/outputs/muon-high-lr-sweep/relative-weight-updates.png)
+![Actual relative updates](relative-weight-updates.png)
 
 Relative update means norm(W_next−W)/norm(W), including learning rate and decay. Norms combine all 72 Muon matrices. Values are reconstructed using recorded pre/post norms and actual turning angles, cross-checked against the update formula. This is not raw gradient norm or Q/W.
 
