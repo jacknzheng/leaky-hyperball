@@ -78,6 +78,18 @@ torchrun --standalone --nproc_per_node=4 experiment-results/soaph-pr302/source/t
 
 Both Slow-EMA arms trail the baseline at every checkpoint. The ridge ($`\gamma = 0.01`$) accounts for about 0.0029 of the 0.0068 gap; the rest comes from the smoothed basis. Full trajectory table and 33-metric diagnostics: [`RESULTS.md`](RESULTS.md).
 
+### Loss curves
+
+Left panels: loss from step 250 on (earlier steps are cut so the y-axis is readable). Right panels: each run minus the baseline at the same step; above 0 means the run is behind.
+
+![Validation loss](validation-loss.png)
+
+Validation loss on the 10,485,760-token held-out set, from each run's `validation.jsonl`.
+
+![Training loss](training-loss.png)
+
+Training loss on the single batch at each logged step, from each run's `diagnostics.jsonl` (every 125 steps). This file is used because it is the only training-loss log all three runs have. All runs use seed 1, so they see the same batch at each step, and the difference is not batch-to-batch noise. Regenerate both figures with `uv run --with matplotlib python plot_losses.py` from this folder.
+
 The undamped arm folder has only `config.json`, `result.json`, `validation.jsonl` and `diagnostics.jsonl` (no `train_loss.jsonl` or per-matrix `matrix_diagnostics.jsonl.gz`).
 
 ## Files
@@ -85,6 +97,7 @@ The undamped arm folder has only `config.json`, `result.json`, `validation.jsonl
 | File | What it is |
 |---|---|
 | [`RESULTS.md`](RESULTS.md) | trajectory table, diagnostic medians, findings |
+| [`plot_losses.py`](plot_losses.py) | makes `validation-loss.png` and `training-loss.png` |
 | [`source/train_soaph_pr302.py`](source/train_soaph_pr302.py) | trainer used for all three runs (`--beta-s`, `--beta-l/r`, `--beta2`, `--v-gamma`, `--denom-mode`) |
 | [`source/ref_pr302_train_gpt_simple_soaph.py`](source/ref_pr302_train_gpt_simple_soaph.py) | original PR #302 training script, for line-by-line comparison |
 | [`source/diagnostics.py`](source/diagnostics.py) | 33-metric zero-perturbation diagnostic suite |
