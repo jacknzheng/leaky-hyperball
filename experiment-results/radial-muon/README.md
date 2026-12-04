@@ -16,9 +16,9 @@ All three use the same seed-0 prefix through update 975, peak Muon learning rate
 
 ### Shared pieces
 
-For each hidden weight matrix $W_t \in \mathbb{R}^{m \times n}$ at step $t$ (update number $t+1$), with summed-over-tokens gradient $G_t$:
+For each hidden weight matrix $`W_t \in \mathbb{R}^{m \times n}`$ at step $`t`$ (update number $`t+1`$), with summed-over-tokens gradient $`G_t`$:
 
-$$
+```math
 \begin{aligned}
 B_t &= \mu B_{t-1} + (1-\mu)\, G_t \\
 N_t &= (1-\mu)\, G_t + \mu B_t \\
@@ -26,46 +26,46 @@ Q_t &= \sqrt{\max(1, m/n)}\; \operatorname{msign}(N_t) \\
 g_t &= G_t / 524288 \\
 \gamma_t &= \gamma_{\text{peak}} \cdot \min\left(1,\ \frac{1 - t/3250}{0.7}\right)
 \end{aligned}
-$$
+```
 
 Updates 1–975 (all three runs, the shared prefix):
 
-$$
+```math
 W_{t+1} = (1 - 0.05\,\gamma_t)\, W_t - \gamma_t Q_t
-$$
+```
 
 Source: `outputs/muon-radial/train.py:L178-L203` (momentum, Nesterov, msign, shape scale), `train.py:L376-L385` (LR schedule), `train.py:L252-L254` and `train.py:L491` (fixed decay before the switch).
 
 | Symbol | Meaning |
 |---|---|
-| $W_t$ | One hidden weight matrix (72 in total: q, k, v, attention output, MLP in, MLP out in each of 12 blocks) |
-| $G_t$ | Gradient of the loss summed over all 524,288 tokens in the batch |
-| $g_t$ | The same gradient divided by the token count: the gradient of the average per-token loss |
-| $B_t$ | Momentum buffer (a running average of past gradients) |
-| $N_t$ | Nesterov blend: mostly momentum, plus a bit of the fresh gradient |
-| $\operatorname{msign}$ | "Matrix sign": keeps the directions of a matrix but sets all its singular values to 1. Approximated with 12 bf16 Newton–Schulz iterations, coefficients (2, −1.5, 0.5) |
-| $Q_t$ | The Muon proposal: the step Muon would take |
-| $\mu$ | Momentum coefficient, 0.95 |
-| $\gamma_t$ | Matrix learning rate. Flat at $\gamma_{\text{peak}} = 0.0275$ for the first 30% of training, then falls linearly to 0 |
-| $\lVert \cdot \rVert$ | Frobenius norm: square root of the sum of squared entries. This is the matrix's "radius" |
-| $\langle A, B \rangle$ | Sum of entrywise products of two matrices |
+| $`W_t`$ | One hidden weight matrix (72 in total: q, k, v, attention output, MLP in, MLP out in each of 12 blocks) |
+| $`G_t`$ | Gradient of the loss summed over all 524,288 tokens in the batch |
+| $`g_t`$ | The same gradient divided by the token count: the gradient of the average per-token loss |
+| $`B_t`$ | Momentum buffer (a running average of past gradients) |
+| $`N_t`$ | Nesterov blend: mostly momentum, plus a bit of the fresh gradient |
+| $`\operatorname{msign}`$ | "Matrix sign": keeps the directions of a matrix but sets all its singular values to 1. Approximated with 12 bf16 Newton–Schulz iterations, coefficients (2, −1.5, 0.5) |
+| $`Q_t`$ | The Muon proposal: the step Muon would take |
+| $`\mu`$ | Momentum coefficient, 0.95 |
+| $`\gamma_t`$ | Matrix learning rate. Flat at $`\gamma_{\text{peak}} = 0.0275`$ for the first 30% of training, then falls linearly to 0 |
+| $`\lVert \cdot \rVert`$ | Frobenius norm: square root of the sum of squared entries. This is the matrix's "radius" |
+| $`\langle A, B \rangle`$ | Sum of entrywise products of two matrices |
 
 <a id="muonc-adaptive-radial-weight-decay"></a>
 
 ### 1. MuonC with adaptive radial weight decay
 
-Updates 976–3250. The weight-decay strength $\lambda_t$ is recomputed every step so that, to first order, the step leaves the squared norm of $W$ unchanged:
+Updates 976–3250. The weight-decay strength $`\lambda_t`$ is recomputed every step so that, to first order, the step leaves the squared norm of $`W`$ unchanged:
 
-$$
+```math
 \begin{aligned}
 \lambda_t &= \frac{\tfrac{1}{2}\gamma_t \lVert Q_t \rVert^2 - \langle W_t, Q_t \rangle}{\lVert W_t \rVert^2} \\
 W_{t+1} &= (1 - \gamma_t \lambda_t)\, W_t - \gamma_t Q_t
 \end{aligned}
-$$
+```
 
 Source: `outputs/muon-radial/train.py:L231-L254` (mode `adaptive`), switch at `train.py:L491`.
 
-$\lambda_t$ is computed in float32 and may be negative, in which case the matrix grows slightly.
+$`\lambda_t`$ is computed in float32 and may be negative, in which case the matrix grows slightly.
 
 <a id="modified-muonh-fixed-radius"></a>
 
@@ -73,12 +73,12 @@ $\lambda_t$ is computed in float32 and may be negative, in which case the matrix
 
 Updates 976–3250. Take the ordinary Muon step with no weight decay, then rescale the result back to the norm the matrix had before the step:
 
-$$
+```math
 \begin{aligned}
 V_t &= W_t - \gamma_t Q_t \\
 W_{t+1} &= \lVert W_t \rVert \, \frac{V_t}{\lVert V_t \rVert}
 \end{aligned}
-$$
+```
 
 Source: `outputs/muon-radial/train-postnorm.py:L253-L259` (mode `postnorm`), switch at `train-postnorm.py:L504`.
 
@@ -90,24 +90,24 @@ Each matrix keeps the radius it had after update 975 for the rest of training.
 
 Update 976 is identical to rule 2. From update 977 on, the radius takes one gradient-descent step on its logarithm each update:
 
-$$
+```math
 \begin{aligned}
 V_t &= W_t - \gamma_t Q_t \\
 \rho_t &= \langle g_t, W_t \rangle \\
 r_{t+1} &= \lVert W_t \rVert \, \exp(-\eta_r \, \rho_t) \\
 W_{t+1} &= r_{t+1} \, \frac{V_t}{\lVert V_t \rVert}
 \end{aligned}
-$$
+```
 
 Source: `outputs/muon-radial/train-hyperradius.py:L232-L266` (mode `hyperradius`), switch and `learn_radius` flag at `train-hyperradius.py:L520-L521`. The seed-1 runs used `train-radius-seed1.py:L233-L267`, which has the same update and adds only logging.
 
 | Symbol | Meaning |
 |---|---|
-| $\rho_t$ | $\langle g_t, W_t \rangle$ is the derivative of the average loss with respect to $\log \lVert W \rVert$. Positive means shrinking this matrix would lower the loss |
-| $\eta_r$ | Radius learning rate, 1. Constant: it does **not** follow the $\gamma_t$ cooldown |
-| $r_{t+1}$ | The new radius of the matrix |
+| $`\rho_t`$ | $`\langle g_t, W_t \rangle`$ is the derivative of the average loss with respect to $`\log \lVert W \rVert`$. Positive means shrinking this matrix would lower the loss |
+| $`\eta_r`$ | Radius learning rate, 1. Constant: it does **not** follow the $`\gamma_t`$ cooldown |
+| $`r_{t+1}`$ | The new radius of the matrix |
 
-$g_t$ is read from the raw gradient before the momentum code overwrites it, so the radius step uses this batch's gradient, not the momentum.
+$`g_t`$ is read from the raw gradient before the momentum code overwrites it, so the radius step uses this batch's gradient, not the momentum.
 
 ## Results
 

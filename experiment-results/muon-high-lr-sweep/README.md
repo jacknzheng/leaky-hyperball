@@ -4,9 +4,9 @@
 
 ## Update rule
 
-For each hidden weight matrix $W_t \in \mathbb{R}^{m \times n}$ (summed-over-tokens gradient $G_t$, step $t$, update number $t+1$):
+For each hidden weight matrix $`W_t \in \mathbb{R}^{m \times n}`$ (summed-over-tokens gradient $`G_t`$, step $`t`$, update number $`t+1`$):
 
-$$
+```math
 \begin{aligned}
 B_t &= \mu B_{t-1} + (1-\mu)\, G_t \\
 N_t &= (1-\mu)\, G_t + \mu B_t \\
@@ -15,28 +15,28 @@ Q_t &= \sqrt{\max(1, m/n)}\; \operatorname{msign}(N_t) \\
 b_t &= \frac{\langle W_t, Q_t \rangle}{\lVert W_t \rVert^2} \\
 W_{t+1} &= (1 - \gamma_t \lambda_t)\, W_t - \gamma_t Q_t
 \end{aligned}
-$$
+```
 
-$$
+```math
 \begin{aligned}
 \text{baseline (fixed):} \quad & \lambda_t = 0.05 \\
 \text{scheduled (LR-proportional):} \quad & \lambda_t = 0.05\, k_t \\
 \text{radial (corrected):} \quad & \lambda_t = 0.05\, k_t + (k_t - 1)\, b_t
 \end{aligned}
-$$
+```
 
 Source: `train.py:L178-L203` (msign and Muon proposal), `train.py:L232-L255` (decay rules and step), `train.py:L392-L401` (LR schedule). This `train.py` is byte-identical to [../muon-reference-sweep/train.py](../muon-reference-sweep/train.py) (SHA256 `4114f6bf…dee169`).
 
 | Symbol | Meaning |
 |---|---|
-| $W_t$ | One hidden weight matrix (72 in total) |
-| $G_t$ | Gradient of the loss summed over the 524,288 tokens of the batch |
-| $B_t$, $N_t$, $\mu$ | Momentum buffer, Nesterov blend, momentum coefficient 0.95 |
-| $\operatorname{msign}$ | "Matrix sign": sets every singular value to 1 (12 bf16 Newton–Schulz iterations) |
-| $Q_t$ | The Muon proposal |
-| $\gamma_t$, $k_t$ | Matrix LR (flat 30%, then linear to 0) and its fraction of the peak |
-| $b_t$ | Radial part of the Muon step relative to $W$'s size |
-| $\lambda_t$ | Weight-decay strength; reference decay 0.05 at reference LR = this run's peak |
+| $`W_t`$ | One hidden weight matrix (72 in total) |
+| $`G_t`$ | Gradient of the loss summed over the 524,288 tokens of the batch |
+| $`B_t`$, $`N_t`$, $`\mu`$ | Momentum buffer, Nesterov blend, momentum coefficient 0.95 |
+| $`\operatorname{msign}`$ | "Matrix sign": sets every singular value to 1 (12 bf16 Newton–Schulz iterations) |
+| $`Q_t`$ | The Muon proposal |
+| $`\gamma_t`$, $`k_t`$ | Matrix LR (flat 30%, then linear to 0) and its fraction of the peak |
+| $`b_t`$ | Radial part of the Muon step relative to $`W`$'s size |
+| $`\lambda_t`$ | Weight-decay strength; reference decay 0.05 at reference LR = this run's peak |
 
 ## Settings
 

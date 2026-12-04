@@ -19,11 +19,11 @@ These experiments continue modded-nanogpt from update 975 through update 3250, u
 
 ## Update rules
 
-Every run below updates each of the 72 hidden weight matrices $W$ (gradient $G_t$, update $t$) from the same step-975 ordinary-Muon checkpoint. They share one preconditioner recipe and differ in (a) whether tokens are weighted in the covariance, (b) how the step is sized, and (c) whether the weight norm is held fixed.
+Every run below updates each of the 72 hidden weight matrices $`W`$ (gradient $`G_t`$, update $`t`$) from the same step-975 ordinary-Muon checkpoint. They share one preconditioner recipe and differ in (a) whether tokens are weighted in the covariance, (b) how the step is sized, and (c) whether the weight norm is held fixed.
 
-**Shared preconditioner** (recomputed every $k$ updates; $P$ is reused in between):
+**Shared preconditioner** (recomputed every $`k`$ updates; $`P`$ is reused in between):
 
-$$
+```math
 \begin{aligned}
 \text{weighted: } C_t &= \frac{1}{N}\sum_{i} \frac{x_i x_i^\top}{\max\!\left(\lVert W_{t-1} x_i \rVert^2,\ f_t\right)}, \qquad f_t = \max\!\left(10^{-12},\ 10^{-6}\cdot \tfrac{1}{N}\textstyle\sum_j \lVert W_{t-1} x_j \rVert^2\right) \\
 \text{plain: } C_t &= \frac{1}{N}\sum_{i} x_i x_i^\top \\
@@ -31,32 +31,32 @@ $$
 P_t &= \left(\bar C_t^{+} + \delta_t I\right)^{-1/2}, \qquad \delta_t = \max\!\left(10^{-12},\ 0.01\cdot \operatorname{tr}(\bar C_t)/n\right) \\
 M_t &= 0.95\,M_{t-1} + 0.05\,G_t, \qquad N_t = 0.05\,G_t + 0.95\,M_t
 \end{aligned}
-$$
+```
 
-($\bar C^{+}$ = negative rounding-error eigenvalues clipped to 0; $n$ = input width; $\operatorname{msign}$ = matrix sign via 12 Newton–Schulz iterations.)
+($`\bar C^{+}`$ = negative rounding-error eigenvalues clipped to 0; $`n`$ = input width; $`\operatorname{msign}`$ = matrix sign via 12 Newton–Schulz iterations.)
 
-**Earlier covariance step** — [covariance-cadence](covariance-cadence/README.md) (weighted, $k$ = 15/5/1, and historical 25), plain arm of [covariance-ablation](covariance-ablation/README.md) (plain, $k$ = 1); peak LR 0.0275:
+**Earlier covariance step** — [covariance-cadence](covariance-cadence/README.md) (weighted, $`k`$ = 15/5/1, and historical 25), plain arm of [covariance-ablation](covariance-ablation/README.md) (plain, $`k`$ = 1); peak LR 0.0275:
 
-$$
+```math
 W_t = (1 - 0.05\,\eta_t)\,W_{t-1} - \eta_t\,\frac{\operatorname{msign}(N_t P_t)}{\lVert \operatorname{msign}(N_t P_t) \rVert_F}\,P_t
-$$
+```
 
-**Weight-only radius** — fixed arm of [covariance-ablation](covariance-ablation/README.md) (weighted, $k$ = 1, no decay, $r = \lVert W_{976} \rVert_F$):
+**Weight-only radius** — fixed arm of [covariance-ablation](covariance-ablation/README.md) (weighted, $`k`$ = 1, no decay, $`r = \lVert W_{976} \rVert_F`$):
 
-$$
+```math
 \tilde W_t = W_{t-1} - \eta_t\,\frac{\operatorname{msign}(N_t P_t)}{\lVert \operatorname{msign}(N_t P_t) \rVert_F}\,P_t, \qquad W_t = r\,\frac{\tilde W_t}{\lVert \tilde W_t \rVert_F}
-$$
+```
 
-**Full MuonH** — [weighted-muonh](weighted-muonh/README.md) ($k$ = 25), [weighted-muonh-15](weighted-muonh-15/README.md) ($k$ = 15), [weighted-muonh-eighth](weighted-muonh-eighth/README.md) ($k$ = 25, 1/8 sample), [weighted-muonh-sample8-refresh5](weighted-muonh-sample8-refresh5/README.md) ($k$ = 5, 1/8 sample): weighted, peak LR 0.018, $r = \lVert W_{975} \rVert_F$. [full-muonh-plain](full-muonh-plain/README.md): plain, $k$ = 1, peak LR 0.0275, update 976 uses the earlier step and then $r = \lVert W_{976} \rVert_F$.
+**Full MuonH** — [weighted-muonh](weighted-muonh/README.md) ($`k`$ = 25), [weighted-muonh-15](weighted-muonh-15/README.md) ($`k`$ = 15), [weighted-muonh-eighth](weighted-muonh-eighth/README.md) ($`k`$ = 25, 1/8 sample), [weighted-muonh-sample8-refresh5](weighted-muonh-sample8-refresh5/README.md) ($`k`$ = 5, 1/8 sample): weighted, peak LR 0.018, $`r = \lVert W_{975} \rVert_F`$. [full-muonh-plain](full-muonh-plain/README.md): plain, $`k`$ = 1, peak LR 0.0275, update 976 uses the earlier step and then $`r = \lVert W_{976} \rVert_F`$.
 
-$$
+```math
 \begin{aligned}
 D_t &= \operatorname{msign}(N_t P_t)\,P_t \\
 \tilde W_t &= W_{t-1} - \eta_t\,r\,\frac{D_t}{\lVert D_t \rVert_F}, \qquad W_t = r\,\frac{\tilde W_t}{\lVert \tilde W_t \rVert_F}
 \end{aligned}
-$$
+```
 
-All runs: $\eta_t = \eta_{\text{peak}}\cdot\min\!\left(1,\ (1 - s/3250)/0.7\right)$ with zero-based update index $s \ge 975$, i.e. linear decay to 0 at update 3250.
+All runs: $`\eta_t = \eta_{\text{peak}}\cdot\min\!\left(1,\ (1 - s/3250)/0.7\right)`$ with zero-based update index $`s \ge 975`$, i.e. linear decay to 0 at update 3250.
 
 Source: `weighted-muonh/train.py:L78-L98, L232-L258, L285-L306, L560-L563`; `covariance-cadence/train.py:L78-L98, L240-L259, L285-L316, L557-L560`; `covariance-ablation/source/train.py:L88, L315-L323`; `full-muonh-plain/source/train.py:L87, L312-L325`. Each sub-folder README gives the full rule with a symbol table.
 

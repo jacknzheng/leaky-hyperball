@@ -4,9 +4,9 @@
 
 ## Update rule
 
-For each hidden weight matrix $W \in \mathbb{R}^{m \times n}$ (gradient $G_t$, update $t \ge 1$):
+For each hidden weight matrix $`W \in \mathbb{R}^{m \times n}`$ (gradient $`G_t`$, update $`t \ge 1`$):
 
-$$
+```math
 \begin{aligned}
 M_t &= \mu M_{t-1} + (1-\mu)\, G_t, \qquad M_0 = 0 \\
 D_t &= (1-\mu)\, G_t + \mu M_t \\
@@ -19,28 +19,28 @@ O_t &= \operatorname{msign}(D_t P_k) \\
 Q_t &= \frac{O_t}{\max(\lVert O_t \rVert_F,\ 10^{-30})}\, P_k \\
 W_t &= (1 - 0.05\, \eta_t)\, W_{t-1} - \eta_t\, Q_t
 \end{aligned}
-$$
+```
 
 Source: `train.py:L79-L98` (weighted covariance), `train.py:L240-L259` (inverse root and normalized update), `train.py:L278-L293` (EMA, refresh, weight decay and step), `train.py:L499` and `train.py:L528-L531` (refresh cadence, LR schedule). `run/source.py` is byte-identical to `train.py`.
 
 | Symbol | Meaning |
 |---|---|
-| $W$ | one of the 72 hidden weight matrices ($m$ outputs × $n$ inputs) |
-| $G_t$, $M_t$, $D_t$ | gradient, momentum buffer (starts at zero), Nesterov look-ahead direction |
-| $\mu$ | momentum coefficient, 0.95 |
-| $x_i$, $N$ | input to $W$ for token $i$ (bias excluded); every token of the batch on all 8 GPUs (no sampling) |
-| $f$ | floor on the squared output norm; it is active at the start because the projection matrices are initialized to zero, so $W x = 0$ |
-| $\hat\Sigma_k$, $S_k$ | fresh and smoothed (95% old / 5% new) weighted covariance |
-| $\lambda_k$ | damping, 1% of the mean eigenvalue |
-| $P_k$ | $(S_k + \lambda_k I)^{-1/2}$, held fixed between refreshes |
-| $\operatorname{msign}$ | approximate polar factor (12 bfloat16 Newton–Schulz iterations) |
-| $O_t$ | whitened polar factor, made unit-size before the outer $P_k$ |
-| $\eta_t$ | $0.0275 \cdot \min\!\big(1,\ (1 - s/3250)/0.7\big)$ at zero-based step $s$ (flat to update 975, then linear to 0) |
+| $`W`$ | one of the 72 hidden weight matrices ($`m`$ outputs × $`n`$ inputs) |
+| $`G_t`$, $`M_t`$, $`D_t`$ | gradient, momentum buffer (starts at zero), Nesterov look-ahead direction |
+| $`\mu`$ | momentum coefficient, 0.95 |
+| $`x_i`$, $`N`$ | input to $`W`$ for token $`i`$ (bias excluded); every token of the batch on all 8 GPUs (no sampling) |
+| $`f`$ | floor on the squared output norm; it is active at the start because the projection matrices are initialized to zero, so $`W x = 0`$ |
+| $`\hat\Sigma_k`$, $`S_k`$ | fresh and smoothed (95% old / 5% new) weighted covariance |
+| $`\lambda_k`$ | damping, 1% of the mean eigenvalue |
+| $`P_k`$ | $`(S_k + \lambda_k I)^{-1/2}`$, held fixed between refreshes |
+| $`\operatorname{msign}`$ | approximate polar factor (12 bfloat16 Newton–Schulz iterations) |
+| $`O_t`$ | whitened polar factor, made unit-size before the outer $`P_k`$ |
+| $`\eta_t`$ | $`0.0275 \cdot \min\!\big(1,\ (1 - s/3250)/0.7\big)`$ at zero-based step $`s`$ (flat to update 975, then linear to 0) |
 
 ## Settings
 - Seed 0; baseline initializer (all 173 initial tensors bit-identical to the Muon baseline; [initialization test](initialization-test.json)); 3,250 updates; no loss-gap early stopping.
 - Peak matrix LR 0.0275, flat for 30% then linear cooldown; matrix weight decay 0.05 (decoupled); no shape multiplier.
-- Covariance: all tokens, refresh every 25 updates from update 1 (130 refreshes), EMA 0.95, relative damping 0.01, floor $10^{-6}$ / $10^{-12}$.
+- Covariance: all tokens, refresh every 25 updates from update 1 (130 refreshes), EMA 0.95, relative damping 0.01, floor $`10^{-6}`$ / $`10^{-12}`$.
 - Auxiliary AdamW unchanged from the baseline (0.7 / 0.004 / 0.015, betas (0.8, 0.95), eps 1e-10, decay 0.001).
 - 8× H100 SXM (Runpod), PyTorch 2.11.0+cu128, Python 3.12; 524,288 tokens/update; validation 10,485,760 tokens.
 

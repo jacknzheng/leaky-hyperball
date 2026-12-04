@@ -2,9 +2,9 @@
 
 Exact single-rule swap on Track 3 Record #27 / PR #302 (`20260518_soaph`, [`source/train_soaph_pr302.py`](source/train_soaph_pr302.py)), preserving architecture, initialization, seed 1, AdamW aux groups, constant `momentum = 0.95`, Hyperball (`scale_invariant_update_`), `lr = 0.018`, `lr_steps = 3200`, `lr_power = 1.25`, `lr_floor = 0.0`, and `train_steps = 3125` verbatim on 4× `NVIDIA H100 80GB HBM3` (`PyTorch 2.8.0+cu128`).
 
-- **Baseline (`pr302_baseline`):** $\beta_s = 0.0$, $\beta_L = \beta_R = \beta_2 = 0.90$, $\gamma = 0$, $\sqrt{S_t} + \varepsilon$ ([result.json](pr302_baseline/result.json))
-- **Slow-EMA Undamped (`pr302_slow_ema_bs090_blr095_vg0`):** $\beta_s = 0.90$, $\beta_L = \beta_R = 0.95$, $\beta_2 = 0.90$, $\gamma = 0$, $\sqrt{S_t} + \varepsilon$ ([result.json](pr302_slow_ema_bs090_blr095_vg0/result.json))
-- **Slow-EMA Damped (`pr302_slow_ema_bs090_blr095_vg001`):** $\beta_s = 0.90$, $\beta_L = \beta_R = 0.95$, $\beta_2 = 0.90$, $\gamma = 0.01$, $\sqrt{S_t + \gamma \bar{S}_t + \varepsilon^2}$ ([result.json](pr302_slow_ema_bs090_blr095_vg001/result.json))
+- **Baseline (`pr302_baseline`):** $`\beta_s = 0.0`$, $`\beta_L = \beta_R = \beta_2 = 0.90`$, $`\gamma = 0`$, $`\sqrt{S_t} + \varepsilon`$ ([result.json](pr302_baseline/result.json))
+- **Slow-EMA Undamped (`pr302_slow_ema_bs090_blr095_vg0`):** $`\beta_s = 0.90`$, $`\beta_L = \beta_R = 0.95`$, $`\beta_2 = 0.90`$, $`\gamma = 0`$, $`\sqrt{S_t} + \varepsilon`$ ([result.json](pr302_slow_ema_bs090_blr095_vg0/result.json))
+- **Slow-EMA Damped (`pr302_slow_ema_bs090_blr095_vg001`):** $`\beta_s = 0.90`$, $`\beta_L = \beta_R = 0.95`$, $`\beta_2 = 0.90`$, $`\gamma = 0.01`$, $`\sqrt{S_t + \gamma \bar{S}_t + \varepsilon^2}`$ ([result.json](pr302_slow_ema_bs090_blr095_vg001/result.json))
 
 ## Validation Loss Trajectory (FineWeb-10B Held-Out, 10,485,760 Tokens, Seed 1)
 
@@ -39,5 +39,5 @@ Exact single-rule swap on Track 3 Record #27 / PR #302 (`20260518_soaph`, [`sour
 ## Key Findings
 
 1. **`v_gamma = 0.01` over-damping accounted for ~42% (`0.00286` nats) of the original `+0.00676` deficit.** Removing it restored preconditioner dynamic range (`13.2×` at step 125, `6.1–6.5×` late) and lifted late update stable rank above baseline (`192–205` vs `168–172`).
-2. **The remaining `+0.00390` deficit is intrinsic to the $H_t$ basis (with $\beta_{L,R}=0.95$).** Undamped Slow-EMA closed to `+0.00151` at step 1,750–2,000 before losing `0.0024` nats back during late cooldown (steps 2,000–3,125).
-3. **Mechanism (EoS curvature visibility vs. basis stability):** $H_t = \text{EMA}(G_t)$ cut eigenvector rotation 2×, second-moment inconsistency 2–3×, and raised momentum alignment (`diagM`) 5–17×, but averaging $G_t$ before squaring cancels zero-mean high-curvature oscillations (`diagG` up to 4× lower, coordinate `snr_median` 25–36% lower across the entire run, `rel_activation_change` +5–9% larger).
+2. **The remaining `+0.00390` deficit is intrinsic to the $`H_t`$ basis (with $`\beta_{L,R}=0.95`$).** Undamped Slow-EMA closed to `+0.00151` at step 1,750–2,000 before losing `0.0024` nats back during late cooldown (steps 2,000–3,125).
+3. **Mechanism (EoS curvature visibility vs. basis stability):** $`H_t = \text{EMA}(G_t)`$ cut eigenvector rotation 2×, second-moment inconsistency 2–3×, and raised momentum alignment (`diagM`) 5–17×, but averaging $`G_t`$ before squaring cancels zero-mean high-curvature oscillations (`diagG` up to 4× lower, coordinate `snr_median` 25–36% lower across the entire run, `rel_activation_change` +5–9% larger).

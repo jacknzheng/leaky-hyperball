@@ -1,12 +1,12 @@
 # Matched-step whitened MuonH from the update-975 checkpoint (7 arms)
 
-**What this run changes:** every arm resumes the same seed-0 ordinary-Muon checkpoint at update 975 (validation 3.66833) and replaces the matrix update with a covariance-whitened direction whose size is rescaled to match the output change of Muon's own step, then projected back to the matrix's update-975 norm. The baseline is the same rule with whitening switched off (damping $10^6$), i.e. "MuonH control"; arms vary the covariance weighting, damping, step-size multiplier and when whitening starts.
+**What this run changes:** every arm resumes the same seed-0 ordinary-Muon checkpoint at update 975 (validation 3.66833) and replaces the matrix update with a covariance-whitened direction whose size is rescaled to match the output change of Muon's own step, then projected back to the matrix's update-975 norm. The baseline is the same rule with whitening switched off (damping $`10^6`$), i.e. "MuonH control"; arms vary the covariance weighting, damping, step-size multiplier and when whitening starts.
 
 ## Update rule
 
-For each hidden weight matrix $W \in \mathbb{R}^{m \times n}$ (gradient $G_t$, update $t > 975$):
+For each hidden weight matrix $`W \in \mathbb{R}^{m \times n}`$ (gradient $`G_t`$, update $`t > 975`$):
 
-$$
+```math
 \begin{aligned}
 M_t &= \mu M_{t-1} + (1-\mu)\, G_t \\
 D_t &= (1-\mu)\, G_t + \mu M_t \\
@@ -20,48 +20,48 @@ c_t &= \frac{\sqrt{\operatorname{tr}(Q_t S_k Q_t^\top)}}{\sqrt{\operatorname{tr}
 W' &= W_{t-1} - \rho\, \eta_t\, c_t\, U_t \\
 W_t &= r_{975}\, \frac{W'}{\lVert W' \rVert_F}
 \end{aligned}
-$$
+```
 
 Source: `train.py:L79-L99` (weighted/plain covariance), `train.py:L233-L255` (inverse root, Muon step, whitened direction, size matching), `train.py:L281-L305` (EMA, damping switch, step and radius projection), `train.py:L529` and `train.py:L550-L557` (refresh cadence and sampling), `train.py:L575-L578` (LR schedule)
 
-With $d = 10^6$, $P_k \approx c I$, so $c_t U_t = Q_t$ and the rule reduces to "Muon step, then project to the update-975 radius" (the MuonH control).
+With $`d = 10^6`$, $`P_k \approx c I`$, so $`c_t U_t = Q_t`$ and the rule reduces to "Muon step, then project to the update-975 radius" (the MuonH control).
 
 | Symbol | Meaning |
 |---|---|
-| $W$ | one of the 72 hidden weight matrices ($m$ outputs × $n$ inputs) |
-| $G_t$, $M_t$, $D_t$ | gradient, momentum buffer (restored from the Muon checkpoint), Nesterov look-ahead direction |
-| $\mu$ | momentum coefficient, 0.95 |
-| $x_i$, $N$ | input to $W$ for sampled token $i$ (bias excluded); $N$ = 65,536 sampled tokens |
-| $\omega_i$, $f$ | per-token weight; $f = \max(10^{-6} \cdot \text{global mean } \lVert W x \rVert^2,\ 10^{-12})$ |
-| $S_k$ | smoothed covariance (95% old / 5% new per refresh) |
-| $d$ | relative damping (arm setting); $10^6$ makes $P$ a multiple of the identity, i.e. no whitening |
-| $t_{\mathrm{switch}}$ | updates up to this point use $d_k = 10^6$; whitening applies from the first refresh after it |
-| $P_k$ | whitening matrix $(S_k + \lambda_k I)^{-1/2}$ |
-| $\operatorname{msign}$ | approximate polar factor (12 bfloat16 Newton–Schulz iterations) |
-| $Q_t$ | Muon's own step, used only as a size reference |
-| $U_t$ | whitened direction |
-| $c_t$ | scale making $U_t$ change the layer's outputs (measured with $S_k$) by as much as $Q_t$ would |
-| $\rho$ | step-ratio multiplier (arm setting) |
-| $\eta_t$ | $0.0275 \cdot \min\!\big(1,\ (1 - s/3250)/0.7\big)$ at zero-based step $s$ |
-| $r_{975}$ | fixed radius: the matrix's Frobenius norm at update 975 |
+| $`W`$ | one of the 72 hidden weight matrices ($`m`$ outputs × $`n`$ inputs) |
+| $`G_t`$, $`M_t`$, $`D_t`$ | gradient, momentum buffer (restored from the Muon checkpoint), Nesterov look-ahead direction |
+| $`\mu`$ | momentum coefficient, 0.95 |
+| $`x_i`$, $`N`$ | input to $`W`$ for sampled token $`i`$ (bias excluded); $`N`$ = 65,536 sampled tokens |
+| $`\omega_i`$, $`f`$ | per-token weight; $`f = \max(10^{-6} \cdot \text{global mean } \lVert W x \rVert^2,\ 10^{-12})`$ |
+| $`S_k`$ | smoothed covariance (95% old / 5% new per refresh) |
+| $`d`$ | relative damping (arm setting); $`10^6`$ makes $`P`$ a multiple of the identity, i.e. no whitening |
+| $`t_{\mathrm{switch}}`$ | updates up to this point use $`d_k = 10^6`$; whitening applies from the first refresh after it |
+| $`P_k`$ | whitening matrix $`(S_k + \lambda_k I)^{-1/2}`$ |
+| $`\operatorname{msign}`$ | approximate polar factor (12 bfloat16 Newton–Schulz iterations) |
+| $`Q_t`$ | Muon's own step, used only as a size reference |
+| $`U_t`$ | whitened direction |
+| $`c_t`$ | scale making $`U_t`$ change the layer's outputs (measured with $`S_k`$) by as much as $`Q_t`$ would |
+| $`\rho`$ | step-ratio multiplier (arm setting) |
+| $`\eta_t`$ | $`0.0275 \cdot \min\!\big(1,\ (1 - s/3250)/0.7\big)`$ at zero-based step $`s`$ |
+| $`r_{975}`$ | fixed radius: the matrix's Frobenius norm at update 975 |
 
 ## Settings
 
-| Arm | Weighting | Damping $d$ | Step ratio $\rho$ | Whitening from | Executed source |
+| Arm | Weighting | Damping $`d`$ | Step ratio $`\rho`$ | Whitening from | Executed source |
 |---|---|---|---|---|---|
 | weighted | weighted | 0.01 | 1.0 | update 976 | [results-weighted/source.py](results-weighted/source.py) |
 | plain | plain | 0.01 | 1.0 | update 976 | [results-plain/source.py](results-plain/source.py) |
 | weighted-d1 | weighted | 1.0 | 1.0 | update 976 | [results-weighted-d1/source.py](results-weighted-d1/source.py) |
-| control-d1e6 (no-whitening check) | weighted | $10^6$ | 1.0 | never | [results-control-d1e6/source.py](results-control-d1e6/source.py) |
+| control-d1e6 (no-whitening check) | weighted | $`10^6`$ | 1.0 | never | [results-control-d1e6/source.py](results-control-d1e6/source.py) |
 | weighted-half | weighted | 0.01 | 0.5 | update 976 | [results-weighted-half/source.py](results-weighted-half/source.py) |
-| control-half (MuonH ×0.5) | weighted | $10^6$ | 0.5 | never | [results-control-half/source.py](results-control-half/source.py) |
-| late2600 | weighted | 0.01 | 1.0 | update 2,601 ($t_{\mathrm{switch}}$ = 2,600) | [results-late2600/source.py](results-late2600/source.py) |
+| control-half (MuonH ×0.5) | weighted | $`10^6`$ | 0.5 | never | [results-control-half/source.py](results-control-half/source.py) |
+| late2600 | weighted | 0.01 | 1.0 | update 2,601 ($`t_{\mathrm{switch}}`$ = 2,600) | [results-late2600/source.py](results-late2600/source.py) |
 
 - Shared: seed 0; resume the audited update-975 checkpoint (model, AdamW, Muon momentum, RNG, data position); planned stop 3,250 updates; peak matrix LR 0.0275, flat to 30% then linear cooldown to 3,250; matrix weight decay 0.
-- Covariance: each of 8 GPUs samples 8 of its 64 sequences (65,536 tokens globally), seed $91237 + 8\,s + \text{rank}$; refresh every 25 updates from update 976; EMA 0.95; floor $10^{-6}$ relative / $10^{-12}$ absolute.
+- Covariance: each of 8 GPUs samples 8 of its 64 sequences (65,536 tokens globally), seed $`91237 + 8\,s + \text{rank}`$; refresh every 25 updates from update 976; EMA 0.95; floor $`10^{-6}`$ relative / $`10^{-12}`$ absolute.
 - Auxiliary AdamW 0.7 / 0.004 / 0.015, betas (0.8, 0.95), eps 1e-10, decay 0.001.
 - 8× NVIDIA H100 80GB HBM3, PyTorch 2.11.0+cu128; 524,288 tokens/update; validation 10,485,760 tokens.
-- Note: four different trainer versions were executed (see SHA in each `config.json`). Older versions hard-code $\rho = 1$ and/or $t_{\mathrm{switch}} = 975$ (and `weighted` hard-codes $d = 0.01$); otherwise the update math is identical to [train.py](train.py), which matches the `control-half` and `late2600` sources byte for byte.
+- Note: four different trainer versions were executed (see SHA in each `config.json`). Older versions hard-code $`\rho = 1`$ and/or $`t_{\mathrm{switch}} = 975`$ (and `weighted` hard-codes $`d = 0.01`$); otherwise the update math is identical to [train.py](train.py), which matches the `control-half` and `late2600` sources byte for byte.
 
 ## Results
 

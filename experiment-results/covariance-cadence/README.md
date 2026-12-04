@@ -4,9 +4,9 @@
 
 ## Update rule
 
-For each of the 72 hidden weight matrices $W$ (gradient $G_t$, update $t$). Every $k$ updates ($k$ = 15, 5 or 1) the covariance and preconditioner are recomputed on the full batch; in between, the last $P$ is reused.
+For each of the 72 hidden weight matrices $`W`$ (gradient $`G_t`$, update $`t`$). Every $`k`$ updates ($`k`$ = 15, 5 or 1) the covariance and preconditioner are recomputed on the full batch; in between, the last $`P`$ is reused.
 
-$$
+```math
 \begin{aligned}
 f_t &= \max\!\left(10^{-12},\ 10^{-6}\cdot \tfrac{1}{N}\textstyle\sum_{j} \lVert W_{t-1} x_j \rVert^2\right) \\
 C_t &= \frac{1}{N}\sum_{i=1}^{N} \frac{x_i x_i^\top}{\max\!\left(\lVert W_{t-1} x_i \rVert^2,\ f_t\right)} \\
@@ -17,25 +17,25 @@ N_t &= 0.05\, G_t + 0.95\, M_t \\
 Q_t &= \operatorname{msign}(N_t P) \\
 W_t &= (1 - 0.05\,\eta_t)\, W_{t-1} - \eta_t\, \frac{Q_t}{\lVert Q_t \rVert_F}\, P
 \end{aligned}
-$$
+```
 
-with $\eta_t = 0.0275 \cdot \min\!\left(1,\ (1 - s/3250)/0.7\right)$, $s$ = zero-based update index (975 … 3249), i.e. linear decay to 0.
+with $`\eta_t = 0.0275 \cdot \min\!\left(1,\ (1 - s/3250)/0.7\right)`$, $`s`$ = zero-based update index (975 … 3249), i.e. linear decay to 0.
 
 Source: `covariance-muon-archive/covariance-cadence/train.py:L78-L98` (covariance), `L240-L247` (inverse root), `L250-L259` (direction), `L285-L316` (refresh, decay, step), `L557-L560` (schedule). The 1250 → 3250 continuation used [`train-continuation.py`](../covariance-muon-archive/covariance-cadence/train-continuation.py), with identical update code at `L251-L259` and `L315-L316`.
 
 | Symbol | Meaning |
 |---|---|
-| $x_i$ | The input vector this layer saw for token $i$; $N$ = 524,288 tokens |
-| $f_t$ | Floor on the squared output size, so near-silent tokens do not dominate |
-| $C_t$ | Weighted covariance: average of $x x^\top$, each token weighted by one over its squared output size |
-| $\bar C_t$ | Running average (EMA) of $C$, updated once per refresh |
-| $\lambda, V$ | Eigenvalues and eigenvectors of $\bar C_t$ |
-| $\delta_t$ | Damping, 1% of the mean eigenvalue; $n$ = input width of $W$ |
-| $P$ | Preconditioner: inverse square root of the damped covariance |
-| $M_t$, $N_t$ | Momentum and its Nesterov-style blend with the current gradient |
-| $\operatorname{msign}(A)$ | Matrix sign / polar factor (all singular values set to 1), via 12 bfloat16 Newton–Schulz iterations |
-| $Q_t / \lVert Q_t \rVert_F$ | Matrix sign scaled to unit Frobenius norm before the outer $P$, so the final step size is set by $P$ |
-| $\eta_t$ | Learning rate; 0.05 is the decoupled weight decay |
+| $`x_i`$ | The input vector this layer saw for token $`i`$; $`N`$ = 524,288 tokens |
+| $`f_t`$ | Floor on the squared output size, so near-silent tokens do not dominate |
+| $`C_t`$ | Weighted covariance: average of $`x x^\top`$, each token weighted by one over its squared output size |
+| $`\bar C_t`$ | Running average (EMA) of $`C`$, updated once per refresh |
+| $`\lambda, V`$ | Eigenvalues and eigenvectors of $`\bar C_t`$ |
+| $`\delta_t`$ | Damping, 1% of the mean eigenvalue; $`n`$ = input width of $`W`$ |
+| $`P`$ | Preconditioner: inverse square root of the damped covariance |
+| $`M_t`$, $`N_t`$ | Momentum and its Nesterov-style blend with the current gradient |
+| $`\operatorname{msign}(A)`$ | Matrix sign / polar factor (all singular values set to 1), via 12 bfloat16 Newton–Schulz iterations |
+| $`Q_t / \lVert Q_t \rVert_F`$ | Matrix sign scaled to unit Frobenius norm before the outer $`P`$, so the final step size is set by $`P`$ |
+| $`\eta_t`$ | Learning rate; 0.05 is the decoupled weight decay |
 
 The full rule with every symbol is also in the [archive README for this experiment](../covariance-muon-archive/covariance-cadence/README.md).
 

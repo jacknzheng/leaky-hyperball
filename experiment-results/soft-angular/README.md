@@ -4,9 +4,9 @@
 
 ## Update rule
 
-For each hidden weight matrix $W_t \in \mathbb{R}^{m \times n}$ (maps an input $x \in \mathbb{R}^n$ to $W_t x$), summed-over-tokens gradient $G_t$, step $t$ (update number $t+1$), for updates 976–2225:
+For each hidden weight matrix $`W_t \in \mathbb{R}^{m \times n}`$ (maps an input $`x \in \mathbb{R}^n`$ to $`W_t x`$), summed-over-tokens gradient $`G_t`$, step $`t`$ (update number $`t+1`$), for updates 976–2225:
 
-$$
+```math
 \begin{aligned}
 B_t &= 0.95\, B_{t-1} + 0.05\, G_t \\
 M_t &= \big(0.05\, G_t + 0.95\, B_t\big) / 524288 \\
@@ -17,25 +17,25 @@ P &= \big(\tilde{\Sigma} + \epsilon I\big)^{-1} \\
 \lambda_t &= \lambda_{\text{base}} \cdot \gamma_t / 0.0275 \\
 W_{t+1} &= (1 - 0.05\,\gamma_t)\, W_t - \lambda_t\, M_t P
 \end{aligned}
-$$
+```
 
-with floor $f_t = \max(10^{-12},\ 10^{-6} \cdot \operatorname{mean}_x \lVert W_t x \rVert^2)$ and damping $\epsilon = \max(10^{-12},\ 0.01 \cdot \operatorname{tr}(\tilde{\Sigma}) / n)$. Negative round-off eigenvalues of $\tilde{\Sigma}$ are clipped to 0 before adding $\epsilon$. $P$ is held fixed between refreshes.
+with floor $`f_t = \max(10^{-12},\ 10^{-6} \cdot \operatorname{mean}_x \lVert W_t x \rVert^2)`$ and damping $`\epsilon = \max(10^{-12},\ 0.01 \cdot \operatorname{tr}(\tilde{\Sigma}) / n)`$. Negative round-off eigenvalues of $`\tilde{\Sigma}`$ are clipped to 0 before adding $`\epsilon`$. $`P`$ is held fixed between refreshes.
 
-Source: `train.py:L79-L98` (covariance $S_t$ and floor), `train.py:L237-L242` (damped inverse), `train.py:L274-L289` (covariance EMA, momentum, direction), `train.py:L299-L350` (one-time calibration of $\lambda_{\text{base}}$), `train.py:L360-L365` (weight step), `train.py:L548` (refresh cadence), `train.py:L580-L583` (LR schedule). `run/source.py` is byte-identical to `train.py`.
+Source: `train.py:L79-L98` (covariance $`S_t`$ and floor), `train.py:L237-L242` (damped inverse), `train.py:L274-L289` (covariance EMA, momentum, direction), `train.py:L299-L350` (one-time calibration of $`\lambda_{\text{base}}`$), `train.py:L360-L365` (weight step), `train.py:L548` (refresh cadence), `train.py:L580-L583` (LR schedule). `run/source.py` is byte-identical to `train.py`.
 
 | Symbol | Meaning |
 |---|---|
-| $W_t$ | One hidden weight matrix (72 in total) |
-| $G_t$ | Gradient of the loss summed over the 524,288 tokens of the batch |
-| $B_t$ | Momentum buffer (kept in summed-gradient units, as in the parent checkpoint) |
-| $M_t$ | Nesterov momentum blend, divided by the token count (mean-token-loss units) |
-| $x$ | One token's input vector to this matrix |
-| $S_t$ | Input covariance where each token is down-weighted by how large its output $W x$ is |
-| $\tilde{\Sigma}$ | Running average of $S_t$, updated every 25 updates |
-| $P$ | Damped inverse of $\tilde{\Sigma}$: it amplifies input directions that are rarely seen |
-| $\gamma_t$ | Scheduled Muon learning rate, now only used for weight decay and to cool down $\lambda_t$ |
-| $\lambda_t$ | Step size. $\lambda_{\text{base}} = 0.13949$ was solved once at update 976 so the RMS feature angle matched Muon's (0.010217 rad) |
-| $\epsilon$ | Damping: 1% of the average eigenvalue of $\tilde{\Sigma}$ |
+| $`W_t`$ | One hidden weight matrix (72 in total) |
+| $`G_t`$ | Gradient of the loss summed over the 524,288 tokens of the batch |
+| $`B_t`$ | Momentum buffer (kept in summed-gradient units, as in the parent checkpoint) |
+| $`M_t`$ | Nesterov momentum blend, divided by the token count (mean-token-loss units) |
+| $`x`$ | One token's input vector to this matrix |
+| $`S_t`$ | Input covariance where each token is down-weighted by how large its output $`W x`$ is |
+| $`\tilde{\Sigma}`$ | Running average of $`S_t`$, updated every 25 updates |
+| $`P`$ | Damped inverse of $`\tilde{\Sigma}`$: it amplifies input directions that are rarely seen |
+| $`\gamma_t`$ | Scheduled Muon learning rate, now only used for weight decay and to cool down $`\lambda_t`$ |
+| $`\lambda_t`$ | Step size. $`\lambda_{\text{base}} = 0.13949`$ was solved once at update 976 so the RMS feature angle matched Muon's (0.010217 rad) |
+| $`\epsilon`$ | Damping: 1% of the average eigenvalue of $`\tilde{\Sigma}`$ |
 
 ## Settings
 

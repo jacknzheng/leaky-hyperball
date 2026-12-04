@@ -6,18 +6,18 @@
 
 ## Forward rule
 
-$$
+```math
 \begin{aligned}
 u &= \operatorname{RMSNorm}(x;\, g) \\
 a &= \operatorname{sigmoid}(\theta_\alpha) \\
 M &= (1-a)\,I + a\,P \\
 y &= u\,M = (1-a)\,u + a\,u\,P
 \end{aligned}
-$$
+```
 
 Refresh, every R = 32 steps while step ≤ 0.85·T (after that P is frozen), run after the optimizer step:
 
-$$
+```math
 \begin{aligned}
 \hat C &= \frac{1}{n}\,U^{\top} U \quad (u \text{ from up to 4,096 tokens per micro-batch, averaged over micro-batches}) \\
 C &\leftarrow (1-\beta)\,C + \beta\,\hat C \quad (\text{first refresh: } C = \hat C) \\
@@ -27,7 +27,7 @@ M_{\text{old}} &= (1-a)\,I + a\,P_{\text{old}}, \qquad M_{\text{new}} = (1-a)\,I
 W &\leftarrow W\, M_{\text{old}}\, M_{\text{new}}^{-1} \quad (\text{only if compensation is on}) \\
 B &\leftarrow B\, M_{\text{old}}^{-1}\, M_{\text{new}} \quad (\text{Muon momentum buffer of } W)
 \end{aligned}
-$$
+```
 
 Source (all in `../tear_labs_source/whitennorm.py`):
 - WhitenNorm forward `L77-L81`; covariance hook `L39-L50`; refresh + compensation `L83-L142`

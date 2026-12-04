@@ -1,12 +1,12 @@
 # Muon weight-decay rules: tuned-LR sweep (0.0225, 0.025, 0.0275)
 
-**What this run changes:** plain Track 3 Muon, but the weight-decay strength $\lambda$ follows one of three rules: fixed (the baseline), proportional to the scheduled learning rate, or proportional plus a radial correction. Each rule is run at three peak learning rates and two seeds (18 runs).
+**What this run changes:** plain Track 3 Muon, but the weight-decay strength $`\lambda`$ follows one of three rules: fixed (the baseline), proportional to the scheduled learning rate, or proportional plus a radial correction. Each rule is run at three peak learning rates and two seeds (18 runs).
 
 ## Update rule
 
-For each hidden weight matrix $W_t \in \mathbb{R}^{m \times n}$ (summed-over-tokens gradient $G_t$, step $t$, update number $t+1$):
+For each hidden weight matrix $`W_t \in \mathbb{R}^{m \times n}`$ (summed-over-tokens gradient $`G_t`$, step $`t`$, update number $`t+1`$):
 
-$$
+```math
 \begin{aligned}
 B_t &= \mu B_{t-1} + (1-\mu)\, G_t \\
 N_t &= (1-\mu)\, G_t + \mu B_t \\
@@ -15,41 +15,41 @@ Q_t &= \sqrt{\max(1, m/n)}\; \operatorname{msign}(N_t) \\
 b_t &= \frac{\langle W_t, Q_t \rangle}{\lVert W_t \rVert^2} \\
 W_{t+1} &= (1 - \gamma_t \lambda_t)\, W_t - \gamma_t Q_t
 \end{aligned}
-$$
+```
 
 with one of three weight-decay rules, used from the first update (no delayed switch):
 
-$$
+```math
 \begin{aligned}
 \text{baseline (fixed):} \quad & \lambda_t = 0.05 \\
 \text{scheduled (LR-proportional):} \quad & \lambda_t = 0.05\, k_t \\
 \text{radial (corrected):} \quad & \lambda_t = 0.05\, k_t + (k_t - 1)\, b_t
 \end{aligned}
-$$
+```
 
 Source: `train.py:L178-L203` (msign and Muon proposal), `train.py:L232-L255` (decay rules and step), `train.py:L392-L401` (LR schedule).
 
 | Symbol | Meaning |
 |---|---|
-| $W_t$ | One hidden weight matrix (72 in total: q, k, v, attention output, MLP in, MLP out in each of 12 blocks) |
-| $G_t$ | Gradient of the loss summed over the 524,288 tokens of the batch |
-| $B_t$, $N_t$ | Momentum buffer, and the Nesterov blend of momentum with the fresh gradient |
-| $\mu$ | Momentum coefficient, 0.95 |
-| $\operatorname{msign}$ | "Matrix sign": keeps a matrix's directions but sets every singular value to 1. Approximated with 12 bf16 Newton–Schulz iterations, coefficients (2, −1.5, 0.5) |
-| $Q_t$ | The Muon proposal: the step Muon would take |
-| $\gamma_t$ | Matrix learning rate: flat at $\gamma_{\text{peak}}$ for the first 30% of training, then linear to 0 |
-| $k_t$ | How far the LR has cooled down: 1 during the flat phase, falling to 0 at the end |
-| $b_t$ | How much of the Muon step points along $W$ itself (the "radial" part), relative to $W$'s size |
-| $\lambda_t$ | Weight-decay strength. Reference decay 0.05; the reference LR is each run's own $\gamma_{\text{peak}}$ |
-| $\lVert \cdot \rVert$, $\langle \cdot,\cdot \rangle$ | Frobenius norm (square root of the sum of squared entries) and entrywise inner product |
+| $`W_t`$ | One hidden weight matrix (72 in total: q, k, v, attention output, MLP in, MLP out in each of 12 blocks) |
+| $`G_t`$ | Gradient of the loss summed over the 524,288 tokens of the batch |
+| $`B_t`$, $`N_t`$ | Momentum buffer, and the Nesterov blend of momentum with the fresh gradient |
+| $`\mu`$ | Momentum coefficient, 0.95 |
+| $`\operatorname{msign}`$ | "Matrix sign": keeps a matrix's directions but sets every singular value to 1. Approximated with 12 bf16 Newton–Schulz iterations, coefficients (2, −1.5, 0.5) |
+| $`Q_t`$ | The Muon proposal: the step Muon would take |
+| $`\gamma_t`$ | Matrix learning rate: flat at $`\gamma_{\text{peak}}`$ for the first 30% of training, then linear to 0 |
+| $`k_t`$ | How far the LR has cooled down: 1 during the flat phase, falling to 0 at the end |
+| $`b_t`$ | How much of the Muon step points along $`W`$ itself (the "radial" part), relative to $`W`$'s size |
+| $`\lambda_t`$ | Weight-decay strength. Reference decay 0.05; the reference LR is each run's own $`\gamma_{\text{peak}}`$ |
+| $`\lVert \cdot \rVert`$, $`\langle \cdot,\cdot \rangle`$ | Frobenius norm (square root of the sum of squared entries) and entrywise inner product |
 
-The three rules coincide during the flat-LR prefix ($k_t = 1$). The radial rule may make $\lambda_t$ negative; that is allowed and not clipped. If $\lVert W_t \rVert = 0$, $b_t$ is set to 0. A logged "exact root" diagnostic (`train.py:L256-L265`) is not used for training.
+The three rules coincide during the flat-LR prefix ($`k_t = 1`$). The radial rule may make $`\lambda_t`$ negative; that is allowed and not clipped. If $`\lVert W_t \rVert = 0`$, $`b_t`$ is set to 0. A logged "exact root" diagnostic (`train.py:L256-L265`) is not used for training.
 
 ## Settings
 
 - Model: modded-nanogpt Track 3 GPT, 12 blocks, width 768, sequence length 1024.
 - 3,250 updates of 524,288 tokens (1,703,936,000 tokens); validation on 10,485,760 held-out tokens.
-- Peak matrix LR $\gamma_{\text{peak}} \in$ {0.0225, 0.025, 0.0275}; seeds 0 and 1; same data order for every arm.
+- Peak matrix LR $`\gamma_{\text{peak}} \in`$ {0.0225, 0.025, 0.0275}; seeds 0 and 1; same data order for every arm.
 - Auxiliary AdamW (embedding / head / scalars): LR 0.7 / 0.004 / 0.015, betas (0.8, 0.95), eps 1e-10, weight decay 0.001, same schedule.
 - Hardware: 8 × H100 per run, image `sl-probe-torch211`.
 - Trainer SHA256 `4114f6bff01334cc8c7f5233ea477be08fe401547bc4681a57938ef1eddee169`.

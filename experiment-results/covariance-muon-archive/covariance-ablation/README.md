@@ -4,26 +4,26 @@
 
 ## Update rule
 
-For each of the 72 hidden weight matrices $W$ (shape out × in, gradient $G_t$, update $t$). Both arms refresh the covariance on every update ($k = 1$) using the full batch.
+For each of the 72 hidden weight matrices $`W`$ (shape out × in, gradient $`G_t`$, update $`t`$). Both arms refresh the covariance on every update ($`k = 1`$) using the full batch.
 
 **Covariance estimate.** Plain arm:
 
-$$
+```math
 C_t = \frac{1}{N}\sum_{i=1}^{N} x_i x_i^\top
-$$
+```
 
 Fixed arm (same weighted estimate as the earlier runs):
 
-$$
+```math
 \begin{aligned}
 f_t &= \max\!\left(10^{-12},\ 10^{-6}\cdot \tfrac{1}{N}\textstyle\sum_{j} \lVert W_{t-1} x_j \rVert^2\right) \\
 C_t &= \frac{1}{N}\sum_{i=1}^{N} \frac{x_i x_i^\top}{\max\!\left(\lVert W_{t-1} x_i \rVert^2,\ f_t\right)}
 \end{aligned}
-$$
+```
 
 **Shared preconditioner and direction:**
 
-$$
+```math
 \begin{aligned}
 \bar C_t &= 0.95\,\bar C_{t-1} + 0.05\,C_t \qquad (\bar C = C \text{ at update 976}) \\
 \delta_t &= \max\!\left(10^{-12},\ 0.01\cdot \operatorname{tr}(\bar C_t)/n\right) \\
@@ -33,46 +33,46 @@ N_t &= 0.05\, G_t + 0.95\, M_t \\
 Q_t &= \operatorname{msign}(N_t P_t) \\
 D_t &= \frac{Q_t}{\lVert Q_t \rVert_F}\, P_t
 \end{aligned}
-$$
+```
 
 **Weight step.** Plain arm (decoupled weight decay 0.05):
 
-$$
+```math
 W_t = (1 - 0.05\,\eta_t)\, W_{t-1} - \eta_t\, D_t
-$$
+```
 
-Fixed arm (no weight decay; the radius $r$ is each matrix's norm right after update 976):
+Fixed arm (no weight decay; the radius $`r`$ is each matrix's norm right after update 976):
 
-$$
+```math
 \begin{aligned}
 W_{976} &= W_{975} - \eta\, D_{976}, \qquad r = \lVert W_{976} \rVert_F \\
 \tilde W_t &= W_{t-1} - \eta_t\, D_t, \qquad W_t = r\, \frac{\tilde W_t}{\lVert \tilde W_t \rVert_F} \quad (t \ge 977)
 \end{aligned}
-$$
+```
 
-Learning rate in both arms: $\eta_t = 0.0275 \cdot \min\!\left(1,\ (1 - s/3250)/0.7\right)$, $s$ = zero-based update index (975 … 3249).
+Learning rate in both arms: $`\eta_t = 0.0275 \cdot \min\!\left(1,\ (1 - s/3250)/0.7\right)`$, $`s`$ = zero-based update index (975 … 3249).
 
 Source:
 - `covariance-ablation/source/train.py:L78-L98` — covariance; line 88 switches between plain (`z = x`) and weighted
 - `covariance-ablation/source/train.py:L240-L247` — damped inverse square root
-- `covariance-ablation/source/train.py:L250-L259` — momentum, $\operatorname{msign}(NP)$, normalise, multiply by $P$
+- `covariance-ablation/source/train.py:L250-L259` — momentum, $`\operatorname{msign}(NP)`$, normalise, multiply by $`P`$
 - `covariance-ablation/source/train.py:L315-L323` — weight decay (plain only), step, and fixed-radius projection
 - `covariance-ablation/source/train.py:L573-L576` — learning-rate schedule
 
 | Symbol | Meaning |
 |---|---|
-| $x_i$ | The input vector this layer saw for token $i$; $N$ = 524,288 tokens |
-| $C_t$ | Fresh input covariance. Plain: ordinary average of $x x^\top$. Weighted: each token weighted by one over its squared output size |
-| $f_t$ | Floor on the squared output size (weighted arm only) |
-| $\bar C_t$, $\delta_t$, $P_t$ | Running-average covariance, damping (1% of mean eigenvalue), and its damped inverse square root |
-| $n$ | Input width of $W$ |
-| $M_t$, $N_t$ | Momentum and its Nesterov-style blend with the current gradient |
-| $\operatorname{msign}(A)$ | Matrix sign / polar factor, via 12 bfloat16 Newton–Schulz iterations |
-| $D_t$ | Direction: unit-norm matrix sign, then multiplied by $P$ (so its size depends on $P$) |
-| $r$ | Fixed radius of each matrix in the fixed arm |
-| $\eta_t$ | Learning rate |
+| $`x_i`$ | The input vector this layer saw for token $`i`$; $`N`$ = 524,288 tokens |
+| $`C_t`$ | Fresh input covariance. Plain: ordinary average of $`x x^\top`$. Weighted: each token weighted by one over its squared output size |
+| $`f_t`$ | Floor on the squared output size (weighted arm only) |
+| $`\bar C_t`$, $`\delta_t`$, $`P_t`$ | Running-average covariance, damping (1% of mean eigenvalue), and its damped inverse square root |
+| $`n`$ | Input width of $`W`$ |
+| $`M_t`$, $`N_t`$ | Momentum and its Nesterov-style blend with the current gradient |
+| $`\operatorname{msign}(A)`$ | Matrix sign / polar factor, via 12 bfloat16 Newton–Schulz iterations |
+| $`D_t`$ | Direction: unit-norm matrix sign, then multiplied by $`P`$ (so its size depends on $`P`$) |
+| $`r`$ | Fixed radius of each matrix in the fixed arm |
+| $`\eta_t`$ | Learning rate |
 
-Note: in the fixed arm only the *weight* is projected back to radius $r$; the proposal $\eta_t D_t$ is **not** first rescaled to length $\eta_t r$. That is the difference from the later "full MuonH" rule in [full-muonh-plain](../full-muonh-plain/README.md) and [weighted-muonh](../weighted-muonh/README.md).
+Note: in the fixed arm only the *weight* is projected back to radius $`r`$; the proposal $`\eta_t D_t`$ is **not** first rescaled to length $`\eta_t r`$. That is the difference from the later "full MuonH" rule in [full-muonh-plain](../full-muonh-plain/README.md) and [weighted-muonh](../weighted-muonh/README.md).
 
 ## Settings
 - **Start:** restored step-975 ordinary-Muon checkpoint (seed 0), validation loss 3.6683349609375. Trains to 3250.

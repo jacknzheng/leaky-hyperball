@@ -1,12 +1,12 @@
 # Leaky Hyperball with a self-tuning leak size ρ (MuonH, Track 3)
 
-**What this run changes:** each hidden weight is split as $W = R + C$ ($R$ on MuonH's fixed-size sphere, $C$ unconstrained). Every step a small transfer $\Delta R$ is moved from $C$ into $R$ along the lag-1 hypergradient (the direction the last step "should" have moved), and its size ρ per matrix tunes itself: ρ grows when consecutive hypergradients agree and shrinks when they disagree. Baseline: plain MuonH (ρ = 0), e.g. [`../measure_and_retro01/`](../measure_and_retro01/) (3.27995) or [`../leaky-retro/baseline_lam0/pilot/`](../leaky-retro/baseline_lam0/pilot/) (3.27975).
+**What this run changes:** each hidden weight is split as $`W = R + C`$ ($`R`$ on MuonH's fixed-size sphere, $`C`$ unconstrained). Every step a small transfer $`\Delta R`$ is moved from $`C`$ into $`R`$ along the lag-1 hypergradient (the direction the last step "should" have moved), and its size ρ per matrix tunes itself: ρ grows when consecutive hypergradients agree and shrinks when they disagree. Baseline: plain MuonH (ρ = 0), e.g. [`../measure_and_retro01/`](../measure_and_retro01/) (3.27995) or [`../leaky-retro/baseline_lam0/pilot/`](../leaky-retro/baseline_lam0/pilot/) (3.27975).
 
 ## Update rule
 
-For one hidden matrix at step $t$ (with $\hat R_t = R_t / r$ and $P_{\hat V}(A) = A - \langle A, \hat V\rangle \hat V$):
+For one hidden matrix at step $`t`$ (with $`\hat R_t = R_t / r`$ and $`P_{\hat V}(A) = A - \langle A, \hat V\rangle \hat V`$):
 
-$$
+```math
 \begin{aligned}
 H_t &= a_{t-1}\, P_{\hat Y_{t-1}}\!\left(P_{\hat R_t}(G_t)\right) - G_t, \qquad D_t = \frac{H_t}{\lVert H_t\rVert_F} \\
 \rho_t &= \operatorname{clip}\!\left(\rho_{t-1} + \eta_\rho\, \mathbb{1}[t \ge \max(t_0, 1)]\, \langle D_t, D_{t-1}\rangle,\ 0,\ \rho_{\max}\right) \\
@@ -17,28 +17,28 @@ Y_t &= r\,\frac{R_t + \Delta R_t}{\lVert R_t + \Delta R_t\rVert_F}, \qquad X_t =
 R_{t+1} &= r\,\frac{X_t}{\lVert X_t\rVert_F}, \qquad C_{t+1} = C_t - \Delta R_t, \qquad W_{t+1} = R_{t+1} + C_{t+1} \\
 a_t &= \frac{r}{\lVert R_t + \Delta R_t\rVert_F}\cdot\frac{r}{\lVert X_t\rVert_F}, \qquad \hat Y_t = Y_t / r
 \end{aligned}
-$$
+```
 
-Source: `train_adaptive_rho.py:L201-L206` (Muon direction), `train_adaptive_rho.py:L276-L281` (hypergradient), `train_adaptive_rho.py:L283-L286` (ρ update), `train_adaptive_rho.py:L288-L301` (transfer + MuonH step), `train_adaptive_rho.py:L495-L496` (ρ frozen on step 0). Initial state: $C = 0$, $\rho = 0$, $a = 1$, $D = 0$, $\hat Y = W_0 / \lVert W_0\rVert_F$.
+Source: `train_adaptive_rho.py:L201-L206` (Muon direction), `train_adaptive_rho.py:L276-L281` (hypergradient), `train_adaptive_rho.py:L283-L286` (ρ update), `train_adaptive_rho.py:L288-L301` (transfer + MuonH step), `train_adaptive_rho.py:L495-L496` (ρ frozen on step 0). Initial state: $`C = 0`$, $`\rho = 0`$, $`a = 1`$, $`D = 0`$, $`\hat Y = W_0 / \lVert W_0\rVert_F`$.
 
-The code computes $H_t$ in the expanded form $(a-1)G - a\left(g_R \hat R + \langle G - g_R \hat R, \hat Y\rangle \hat Y\right)$ with $g_R = \langle G, \hat R\rangle$, which equals the line above.
+The code computes $`H_t`$ in the expanded form $`(a-1)G - a\left(g_R \hat R + \langle G - g_R \hat R, \hat Y\rangle \hat Y\right)`$ with $`g_R = \langle G, \hat R\rangle`$, which equals the line above.
 
 | Symbol | Meaning |
 |---|---|
-| $W_t$ | weight the model uses, $= R_t + C_t$ |
-| $R_t$ | sphere part; its Frobenius norm (size) is always $r$ |
-| $C_t$ | unconstrained part; starts at zero |
-| $G_t$ | gradient of this batch's loss w.r.t. $W_t$ |
-| $H_t$, $D_t$ | lag-1 hypergradient (how the loss would change if the last transfer had been different) and its unit-length version |
-| $a_t$ | product of the two "squash back to size $r$" factors of the last step |
-| $\rho_t$ | leak size, as a fraction of a plain MuonH step's length; kept in $[0, \rho_{\max}]$ |
-| $\eta_\rho$ | how fast ρ moves (`RHO_LR` = 0.001) |
-| $K_t$ | the plain MuonH step |
-| $b_t$ | how far a plain MuonH step would move $R$ |
-| $M_t$, $\mu$ | momentum buffer, decay 0.95 |
-| $\operatorname{msign}$ | "matrix sign": every singular value set to 1 (12 Newton–Schulz iterations) |
-| $\eta_t$ | MuonH learning rate $0.018\,(1 - t/T)$, $T = 3325$ |
-| $t_0$ | step before which ρ is frozen (`LEAK_START` = 0) |
+| $`W_t`$ | weight the model uses, $`= R_t + C_t`$ |
+| $`R_t`$ | sphere part; its Frobenius norm (size) is always $`r`$ |
+| $`C_t`$ | unconstrained part; starts at zero |
+| $`G_t`$ | gradient of this batch's loss w.r.t. $`W_t`$ |
+| $`H_t`$, $`D_t`$ | lag-1 hypergradient (how the loss would change if the last transfer had been different) and its unit-length version |
+| $`a_t`$ | product of the two "squash back to size $`r`$" factors of the last step |
+| $`\rho_t`$ | leak size, as a fraction of a plain MuonH step's length; kept in $`[0, \rho_{\max}]`$ |
+| $`\eta_\rho`$ | how fast ρ moves (`RHO_LR` = 0.001) |
+| $`K_t`$ | the plain MuonH step |
+| $`b_t`$ | how far a plain MuonH step would move $`R`$ |
+| $`M_t`$, $`\mu`$ | momentum buffer, decay 0.95 |
+| $`\operatorname{msign}`$ | "matrix sign": every singular value set to 1 (12 Newton–Schulz iterations) |
+| $`\eta_t`$ | MuonH learning rate $`0.018\,(1 - t/T)`$, $`T = 3325`$ |
+| $`t_0`$ | step before which ρ is frozen (`LEAK_START` = 0) |
 
 Note: the file's docstring (`train_adaptive_rho.py:L1-L24`) is a stale copy of `train_leaky.py`'s (it names the file `train_leaky.py` and describes the retroactive-residual rule with `ETA_H`/`LAM_*`). The code itself implements the adaptive-ρ rule above; the correct description is in the comment block at `train_adaptive_rho.py:L224-L237`.
 

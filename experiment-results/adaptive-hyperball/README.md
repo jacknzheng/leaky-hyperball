@@ -8,65 +8,65 @@ This is an isolated experiment copied from the user's existing modded-nanogpt Mu
 
 ## Update rule
 
-For each hidden weight matrix $W_t$ (summed-over-tokens gradient $G_t$, mean-token gradient $g_t = G_t / 524288$, step $t$):
+For each hidden weight matrix $`W_t`$ (summed-over-tokens gradient $`G_t`$, mean-token gradient $`g_t = G_t / 524288`$, step $`t`$):
 
-$$
+```math
 \begin{aligned}
 B_t &= \mu B_{t-1} + (1-\mu)\, G_t \\
 Q_t &= \sqrt{\max(1, m/n)}\; \operatorname{msign}\big((1-\mu)\, G_t + \mu B_t\big) \\
 d_t &= Q_t / \lVert Q_t \rVert, \qquad u_t = W_t / \lVert W_t \rVert
 \end{aligned}
-$$
+```
 
-**Radius controller** (arms `radius`, `both`; in arm `lr` the radius stays at its initial value $R_0 = \lVert W_0 \rVert$):
+**Radius controller** (arms `radius`, `both`; in arm `lr` the radius stays at its initial value $`R_0 = \lVert W_0 \rVert`$):
 
-$$
+```math
 \begin{aligned}
 h^{R}_t &= \langle g_t, W_t \rangle \\
 \log R_t &= \operatorname{clip}_{[\log 0.1 R_0,\ \log 10 R_0]}\Big( \log R_{t-1} + \operatorname{clip}_{[-0.02,\ 0.02]}\big(-\alpha_R\, h^{R}_t\big) \Big)
 \end{aligned}
-$$
+```
 
-**Learning-rate controller** (arms `lr`, `both`; lag-one hypergradient, $J_{-1} = 0$ so step 1 does not adapt):
+**Learning-rate controller** (arms `lr`, `both`; lag-one hypergradient, $`J_{-1} = 0`$ so step 1 does not adapt):
 
-$$
+```math
 \begin{aligned}
 h^{\eta}_t &= \langle g_t, J_{t-1} \rangle \\
 \log \eta_t &= \operatorname{clip}_{[\log 10^{-5},\ \log 0.1]}\Big( \log \eta_{t-1} + \operatorname{clip}_{[-0.02,\ 0.02]}\big(-\alpha_\eta\, h^{\eta}_t\big) \Big)
 \end{aligned}
-$$
+```
 
-In arm `radius` the LR is instead scheduled: $\eta_t = 0.018\,(1 - t/3325)$.
+In arm `radius` the LR is instead scheduled: $`\eta_t = 0.018\,(1 - t/3325)`$.
 
 **Weight step** (all arms):
 
-$$
+```math
 \begin{aligned}
 v_t &= u_t - \eta_t\, d_t, \qquad q_t = v_t / \lVert v_t \rVert \\
 W_{t+1} &= R_t\, q_t \\
 J_t &= -\frac{R_t\, \eta_t}{\lVert v_t \rVert} \big( d_t - q_t \langle q_t, d_t \rangle \big)
 \end{aligned}
-$$
+```
 
-Source: `optimizer.py:L12-L43` (Muon direction, normalized step and $J$), `optimizer.py:L108-L143` (controllers and step), `train.py:L290-L295` (radius-arm LR schedule and auxiliary schedule). `optimizer.py` and `train.py` match the SHA256 hashes recorded in each GPU run's `config.json`.
+Source: `optimizer.py:L12-L43` (Muon direction, normalized step and $`J`$), `optimizer.py:L108-L143` (controllers and step), `train.py:L290-L295` (radius-arm LR schedule and auxiliary schedule). `optimizer.py` and `train.py` match the SHA256 hashes recorded in each GPU run's `config.json`.
 
 | Symbol | Meaning |
 |---|---|
-| $W_t$ | One hidden weight matrix (72 in total) |
-| $G_t$, $g_t$ | Gradient summed over the batch's tokens, and the same divided by the token count |
-| $B_t$, $\mu$ | Momentum buffer and momentum coefficient 0.95 |
-| $\operatorname{msign}$ | "Matrix sign": sets every singular value to 1 (12 bf16 Newton–Schulz iterations) |
-| $d_t$ | Unit-length Muon direction |
-| $u_t$ | Unit-length current weight (direction only) |
-| $R_t$ | Radius (Frobenius norm) the new weight is given; $R_0$ is the realized initial norm |
-| $\eta_t$ | Matrix learning rate, which here is roughly the rotation angle per step. Starts at 0.018 |
-| $J_t$ | Exact derivative of $W_{t+1}$ with respect to $\log \eta_t$, stored for the next step |
-| $h^{R}_t$ | Derivative of the average loss with respect to $\log R$ |
-| $h^{\eta}_t$ | Next-batch derivative of the loss with respect to the previous step's $\log \eta$ |
-| $\alpha_R$, $\alpha_\eta$ | Controller rates: 0.1 (radius), 1.0 (LR) |
-| $\operatorname{clip}$ | Each controller may change its log value by at most 0.02 per step, and stays within the listed bounds |
+| $`W_t`$ | One hidden weight matrix (72 in total) |
+| $`G_t`$, $`g_t`$ | Gradient summed over the batch's tokens, and the same divided by the token count |
+| $`B_t`$, $`\mu`$ | Momentum buffer and momentum coefficient 0.95 |
+| $`\operatorname{msign}`$ | "Matrix sign": sets every singular value to 1 (12 bf16 Newton–Schulz iterations) |
+| $`d_t`$ | Unit-length Muon direction |
+| $`u_t`$ | Unit-length current weight (direction only) |
+| $`R_t`$ | Radius (Frobenius norm) the new weight is given; $`R_0`$ is the realized initial norm |
+| $`\eta_t`$ | Matrix learning rate, which here is roughly the rotation angle per step. Starts at 0.018 |
+| $`J_t`$ | Exact derivative of $`W_{t+1}`$ with respect to $`\log \eta_t`$, stored for the next step |
+| $`h^{R}_t`$ | Derivative of the average loss with respect to $`\log R`$ |
+| $`h^{\eta}_t`$ | Next-batch derivative of the loss with respect to the previous step's $`\log \eta`$ |
+| $`\alpha_R`$, $`\alpha_\eta`$ | Controller rates: 0.1 (radius), 1.0 (LR) |
+| $`\operatorname{clip}`$ | Each controller may change its log value by at most 0.02 per step, and stays within the listed bounds |
 
-Note: the table below calls the radius arm's LR the "existing linear schedule"; in the code it is linear from step 0 with no flat phase, $0.018\,(1 - t/3325)$ (`train.py:L294-L295`).
+Note: the table below calls the radius arm's LR the "existing linear schedule"; in the code it is linear from step 0 with no flat phase, $`0.018\,(1 - t/3325)`$ (`train.py:L294-L295`).
 
 ## Results
 

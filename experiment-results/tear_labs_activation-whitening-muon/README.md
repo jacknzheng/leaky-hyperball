@@ -8,7 +8,7 @@
 
 For a Muon matrix W ∈ ℝ^{m×n} whose layer input is X (rows = tokens):
 
-$$
+```math
 \begin{aligned}
 &\text{refresh updates } ((t+1) \bmod r = 0)\text{:} \\
 \hat A &= \frac{1}{N} X^{\top} X \quad (\text{this update's tokens, averaged over micro-batches and GPUs}) \\
@@ -23,7 +23,7 @@ M_t &= \mu M_{t-1} + (1-\mu)\,\tilde G_t \\
 U_t &= \mu M_t + (1-\mu)\,\tilde G_t \\
 W_{t+1} &= (1 - \eta_t \lambda)\,W_t - \eta_t \sqrt{\max(1, m/n)}\;\operatorname{msign}(U_t)
 \end{aligned}
-$$
+```
 
 The baseline is the same rule with P_L = P_R = I.
 

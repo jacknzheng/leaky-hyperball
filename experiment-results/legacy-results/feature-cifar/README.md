@@ -1,12 +1,12 @@
 # Input-feature-preconditioned Muon on CIFAR-10 (airbench94)
 
-**What this run changes:** in the CIFAR-10 airbench94 Muon speedrun, the conv-filter update is preconditioned by the covariance $\Sigma$ of the 3×3 input patches each filter sees (with a Tikhonov ridge $\lambda$). Two placements are compared with plain Muon: form **A** (spectral descent on the layer's outputs, $\operatorname{msign}(GP)P$) and form **B** (Newton-Muon style, $\operatorname{msign}(GM^{-1})$). `feature_cifar` is a 3 × 3 sweep of λ and learning rate with no momentum; `feature_cifar_twobuf` adds back momentum and a running average of $\Sigma$ for form B.
+**What this run changes:** in the CIFAR-10 airbench94 Muon speedrun, the conv-filter update is preconditioned by the covariance $`\Sigma`$ of the 3×3 input patches each filter sees (with a Tikhonov ridge $`\lambda`$). Two placements are compared with plain Muon: form **A** (spectral descent on the layer's outputs, $`\operatorname{msign}(GP)P`$) and form **B** (Newton-Muon style, $`\operatorname{msign}(GM^{-1})`$). `feature_cifar` is a 3 × 3 sweep of λ and learning rate with no momentum; `feature_cifar_twobuf` adds back momentum and a running average of $`\Sigma`$ for form B.
 
 ## Update rule
 
-For one conv filter bank reshaped to $m$ rows (output channels) × $n$ columns (input channels × 3 × 3):
+For one conv filter bank reshaped to $`m`$ rows (output channels) × $`n`$ columns (input channels × 3 × 3):
 
-$$
+```math
 \begin{aligned}
 B_t &= \beta\, B_{t-1} + G_t \\
 Z_t &= \rho\, Z_{t-1} + (1-\rho)\, \Sigma_t, \qquad \Sigma_t = \frac{1}{N}\sum_{i=1}^{N} u_i u_i^{\top} \\
@@ -20,37 +20,37 @@ U_t &= \begin{cases}
 \end{cases} \\
 W_{t+1} &= W_t - \eta_t\, U_t
 \end{aligned}
-$$
+```
 
-Source: `train_feature_cifar.py:L69-L102` (optimizer), `train_feature_cifar.py:L215-L221` (patch tally $\Sigma$), `train_feature_cifar.py:L437-L438` (lr schedule).
+Source: `train_feature_cifar.py:L69-L102` (optimizer), `train_feature_cifar.py:L215-L221` (patch tally $`\Sigma`$), `train_feature_cifar.py:L437-L438` (lr schedule).
 
-Note: the code never forms $P = \mathcal{M}^{-1/2}$. It uses the Cholesky factor $\mathcal{M} = LL^{\top}$, computes $\operatorname{msign}(\tilde G L^{-\top}) L^{-1}$, which equals $\operatorname{msign}(\tilde G P) P$ because $L^{-\top} = PQ$ for a rotation $Q$ and msign commutes with it. $\kappa_t$ rescales the form-A step to the same Frobenius norm as $\operatorname{msign}(\tilde G P)$ (`train_feature_cifar.py:L96-L99`); the docstring omits this rescaling.
+Note: the code never forms $`P = \mathcal{M}^{-1/2}`$. It uses the Cholesky factor $`\mathcal{M} = LL^{\top}`$, computes $`\operatorname{msign}(\tilde G L^{-\top}) L^{-1}`$, which equals $`\operatorname{msign}(\tilde G P) P`$ because $`L^{-\top} = PQ`$ for a rotation $`Q`$ and msign commutes with it. $`\kappa_t`$ rescales the form-A step to the same Frobenius norm as $`\operatorname{msign}(\tilde G P)`$ (`train_feature_cifar.py:L96-L99`); the docstring omits this rescaling.
 
 | Symbol | Meaning |
 |---|---|
-| $W_t$ | conv filters of one layer, flattened to a matrix (one row per output channel) |
-| $G_t$ | gradient of the batch loss w.r.t. $W_t$ |
-| $B_t$, $\beta$ | momentum buffer of the raw gradient and its decay (`mom`) |
-| $\tilde G_t$ | Nesterov-style blend used as the "gradient" |
-| $u_i$ | one 3×3 input patch (all input channels), flattened; $N$ = number of patches in the batch |
-| $\Sigma_t$ | patch covariance of this batch: which input directions this filter bank sees and how strongly |
-| $Z_t$, $\rho$ | running average of $\Sigma$ and its decay; $\rho = 0$ = this batch only |
-| $S_t$ | $Z_t$ rescaled so its average eigenvalue is 1 (also cancels the start-up bias of $Z$) |
-| $\lambda$ | Tikhonov ridge; $\lambda \to \infty$ gives plain Muon |
-| $\mathcal{M}_t$, $P_t$ | ridged covariance and its inverse square root |
-| $\operatorname{msign}$ | "matrix sign": every singular value set to ~1 (3 Newton–Schulz iterations, airbench coefficients) |
-| $\eta_t$ | filter learning rate `lr`, linear decay to 0 over training |
+| $`W_t`$ | conv filters of one layer, flattened to a matrix (one row per output channel) |
+| $`G_t`$ | gradient of the batch loss w.r.t. $`W_t`$ |
+| $`B_t`$, $`\beta`$ | momentum buffer of the raw gradient and its decay (`mom`) |
+| $`\tilde G_t`$ | Nesterov-style blend used as the "gradient" |
+| $`u_i`$ | one 3×3 input patch (all input channels), flattened; $`N`$ = number of patches in the batch |
+| $`\Sigma_t`$ | patch covariance of this batch: which input directions this filter bank sees and how strongly |
+| $`Z_t`$, $`\rho`$ | running average of $`\Sigma`$ and its decay; $`\rho = 0`$ = this batch only |
+| $`S_t`$ | $`Z_t`$ rescaled so its average eigenvalue is 1 (also cancels the start-up bias of $`Z`$) |
+| $`\lambda`$ | Tikhonov ridge; $`\lambda \to \infty`$ gives plain Muon |
+| $`\mathcal{M}_t`$, $`P_t`$ | ridged covariance and its inverse square root |
+| $`\operatorname{msign}`$ | "matrix sign": every singular value set to ~1 (3 Newton–Schulz iterations, airbench coefficients) |
+| $`\eta_t`$ | filter learning rate `lr`, linear decay to 0 over training |
 
-The weight renormalisation to $\sqrt{m}$ before every step is inherited from airbench94_muon.py.
+The weight renormalisation to $`\sqrt{m}`$ before every step is inherited from airbench94_muon.py.
 
 ## Settings
 
-airbench94 CifarNet (widths 64/256/256), batch 2000, 8 epochs (200 steps), label smoothing 0.2, flip + 2-px translate augmentation, SGD-Nesterov (momentum 0.85) for biases (lr 0.053) and head (lr 0.67), weight decay $2\times10^{-6}\times$ batch. Each run seeds `torch.manual_seed(run)`, so seed = run index, identical across arms. Four GPUs ran disjoint arm subsets (`gpu0-3.log.gz`); GPU type not recorded.
+airbench94 CifarNet (widths 64/256/256), batch 2000, 8 epochs (200 steps), label smoothing 0.2, flip + 2-px translate augmentation, SGD-Nesterov (momentum 0.85) for biases (lr 0.053) and head (lr 0.67), weight decay $`2\times10^{-6}\times`$ batch. Each run seeds `torch.manual_seed(run)`, so seed = run index, identical across arms. Four GPUs ran disjoint arm subsets (`gpu0-3.log.gz`); GPU type not recorded.
 
-- `feature_cifar`: forms plain / A / B, λ ∈ {0.03, 0.3, 3} (plain: λ = 0), lr ∈ {0.12, 0.24, 0.48}, 10 seeds (0–9) per arm. **No momentum and no running average** ($\beta = 0$, $\rho = 0$).
+- `feature_cifar`: forms plain / A / B, λ ∈ {0.03, 0.3, 3} (plain: λ = 0), lr ∈ {0.12, 0.24, 0.48}, 10 seeds (0–9) per arm. **No momentum and no running average** ($`\beta = 0`$, $`\rho = 0`$).
 - `feature_cifar_twobuf`: form B only, λ ∈ {0.3, 1, 3}, ρ ∈ {0, 0.9, 0.99}, lr 0.24, β = 0.6, 30 seeds (0–29) per arm.
 
-Note: `feature_cifar` was run with an earlier version of the script (code saved inside each `.pt` in `feature_cifar/measurements-01.tar.gz`) that had no `mom`/`rho` arguments: it uses the raw gradient and the current batch's Σ. That is the same as the current file with $\beta = 0$, $\rho = 0$. Its docstring also called this "Copy of airbench94_muon.py with Muon's momentum removed".
+Note: `feature_cifar` was run with an earlier version of the script (code saved inside each `.pt` in `feature_cifar/measurements-01.tar.gz`) that had no `mom`/`rho` arguments: it uses the raw gradient and the current batch's Σ. That is the same as the current file with $`\beta = 0`$, $`\rho = 0`$. Its docstring also called this "Copy of airbench94_muon.py with Muon's momentum removed".
 
 ## Results
 

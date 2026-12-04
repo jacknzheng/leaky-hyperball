@@ -8,7 +8,7 @@
 
 The model, optimizer and data are the baseline's. Only the scalar being minimized changes:
 
-$$
+```math
 \begin{aligned}
 \hat z_i &= \frac{h_i - \bar h}{\lVert h_i - \bar h \rVert_2}, \qquad i = 1,\dots,M \quad (\text{subtract the mean } \bar h \text{ only if centering is on}) \\
 \rho_\ell &= \frac{1}{M} \sum_{i=1}^{M} \hat z_i \hat z_i^{\top} \in \mathbb{R}^{D\times D}, \qquad \operatorname{tr}\rho_\ell = 1 \\
@@ -17,7 +17,7 @@ H_2(\rho_\ell) &= -\log \operatorname{tr}(\rho_\ell^2) \quad (\text{Rényi-2 var
 \mathcal{L}(\theta) &= \mathrm{CE}(\theta) - \lambda(t)\cdot \frac{1}{\lvert \mathcal{T} \rvert}\sum_{\ell \in \mathcal{T}} S(\rho_\ell) \\
 \lambda(t) &= \begin{cases} \lambda_0 & \text{constant} \\ \lambda_0 \cdot \tfrac12\left(1 + \cos\frac{\pi t}{f T}\right) & \text{cosine decay},\ t < fT \\ 0 & \text{cosine decay},\ t \ge fT \end{cases}
 \end{aligned}
-$$
+```
 
 Source:
 - density matrix: `../tear_labs_source/vn_reg.py:L20-L55`; entropy / Rényi-2 losses: `vn_reg.py:L58-L135`; λ schedule: `vn_reg.py:L202-L222`; tap-layer parsing: `vn_reg.py:L275-L299`

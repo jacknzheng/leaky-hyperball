@@ -1,12 +1,12 @@
 # Full MuonH with plain input covariance (per-matrix diagnostics)
 
-**What this run changes:** Starting from the step-975 ordinary-Muon checkpoint, preconditions each hidden matrix with the plain input covariance (refreshed every update) and uses the full MuonH step: each proposal is rescaled to length $\eta r$, and the matrix is projected back to its fixed norm $r$. This folder holds per-matrix diagnostics; the trainer and validation record are in the [archive folder](../covariance-muon-archive/full-muonh-plain/README.md).
+**What this run changes:** Starting from the step-975 ordinary-Muon checkpoint, preconditions each hidden matrix with the plain input covariance (refreshed every update) and uses the full MuonH step: each proposal is rescaled to length $`\eta r`$, and the matrix is projected back to its fixed norm $`r`$. This folder holds per-matrix diagnostics; the trainer and validation record are in the [archive folder](../covariance-muon-archive/full-muonh-plain/README.md).
 
 ## Update rule
 
-For each of the 72 hidden weight matrices $W$ (gradient $G_t$, update $t$):
+For each of the 72 hidden weight matrices $`W`$ (gradient $`G_t`$, update $`t`$):
 
-$$
+```math
 \begin{aligned}
 C_t &= \frac{1}{N}\sum_{i=1}^{N} x_i x_i^\top \\
 \bar C_t &= 0.95\,\bar C_{t-1} + 0.05\,C_t \\
@@ -16,23 +16,23 @@ D_t &= \operatorname{msign}(N_t P_t)\, P_t \\
 \tilde W_t &= W_{t-1} - \eta_t\, r\, \frac{D_t}{\lVert D_t \rVert_F} \\
 W_t &= r\, \frac{\tilde W_t}{\lVert \tilde W_t \rVert_F} \qquad (t \ge 977)
 \end{aligned}
-$$
+```
 
-Update 976 instead replays the plain-covariance ablation step, $W_{976} = (1 - 0.05\,\eta)\,W_{975} - \eta\,\frac{\operatorname{msign}(N P)}{\lVert \operatorname{msign}(N P) \rVert_F}\,P$, and sets $r = \lVert W_{976} \rVert_F$. Learning rate: $\eta_t = 0.0275 \cdot \min\!\left(1,\ (1 - s/3250)/0.7\right)$, $s$ = zero-based update index.
+Update 976 instead replays the plain-covariance ablation step, $`W_{976} = (1 - 0.05\,\eta)\,W_{975} - \eta\,\frac{\operatorname{msign}(N P)}{\lVert \operatorname{msign}(N P) \rVert_F}\,P`$, and sets $`r = \lVert W_{976} \rVert_F`$. Learning rate: $`\eta_t = 0.0275 \cdot \min\!\left(1,\ (1 - s/3250)/0.7\right)`$, $`s`$ = zero-based update index.
 
 Source: `covariance-muon-archive/full-muonh-plain/source/train.py:L78-L96` (plain covariance, L87), `L238-L245` (inverse root), `L248-L257` (direction), `L312-L325` (update-976 replay, radius, MuonH step), `L575-L578` (schedule). [Trainer](../covariance-muon-archive/full-muonh-plain/source/train.py).
 
 | Symbol | Meaning |
 |---|---|
-| $x_i$ | The input vector this layer saw for token $i$; $N$ = 524,288 tokens |
-| $C_t$, $\bar C_t$ | Plain input covariance (every token counts equally) and its running average |
-| $\lambda, V$, $\delta_t$, $n$ | Eigenvalues/eigenvectors of $\bar C_t$, damping (1% of mean eigenvalue), input width |
-| $P_t$ | Preconditioner: inverse square root of the damped covariance |
-| $M_t$, $N_t$ | Momentum and its Nesterov-style blend with the current gradient |
-| $\operatorname{msign}(A)$ | Matrix sign / polar factor, via 12 bfloat16 Newton–Schulz iterations |
-| $D_t$ | Direction, $P$ applied on both sides of the matrix sign |
-| $r$ | Fixed radius (Frobenius norm) of each matrix |
-| $\eta_t$ | Learning rate; each step moves a matrix by $\eta_t r$ before re-projection |
+| $`x_i`$ | The input vector this layer saw for token $`i`$; $`N`$ = 524,288 tokens |
+| $`C_t`$, $`\bar C_t`$ | Plain input covariance (every token counts equally) and its running average |
+| $`\lambda, V`$, $`\delta_t`$, $`n`$ | Eigenvalues/eigenvectors of $`\bar C_t`$, damping (1% of mean eigenvalue), input width |
+| $`P_t`$ | Preconditioner: inverse square root of the damped covariance |
+| $`M_t`$, $`N_t`$ | Momentum and its Nesterov-style blend with the current gradient |
+| $`\operatorname{msign}(A)`$ | Matrix sign / polar factor, via 12 bfloat16 Newton–Schulz iterations |
+| $`D_t`$ | Direction, $`P`$ applied on both sides of the matrix sign |
+| $`r`$ | Fixed radius (Frobenius norm) of each matrix |
+| $`\eta_t`$ | Learning rate; each step moves a matrix by $`\eta_t r`$ before re-projection |
 
 ## Settings
 - Start: step-975 ordinary-Muon checkpoint (seed 0), validation 3.6683349609375.

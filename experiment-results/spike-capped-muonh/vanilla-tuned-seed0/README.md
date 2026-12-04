@@ -2,13 +2,13 @@
 
 Vanilla tuned MuonH reached **3.276420** validation loss after 3,250 updates. Input-only whitening with a refresh every 15 updates reached **3.274692**, a reduction of **0.001728 nats** on the matched seed.
 
-**What this run changes:** nothing in the optimizer. This is the plain tuned MuonH recipe ([PR #324](https://github.com/KellerJordan/modded-nanogpt/pull/324)) on seed 0, with no covariance brake ($B = I$). It serves as the matched-seed control for every spike-capped variant.
+**What this run changes:** nothing in the optimizer. This is the plain tuned MuonH recipe ([PR #324](https://github.com/KellerJordan/modded-nanogpt/pull/324)) on seed 0, with no covariance brake ($`B = I`$). It serves as the matched-seed control for every spike-capped variant.
 
 ## Update rule
 
-For each hidden weight matrix $W \in \mathbb{R}^{d_{\mathrm{out}} \times d_{\mathrm{in}}}$ (gradient $G_t$, step $t$):
+For each hidden weight matrix $`W \in \mathbb{R}^{d_{\mathrm{out}} \times d_{\mathrm{in}}}`$ (gradient $`G_t`$, step $`t`$):
 
-$$
+```math
 \begin{aligned}
 M_t &= \mu M_{t-1} + (1-\mu)\,G_t \\
 \tilde M_t &= \mu M_t + (1-\mu)\,G_t \\
@@ -16,21 +16,21 @@ U_t &= c\,\operatorname{msign}(\tilde M_t), \qquad c = \sqrt{\max(1,\ d_{\mathrm
 W' &= W_t - \eta_t\,\lVert W_t \rVert_F\,\frac{U_t}{\lVert U_t \rVert_F} \\
 W_{t+1} &= \lVert W_t \rVert_F\,\frac{W'}{\lVert W' \rVert_F}
 \end{aligned}
-$$
+```
 
 Source: `train.py:L191-L208` (direction and hyperball step), `train.py:L220-L235` (optimizer step)
 
 | Symbol | Meaning |
 |---|---|
-| $W$ | one of the 72 hidden matrices (q, k, v, attention output, MLP fc, MLP output in 12 blocks) |
-| $G_t$ | gradient of the loss for $W$ at step $t$ |
-| $M_t$ | momentum buffer (running average of gradients), $\mu = 0.95$ |
-| $\tilde M_t$ | Nesterov look-ahead momentum used for the step |
-| $\operatorname{msign}$ | orthogonalisation: singular values set to about 1 (12 Newton–Schulz iterations, bfloat16) |
-| $c$ | shape factor; cancels because the step is renormalised |
-| $\eta_t$ | matrix LR, $0.018\,(1 - t/3250)$ |
-| $\lVert\cdot\rVert_F$ | Frobenius norm (square root of the sum of squared entries) |
-| $W_{t+1}$ | weight after the step, rescaled so its norm never changes ("hyperball") |
+| $`W`$ | one of the 72 hidden matrices (q, k, v, attention output, MLP fc, MLP output in 12 blocks) |
+| $`G_t`$ | gradient of the loss for $`W`$ at step $`t`$ |
+| $`M_t`$ | momentum buffer (running average of gradients), $`\mu = 0.95`$ |
+| $`\tilde M_t`$ | Nesterov look-ahead momentum used for the step |
+| $`\operatorname{msign}`$ | orthogonalisation: singular values set to about 1 (12 Newton–Schulz iterations, bfloat16) |
+| $`c`$ | shape factor; cancels because the step is renormalised |
+| $`\eta_t`$ | matrix LR, $`0.018\,(1 - t/3250)`$ |
+| $`\lVert\cdot\rVert_F`$ | Frobenius norm (square root of the sum of squared entries) |
+| $`W_{t+1}`$ | weight after the step, rescaled so its norm never changes ("hyperball") |
 
 ## Settings
 
